@@ -41,9 +41,10 @@
    */
   function dispatch(eventName, params) {
     if (!eventName) return;
-    /* honour analytics consent — window.TrekkoConsent is set in index.html */
+    /* honour analytics consent — window.TrekkoConsent is set by /assets/trekko-consent-v2.js.
+       Nothing is sent before the visitor accepts analytics cookies. */
     var consent = win.TrekkoConsent;
-    if (consent && consent.has && consent.has() && !consent.analytics()) return;
+    if (!consent || typeof consent.analytics !== 'function' || !consent.analytics()) return;
     safe(function () {
       var payload = Object.assign({}, params || {});
       payload.event = eventName;

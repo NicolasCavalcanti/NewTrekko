@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<script>window.TREKKO_CONFIG={GA4_ID:'G-S816P190VN',GTM_ID:null,ADS_ID:'AW-355784943'};</script>
+<script src="/assets/trekko-consent-v2.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ative seu Perfil de Guia de Trilha | Trekko</title>
 <meta name="description" content="Cadastre ou ative seu perfil de guia no Trekko e aumente sua visibilidade para pessoas que buscam trilhas, travessias e experiências outdoor no Brasil.">
@@ -22,13 +24,6 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap"></noscript>
 <!-- Trekko Analytics Configuration -->
-<script>
-window.TREKKO_CONFIG = {
-  GA4_ID: 'G-S816P190VN',
-  GTM_ID: null,          /* e.g. 'GTM-XXXXXXX'  — fill to activate GTM  */
-  ADS_ID: 'AW-355784943'           /* e.g. 'AW-XXXXXXXXX' — fill to activate Ads  */
-};
-</script>
 <!-- Google Tag Manager (loads only when GTM_ID is configured) -->
 <script>
 (function(){
@@ -42,13 +37,6 @@ window.TREKKO_CONFIG = {
 })();
 </script>
 <!-- Google tag (gtag.js) — direct GA4 fallback while GTM is not configured -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-S816P190VN"></script>
-<script>
-window.dataLayer=window.dataLayer||[];
-function gtag(){dataLayer.push(arguments);}
-gtag('js',new Date());
-gtag('config','G-S816P190VN',{send_page_view:!(window.TREKKO_CONFIG&&window.TREKKO_CONFIG.GTM_ID)});
-</script>
 <!-- Trekko centralized analytics helper -->
 <script defer src="/assets/trekko-analytics.js"></script>
 <script type="application/ld+json">
@@ -361,6 +349,7 @@ footer{background:#1e293b;color:#94a3b8;padding:3rem 0 2rem}
 </style>
   <link rel="alternate" hreflang="pt-BR" href="https://www.trekko.com.br/guias/ativar-perfil/">
   <link rel="alternate" hreflang="x-default" href="https://www.trekko.com.br/guias/ativar-perfil/">
+<script defer src="/assets/trekko-menu-v1.js"></script>
 </head>
 <body>
 
@@ -653,7 +642,7 @@ footer{background:#1e293b;color:#94a3b8;padding:3rem 0 2rem}
           ✓ Recebemos suas informações. O time Trekko irá revisar os dados e orientar os próximos passos para ativação ou atualização do seu perfil.
         </div>
         <div class="form-msg error" id="form-error" role="alert">
-          Ocorreu um erro ao enviar. Por favor, tente novamente ou entre em contato via WhatsApp.
+          Não foi possível confirmar o envio. Tente novamente ou escreva para <a href="mailto:contato@trekko.com.br">contato@trekko.com.br</a>.
         </div>
       </form>
     </div>
@@ -934,7 +923,9 @@ document.addEventListener('click',function(e){
         headers:{'Content-Type':'application/json','Accept':'application/json'},
         body:JSON.stringify(data)
       });
-      if(res.ok){
+      var body=null;try{body=await res.json();}catch(_e){}
+      // FormSubmit responde 200 mesmo quando recusa o envio (ex.: formulário não ativado): conferir "success"
+      if(res.ok&&body&&String(body.success)==='true'){
         // ── PRIMARY CONVERSIONS — fire only on confirmed success ──────────
         var state=(document.getElementById('estado')||{}).value||'';
         var city=(document.getElementById('cidade')||{}).value||'';
