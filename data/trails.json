@@ -265,28 +265,28 @@
     "region": "Cânions do Sul",
     "park": "Parque Nacional de Aparados da Serra",
     "distanceKm": "14",
-    "elevationGain": 700,
+    "elevationGain": null,
     "maxAltitude": 1000,
     "difficulty": "moderate",
     "guideRequired": 1,
-    "entranceFee": "R$ 42,00",
-    "estimatedTime": "6-8 horas",
-    "trailType": "linear",
+    "entranceFee": "Ingresso próprio da Trilha do Rio do Boi (R$ 97 em jan. 2026) + guia",
+    "estimatedTime": "5-8 horas",
+    "trailType": "out-and-back",
     "bestSeason": "Março a Novembro",
     "waterPoints": [
-      "Rio do Boi"
+      "Rio do Boi (tratar a água)"
     ],
     "campingPoints": [],
     "highlights": [
-      "Paredões de 720m",
-      "Cachoeiras",
-      "Araucárias",
-      "Trilha do Rio do Boi"
+      "Paredões de até cerca de 720 m",
+      "Travessias do Rio do Boi",
+      "Vista do Cotovelo por dentro do cânion",
+      "Mata Atlântica"
     ],
-    "shortDescription": "O maior cânion da América Latina, com paredões de 720 metros e cachoeiras que despencam no abismo.",
+    "shortDescription": "Um dos cânions mais conhecidos do Brasil, com paredões de até cerca de 720 metros; a Trilha do Rio do Boi percorre o interior, com guia.",
     "hookText": "Desça ao fundo do maior cânion da América Latina, onde paredões de 720 metros se erguem ao seu redor como catedrais de pedra.",
     "ctaText": "Explore o Cânion Itaimbezinho. Uma experiência que vai mudar sua perspectiva.",
-    "description": "O Cânion Itaimbezinho é o maior cânion da América Latina, com paredões de até 720 metros de altura e 5,8 km de extensão. A Trilha do Rio do Boi, de 14 km, desce ao fundo do cânion e oferece uma perspectiva única das gigantescas paredes rochosas. O percurso atravessa o rio diversas vezes e exige guia obrigatório. Do topo, as trilhas do Vértice e do Cotovelo oferecem vistas panorâmicas impressionantes das cachoeiras que despencam no abismo.",
+    "description": "O Cânion Itaimbezinho, no Parque Nacional de Aparados da Serra, tem cerca de 5,8 km de extensão e paredões de até cerca de 720 metros. A Trilha do Rio do Boi percorre o interior a partir de Praia Grande (SC): cerca de 14 km ida e volta pelo leito do rio, de 5 a 8 horas, só com guia credenciado e ingresso próprio. As bordas, em Cambará do Sul (RS), têm trilhas autoguiadas.",
     "imageUrl": "/trails/rXFyiCGZLcfZ.jpg",
     "images": [
       "/trails/rXFyiCGZLcfZ.jpg",
@@ -313,28 +313,26 @@
     "region": "Litoral Sul Catarinense",
     "park": "APA da Baleia Franca",
     "distanceKm": "6",
-    "elevationGain": 200,
+    "elevationGain": null,
     "maxAltitude": 100,
     "difficulty": "easy",
     "guideRequired": 0,
     "entranceFee": "Gratuito",
-    "estimatedTime": "2-3 horas",
+    "estimatedTime": "2-3 horas (só ida)",
     "trailType": "linear",
     "bestSeason": "Ano todo (Jul-Nov para baleias)",
-    "waterPoints": [
-      "Praia do Rosa"
-    ],
+    "waterPoints": [],
     "campingPoints": [],
     "highlights": [
-      "Avistamento de baleias",
-      "Praias desertas",
+      "Baleias-francas de julho a novembro",
+      "Praia Vermelha (acesso só a pé)",
       "Lagoa de Ibiraquera",
-      "Pôr do sol"
+      "Pôr do sol na Praia do Luz"
     ],
-    "shortDescription": "Trilha costeira com praias paradisíacas e, entre julho e novembro, o espetáculo das baleias-franca.",
+    "shortDescription": "Trilhas a partir da Praia do Rosa: pelos costões até a Praia Vermelha e a Ferrugem ou pelo Caminho do Rei até a Praia do Luz; de julho a novembro, temporada das baleias-francas.",
     "hookText": "Caminhe por praias desertas onde, entre julho e novembro, baleias-franca vêm dar à luz a poucos metros da costa.",
     "ctaText": "Descubra a Praia do Rosa e suas trilhas costeiras. O paraíso está mais perto do que você imagina.",
-    "description": "A Praia do Rosa é considerada uma das praias mais bonitas do Brasil e um dos melhores pontos de avistamento de baleias-franca do mundo. A trilha de 6 km conecta a Rosa Norte à Rosa Sul, passando por costões rochosos, praias desertas e mirantes com vistas espetaculares. Entre julho e novembro, baleias-franca vêm à região para reprodução e podem ser avistadas da própria trilha. A região também é famosa pelo surf e pela Lagoa de Ibiraquera.",
+    "description": "Da Praia do Rosa, em Imbituba (SC), saem trilhas costeiras: pelo Rosa Norte, até a Praia Vermelha, o Ouvidor, a Barra e a Ferrugem, em cerca de três horas só de ida; pelo Rosa Sul, o Caminho do Rei, de cerca de 6 km, até a Praia do Luz. A região faz parte da APA da Baleia Franca, e de julho a novembro as baleias-francas podem ser vistas da areia e dos costões.",
     "imageUrl": "/trails/In5sfrVjooct.jpg",
     "images": [
       "/trails/In5sfrVjooct.jpg",
@@ -791,35 +789,32 @@
     "id": 16,
     "name": "Cânion Fortaleza",
     "slug": "canion-fortaleza",
-    "uf": "SC",
-    "city": "Praia Grande",
+    "uf": "RS",
+    "city": "Cambará do Sul",
     "region": "Aparados da Serra / Serra Geral",
     "park": "Parque Nacional de Aparados da Serra e Serra Geral",
-    "distanceKm": "12",
-    "elevationGain": 280,
+    "distanceKm": "6.5",
+    "elevationGain": null,
     "maxAltitude": 1000,
     "difficulty": "moderate",
-    "guideRequired": 1,
-    "entranceFee": "Pago (consulte valor atualizado)",
-    "estimatedTime": "5-6 horas",
-    "trailType": "linear",
+    "guideRequired": 0,
+    "entranceFee": "R$ 107 inteira, R$ 75 idosos (jan. 2026)",
+    "estimatedTime": "3-4 horas",
+    "trailType": "out-and-back",
     "bestSeason": "Setembro a Março",
-    "waterPoints": [
-      "Rio Josafaz",
-      "Cascata do Avencal"
-    ],
+    "waterPoints": [],
     "campingPoints": [],
     "highlights": [
-      "Paredes de basalto com até 900 m de altura",
-      "Cascata do Avencal dentro do cânion",
-      "Vista aérea do mirante superior",
-      "Mata Atlântica preservada na encosta",
-      "Segundo maior cânion do Brasil"
+      "Paredões de 800 a 900 m",
+      "Mirante no alto do cânion",
+      "Cachoeira do Tigre Preto",
+      "Pedra do Segredo",
+      "Campos com araucárias"
     ],
-    "shortDescription": "O segundo maior cânion do Brasil, com paredes de basalto de até 900 metros e uma cascata espetacular escondida dentro da garganta.",
+    "shortDescription": "Cânion de cerca de 7,5 km no Parque Nacional da Serra Geral, com trilhas curtas até o mirante, a Cachoeira do Tigre Preto e a Pedra do Segredo.",
     "hookText": "Caminhe pela borda de paredes de basalto com 900 metros de altura e desça ao interior de um cânion onde uma cascata escondida aguarda em silêncio — o Cânion Fortaleza guarda seus segredos para quem vai até o fundo.",
     "ctaText": "Descubra o segundo maior cânion do Brasil. Reserve sua trilha ao Cânion Fortaleza com guia especializado.",
-    "description": "O Cânion Fortaleza é o segundo maior cânion do Brasil e um dos espetáculos geológicos mais impressionantes do sul do país. Localizado no Parque Nacional de Aparados da Serra, na divisa entre Santa Catarina e Rio Grande do Sul, o cânion corta o planalto de basalto com paredes que chegam a 900 metros de altura e um comprimento de 7 quilômetros.\n\nA trilha mais completa percorre cerca de 12 km entre o mirante superior e o interior do cânion, onde a Cascata do Avencal despeja seus metros de queda dentro da própria garganta. O percurso começa na borda do planalto, com vistas aéreas do corte geológico, e desce progressivamente pela borda até a entrada da garganta, onde a Mata Atlântica de encosta substitui os campos de altitude.\n\nO contraste entre o planalto aberto e ventoso e o interior do cânion úmido e fresco é total. Lá dentro, as paredes de basalto criam um microclima próprio, com vegetação densa e a trilha acompanhando o rio Josafaz. O barulho da cascata começa a ser ouvido antes de ser visto, e a chegada ao seu pé é o ponto alto da experiência.\n\nA trilha exige guia obrigatório, especialmente para o acesso ao interior do cânion. O Cânion Fortaleza é frequentemente menos visitado do que o vizinho Cânion Itaimbezinho, o que garante uma experiência mais tranquila e imersiva para quem faz a opção por ele.",
+    "description": "O Cânion Fortaleza, no Parque Nacional da Serra Geral, tem cerca de 7,5 km de extensão e fica a cerca de 23 km de Cambará do Sul (RS). As trilhas do Mirante (cerca de 3,5 km ida e volta) e da Cachoeira do Tigre Preto e Pedra do Segredo (cerca de 2 km) não exigem guia; a Borda Sul, de cerca de 14 km, é recomendada com guia local.",
     "imageUrl": "/trails/nHw4rNK7Ey67.jpg",
     "images": [
       "/trails/nHw4rNK7Ey67.jpg",
@@ -1033,12 +1028,12 @@
     "city": "Cambará do Sul",
     "region": "Cânion Itaimbezinho / Aparados da Serra",
     "park": "Parque Nacional de Aparados da Serra",
-    "distanceKm": "7.5",
+    "distanceKm": "7.7",
     "elevationGain": 130,
     "maxAltitude": 1000,
     "difficulty": "easy",
     "guideRequired": 0,
-    "entranceFee": "Pago (consulte valor atualizado)",
+    "entranceFee": "R$ 107 inteira, R$ 75 idosos (jan. 2026)",
     "estimatedTime": "2h30 a 3h30",
     "trailType": "linear",
     "bestSeason": "Outono e inverno, pela manhã",
@@ -1086,7 +1081,7 @@
     "maxAltitude": 1877,
     "difficulty": "hard",
     "guideRequired": 0,
-    "entranceFee": "Gratuito (possíveis taxas privadas de serviços)",
+    "entranceFee": "Gratuito (cadastro obrigatório na base do IAT)",
     "estimatedTime": "10-14 horas (bate-volta) / 2 dias",
     "trailType": "out-and-back",
     "bestSeason": "Abril a Setembro",
@@ -1094,7 +1089,7 @@
       "Pontos relatados no percurso (não garantidos; tratar água)"
     ],
     "campingPoints": [
-      "Áreas autorizadas pelo IAT (confirmar regras vigentes)"
+      "Dois acampamentos indicados pelo IAT na trilha (confirmar na base)"
     ],
     "highlights": [
       "Ponto mais alto da Região Sul (1.877 m)",
@@ -1296,7 +1291,7 @@
     ],
     "wiklocUrl": "",
     "wiklocGpxUrl": "",
-    "status": "published",
+    "status": "draft",
     "lat": -29.108,
     "lng": -51.018
   },
@@ -1355,33 +1350,33 @@
     "city": "Guaraqueçaba",
     "region": "Litoral Norte do Paraná",
     "park": "Parque Nacional de Superagui",
-    "distanceKm": "12",
-    "elevationGain": 30,
+    "distanceKm": "6",
+    "elevationGain": null,
     "maxAltitude": 40,
     "difficulty": "easy",
-    "guideRequired": 1,
+    "guideRequired": 0,
     "entranceFee": "Gratuito",
     "estimatedTime": "1-2 dias",
     "trailType": "out-and-back",
     "bestSeason": "Março a Novembro",
     "waterPoints": [
-      "Vila de Superagui (infraestrutura)",
-      "Rios e canais ao longo da trilha"
+      "Barra do Superagui (estrutura da vila)"
     ],
     "campingPoints": [
-      "Camping na Vila de Superagui"
+      "Campings na Barra do Superagui",
+      "Dois pontos de acampamento na Praia Deserta (travessia)"
     ],
     "highlights": [
-      "Patrimônio Mundial da UNESCO (Mata Atlântica)",
-      "Praia Deserta — 40 km de areia sem acesso terrestre",
-      "Papagaio-de-cara-roxa (espécie endêmica e ameaçada)",
-      "Manguezais e restingas preservados",
-      "Silence e isolamento absolutos"
+      "Praia Deserta, com cerca de 38 km de areia",
+      "Papagaio-de-cara-roxa (quase ameaçado)",
+      "Manguezais e restingas",
+      "Cultura caiçara da Barra do Superagui",
+      "Travessia de cerca de 40 km até o Ararapira"
     ],
-    "shortDescription": "Um Patrimônio Mundial da UNESCO acessível apenas por barco, o Parque Nacional de Superagui guarda 40 quilômetros de Praia Deserta intocada, o papagaio-de-cara-roxa e a maior área contínua de Mata Atlântica do litoral sul do Brasil.",
+    "shortDescription": "Parque acessível só de barco, no litoral norte do Paraná, com a Praia Deserta, de cerca de 38 km, manguezais, cultura caiçara e o papagaio-de-cara-roxa.",
     "hookText": "Superagui só existe para quem decide encontrá-la: sem estrada, sem sinal de celular, com 40 quilômetros de praia deserta e o canto do papagaio-de-cara-roxa como única trilha sonora.",
     "ctaText": "Explore Superagui, Patrimônio Mundial da UNESCO. Reserve sua expedição ao litoral norte do Paraná.",
-    "description": "O Parque Nacional de Superagui, Patrimônio Mundial da UNESCO desde 1999, é um dos últimos grandes remanescentes de Mata Atlântica do litoral sul-sudeste brasileiro. Acessível apenas por barco a partir de Guaraqueçaba, o parque abriga a Praia Deserta — 40 quilômetros de areia sem acesso terrestre — e uma das maiores populações do papagaio-de-cara-roxa, espécie endêmica e criticamente ameaçada. A trilha principal percorre manguezais, restingas e mata atlântica densa em um ambiente de rara integridade ecológica.",
+    "description": "O Parque Nacional do Superagui, em Guaraqueçaba (PR), só tem acesso de barco. Da Barra do Superagui, uma trilha de cerca de 3 km chega à Praia Deserta, com cerca de 38 km de areia; a Travessia do Superagui cruza a ilha por cerca de 40 km até a Barra do Ararapira. O parque protege manguezais, restingas e o papagaio-de-cara-roxa.",
     "imageUrl": "/trails/parque-superagui.jpg",
     "images": [
       "/trails/parque-superagui.jpg"
