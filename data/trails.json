@@ -164,29 +164,27 @@
     "city": "São Bento do Sapucaí",
     "region": "Serra da Mantiqueira",
     "park": "Complexo do Baú",
-    "distanceKm": "8",
-    "elevationGain": 600,
+    "distanceKm": "5",
+    "elevationGain": null,
     "maxAltitude": 1950,
     "difficulty": "hard",
     "guideRequired": 0,
-    "entranceFee": "R$ 30,00",
-    "estimatedTime": "4-6 horas",
+    "entranceFee": "Agendamento obrigatório (consulte valores no site da prefeitura)",
+    "estimatedTime": "cerca de 4 horas",
     "trailType": "linear",
     "bestSeason": "Abril a Outubro",
     "waterPoints": [],
-    "campingPoints": [
-      "Base da Pedra do Baú"
-    ],
+    "campingPoints": [],
     "highlights": [
-      "Escadaria de 600 degraus",
-      "Vista 360°",
-      "Formação rochosa única",
-      "Pôr do sol espetacular"
+      "Via Ferrata com cerca de 600 degraus de ferro",
+      "Vista 360° da Mantiqueira",
+      "Bauzinho e Ana Chata ao lado",
+      "Monumento Natural Estadual"
     ],
-    "shortDescription": "Um monólito de 1.950m com escadaria cravada na rocha e vista de tirar o fôlego da Serra da Mantiqueira.",
+    "shortDescription": "Formação rochosa de 1.950 m na Serra da Mantiqueira, com subida final pela via ferrata de cerca de 600 degraus de ferro, com equipamento de segurança e agendamento.",
     "hookText": "Suba 600 degraus cravados na rocha viva e seja recompensado com uma das vistas mais espetaculares do sudeste brasileiro.",
     "ctaText": "Encare o desafio da Pedra do Baú. Cada degrau vale a vista do topo.",
-    "description": "A Pedra do Baú é um dos destinos de montanhismo mais procurados de São Paulo. O monólito de 1.950m de altitude oferece uma escalada desafiadora através de uma escadaria de 600 degraus cravada na rocha. Do topo, a vista 360° abrange toda a Serra da Mantiqueira, incluindo a Pedra do Bauzinho e a Ana Chata. A trilha de 8 km ida e volta exige bom preparo físico e não é recomendada para quem tem medo de altura.",
+    "description": "A Pedra do Baú (1.950 m), em São Bento do Sapucaí (SP), é protegida pelo Monumento Natural Estadual da Pedra do Baú. A subida pela face norte combina trilha até a base e a Via Ferrata de cerca de 600 degraus de ferro, em cerca de 5 km e 4 horas, com agendamento prévio e equipamento de segurança obrigatórios.",
     "imageUrl": "/trails/xQQ123BhBF2H.jpg",
     "images": [
       "/trails/xQQ123BhBF2H.jpg",
@@ -212,12 +210,12 @@
     "city": "Alto Caparaó",
     "region": "Serra do Caparaó",
     "park": "Parque Nacional do Caparaó",
-    "distanceKm": "12",
-    "elevationGain": 1000,
-    "maxAltitude": 2892,
+    "distanceKm": "12.6",
+    "elevationGain": 900,
+    "maxAltitude": 2891,
     "difficulty": "hard",
     "guideRequired": 0,
-    "entranceFee": "R$ 36,00",
+    "entranceFee": "Gratuito (acampamento com reserva)",
     "estimatedTime": "1-2 dias",
     "trailType": "linear",
     "bestSeason": "Abril a Outubro",
@@ -226,11 +224,11 @@
       "Terreirão"
     ],
     "campingPoints": [
-      "Tronqueira",
-      "Terreirão"
+      "Tronqueira (com reserva)",
+      "Terreirão (com reserva)"
     ],
     "highlights": [
-      "3º pico mais alto do Brasil",
+      "3º ponto mais alto do Brasil (2.891 m pelo IBGE)",
       "Nascer do sol acima das nuvens",
       "Mar de nuvens",
       "Campos de altitude"
@@ -358,28 +356,30 @@
     "city": "Passa Quatro / Itamonte",
     "region": "Serra da Mantiqueira",
     "park": "APA da Serra da Mantiqueira",
-    "distanceKm": "45",
-    "elevationGain": 3500,
+    "distanceKm": "30-40",
+    "elevationGain": 2000,
     "maxAltitude": 2798,
     "difficulty": "expert",
-    "guideRequired": 1,
-    "entranceFee": "R$ 50,00",
-    "estimatedTime": "4-5 dias",
+    "guideRequired": 0,
+    "entranceFee": "Sem ingresso de parque (confirme taxas de propriedades no acesso)",
+    "estimatedTime": "3-4 dias",
     "trailType": "traverse",
     "bestSeason": "Abril a Setembro",
     "waterPoints": [
-      "Nascentes ao longo da crista"
+      "Toca do Lobo",
+      "Rio Claro",
+      "Rio Verde (Vale do Ruah)"
     ],
     "campingPoints": [
+      "Capim Amarelo",
       "Pedra da Mina",
-      "Pico dos Três Estados",
-      "Marins"
+      "Pico dos Três Estados"
     ],
     "highlights": [
-      "Pedra da Mina (2.798 m)",
-      "Crista da Mantiqueira",
+      "Pedra da Mina (2.798 m), 4ª montanha mais alta do Brasil",
+      "Crista da Serra Fina",
       "Campos de altitude",
-      "Desafio extremo"
+      "Pico dos Três Estados (2.665 m)"
     ],
     "shortDescription": "Uma das travessias mais desafiadoras do Brasil, pelas cristas da Serra Fina até a Pedra da Mina, o ponto mais alto da Serra da Mantiqueira.",
     "hookText": "Atravesse as cristas da Serra Fina, na Mantiqueira, passando pela Pedra da Mina, o quarto ponto mais alto do Brasil.",
@@ -1170,12 +1170,12 @@
     "city": "Piquete",
     "region": "Serra da Mantiqueira",
     "park": "APA da Serra da Mantiqueira",
-    "distanceKm": "14",
-    "elevationGain": 1250,
+    "distanceKm": "12",
+    "elevationGain": null,
     "maxAltitude": 2420,
     "difficulty": "hard",
     "guideRequired": 0,
-    "entranceFee": "Gratuito",
+    "entranceFee": "Sem ingresso (estacionamento na base costuma ser cobrado)",
     "estimatedTime": "8-10 horas (bate-volta) / 2 dias",
     "trailType": "out-and-back",
     "bestSeason": "Abril a Setembro",
@@ -1187,13 +1187,12 @@
       "Área de camping próxima ao cume (bivaque)"
     ],
     "highlights": [
-      "Um dos picos mais altos de SP (2.420 m)",
+      "Um dos picos mais altos de SP (2.420 m pelo IBGE)",
       "Vista de 360° para a Serra da Mantiqueira",
       "Campos de altitude com flora rupestre",
-      "Silêncio e isolamento incomuns",
-      "Nascer do sol épico no cume"
+      "Nascer do sol no cume"
     ],
-    "shortDescription": "Um dos pontos mais altos de São Paulo, com 2.420 m de altitude na Serra da Mantiqueira. Uma subida exigente de 1.250 metros de desnível recompensada por vistas de 360° sobre o maior corredor verde do Sudeste.",
+    "shortDescription": "Um dos pontos mais altos de São Paulo, com 2.420 m na Serra da Mantiqueira: subida forte de cerca de 5,9 km a partir de Piquete, com vista de 360° no cume.",
     "hookText": "Poucos destinos em São Paulo oferecem o silêncio e a grandiosidade do Pico dos Marins — um cume de 2.420 metros que se levanta acima das nuvens e domina o horizonte da Mantiqueira.",
     "ctaText": "Suba a um dos picos mais altos de São Paulo. Planeje sua expedição ao Pico dos Marins.",
     "description": "O Pico dos Marins, com 2.420 metros, é um dos pontos mais altos do estado de São Paulo. Localizado no município de Piquete, na Serra da Mantiqueira, a trilha cobre 14 quilômetros de ida e volta com ganho de altitude de 1.250 metros, tornando-o um dos desafios mais sérios do montanhismo paulistano. A rota cruza Mata Atlântica de altitude, campos rupestres e uma faixa final exposta de campos abertos que revelam um panorama 360° da Mantiqueira.",
@@ -1303,35 +1302,29 @@
     "city": "São Roque de Minas",
     "region": "Planalto Central Mineiro",
     "park": "Parque Nacional da Serra da Canastra",
-    "distanceKm": "22",
-    "elevationGain": 620,
+    "distanceKm": "3",
+    "elevationGain": null,
     "maxAltitude": 1496,
     "difficulty": "moderate",
     "guideRequired": 0,
-    "entranceFee": "R$ 19,00",
-    "estimatedTime": "2-3 dias",
+    "entranceFee": "Gratuito (cobrança suspensa)",
+    "estimatedTime": "1-2 dias",
     "trailType": "out-and-back",
     "bestSeason": "Abril a Outubro",
     "waterPoints": [
-      "Nascente do Rio São Francisco",
-      "Cachoeira Casca D'Anta",
-      "Riachos ao longo da chapada"
+      "Poço da base da Casca d'Anta (parte baixa)"
     ],
-    "campingPoints": [
-      "Camping Casca D'Anta",
-      "Camping São Roque de Minas (base)"
-    ],
+    "campingPoints": [],
     "highlights": [
-      "Nascente do Rio São Francisco",
-      "Cachoeira Casca D'Anta (186 m)",
-      "Campos rupestres com lobeiras e sempre-vivas",
-      "Tamanduás-bandeira e lobos-guará (fauna)",
-      "Vista do planalto de 1.496 m"
+      "Nascente histórica do Rio São Francisco",
+      "Cachoeira Casca d'Anta (186 m)",
+      "Campos rupestres e veredas",
+      "Tamanduás-bandeira, veados e lobos-guará"
     ],
-    "shortDescription": "O berço do Rio São Francisco e a Cachoeira Casca D'Anta, com 186 metros de queda, são os destaques de uma travessia pelos campos rupestres do Parque Nacional da Serra da Canastra — o Cerrado mineiro em seu estado mais puro.",
+    "shortDescription": "A nascente histórica do Rio São Francisco e a Cachoeira Casca d'Anta, com 186 metros de queda, são os destaques do Parque Nacional da Serra da Canastra, com trilhas curtas e fauna do Cerrado.",
     "hookText": "Beber a água da nascente do Velho Chico e ouvir o estrondo da Casca D'Anta numa manhã de inverno mineiro é entender por que a Canastra é chamada de berço das águas do Brasil.",
     "ctaText": "Visite a nascente do Rio São Francisco na Serra da Canastra. Planeje sua trilha no Cerrado mineiro.",
-    "description": "O Parque Nacional da Serra da Canastra protege a nascente do Rio São Francisco — o Velho Chico — e um dos últimos remanescentes de Cerrado de altitude do Brasil. A trilha principal cobre 22 quilômetros ligando a portaria de São Roque de Minas à Cachoeira Casca D'Anta, a maior cachoeira do parque com 186 metros de queda. A chapada preserva campos rupestres com flora endêmica, lobo-guará, tamanduá-bandeira e emas — um dos santuários de biodiversidade mais importantes do Cerrado.",
+    "description": "O Parque Nacional da Serra da Canastra (MG) guarda a nascente histórica do Rio São Francisco e a Cachoeira Casca d'Anta, com 186 metros. A visita combina estradas de terra internas e trilhas curtas: na parte alta, a nascente e o mirante da Casca d'Anta; na parte baixa, pela Portaria 4, a trilha de cerca de 3 km ida e volta até o poço da base. A entrada é gratuita.",
     "imageUrl": "/trails/serra-da-canastra.jpg",
     "images": [
       "/trails/serra-da-canastra.jpg"
@@ -1395,12 +1388,12 @@
     "city": "Catas Altas",
     "region": "Quadrilátero Ferrífero",
     "park": "Reserva Particular Santuário do Caraça",
-    "distanceKm": "12",
-    "elevationGain": 830,
+    "distanceKm": "11",
+    "elevationGain": null,
     "maxAltitude": 2072,
     "difficulty": "hard",
     "guideRequired": 0,
-    "entranceFee": "R$ 30,00 (entrada no Santuário)",
+    "entranceFee": "R$ 35 (dias úteis) e R$ 45 (fins de semana e feriados) em 2026",
     "estimatedTime": "6-8 horas",
     "trailType": "out-and-back",
     "bestSeason": "Abril a Outubro",
@@ -1412,13 +1405,13 @@
       "Hospedagem no Colégio do Caraça (pousada histórica)"
     ],
     "highlights": [
-      "Cume de 2.072 m com vista 360°",
-      "Vista do Quadrilátero Ferrífero e da Mantiqueira",
-      "Lobos-guará que visitam o Santuário ao entardecer",
-      "Igreja histórica do século XVIII na base",
-      "Campos rupestres com flora única do Cerrado de altitude"
+      "Pico do Sol, 2.072 m, ponto culminante da Serra do Caraça",
+      "Vista do Quadrilátero Ferrífero e do Espinhaço",
+      "Lobos-guará no adro da igreja à noite",
+      "Santuário fundado em 1774",
+      "Campos rupestres"
     ],
-    "shortDescription": "Um pico de 2.072 metros erguido sobre o Quadrilátero Ferrífero mineiro, com vista de 360° e a singularidade de funcionar dentro de um santuário histórico do século XVIII onde lobos-guará são alimentados à noite pelos frades.",
+    "shortDescription": "Subida ao Pico do Sol, com 2.072 metros, ponto mais alto da Serra do Caraça, a partir do Santuário do Caraça, onde lobos-guará aparecem à noite no adro da igreja.",
     "hookText": "No Caraça, uma subida exigente leva ao cume de 2.072 metros — e ao descer, os lobos-guará aparecem ao entardecer no claustro de uma igreja colonial para ser alimentados pelos freis.",
     "ctaText": "Suba ao Pico do Caraça e assista à visita noturna dos lobos-guará. Reserve sua estada no Santuário.",
     "description": "O Pico do Caraça, com 2.072 metros de altitude, é o ponto mais alto da Reserva Particular do Santuário do Caraça, em Catas Altas, no Quadrilátero Ferrífero mineiro. A trilha de 12 quilômetros (ida e volta) sai da sede do Santuário — um colégio histórico do século XVIII ainda operado por padres lazaristas — e sobe por Mata Atlântica e campos rupestres até o cume com vista panorâmica de 360°. O Caraça é famoso também pelos lobos-guará que aparecem ao entardecer para ser alimentados pelos frades.",
@@ -1483,31 +1476,27 @@
     "city": "Domingos Martins",
     "region": "Serra do Espírito Santo",
     "park": "Parque Estadual da Pedra Azul",
-    "distanceKm": "6",
-    "elevationGain": 520,
+    "distanceKm": "3",
+    "elevationGain": null,
     "maxAltitude": 1822,
     "difficulty": "moderate",
-    "guideRequired": 1,
-    "entranceFee": "R$ 20,00",
-    "estimatedTime": "4-5 horas",
+    "guideRequired": 0,
+    "entranceFee": "Gratuito (agendamento obrigatório)",
+    "estimatedTime": "2-3 horas",
     "trailType": "out-and-back",
     "bestSeason": "Maio a Setembro",
-    "waterPoints": [
-      "Piscinas naturais na base da pedra",
-      "Riachos ao longo da trilha"
-    ],
+    "waterPoints": [],
     "campingPoints": [],
     "highlights": [
-      "Monólito de granito de 1.822 m — visual único",
-      "Mudança de cor azul-acinzentada ao longo do dia",
-      "Piscinas naturais de água fria na base",
-      "Vista panorâmica da Serra Capixaba",
-      "Flora de Mata Atlântica de altitude preservada"
+      "Pedra Azul e Pedra das Flores",
+      "Piscinas naturais na rocha",
+      "Mirantes do Lagarto e do Forno Grande",
+      "Mata atlântica de altitude"
     ],
-    "shortDescription": "Um monólito de granito de 1.822 metros que muda de cor ao longo do dia — do cinza da manhã ao azul do entardecer — no coração da serra capixaba, com piscinas naturais na base e uma das mais belas trilhas do Espírito Santo.",
+    "shortDescription": "Maciço de granito e gnaisse a mais de 1.800 metros, na serra capixaba, que muda de tonalidade com a luz; trilha de 3 km ida e volta até piscinas naturais na rocha, com agendamento.",
     "hookText": "A Pedra Azul não mente no nome: ao entardecer, quando a luz rasante do sol bate no granito úmido, o monólito muda para uma tonalidade azul-acinzentada que não parece real — até você estar lá na frente.",
     "ctaText": "Visite a Pedra Azul no Espírito Santo. Reserve sua trilha com guia credenciado do Parque Estadual.",
-    "description": "A Pedra Azul é um monólito granítico de 1.822 metros de altitude no Parque Estadual da Pedra Azul, em Domingos Martins, região serrana do Espírito Santo. O nome vem da coloração azul-acinzentada que o granito assume ao entardecer, quando a umidade e a luz criam um efeito cromático raro. A trilha de 6 quilômetros percorre Mata Atlântica de altitude com guia obrigatório, chegando às piscinas naturais na base da pedra — o ponto mais visitado e fotogênico do parque.",
+    "description": "O Parque Estadual da Pedra Azul, em Domingos Martins (ES), protege a Pedra Azul e a Pedra das Flores. A Trilha das Piscinas Naturais tem cerca de 3 km ida e volta, em 2 a 3 horas; a Trilha da Pedra Azul, de 1,1 km, vai à base da pedra. As trilhas são autoguiadas, e a entrada é gratuita, com agendamento obrigatório e limite de 150 pessoas por dia.",
     "imageUrl": "/trails/pedra-azul-es.jpg",
     "images": [
       "/trails/pedra-azul-es.jpg"
