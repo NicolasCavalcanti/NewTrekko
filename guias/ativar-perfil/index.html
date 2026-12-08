@@ -918,7 +918,7 @@ document.addEventListener('click',function(e){
       var data={};
       var fd=new FormData(form);
       fd.forEach(function(v,k){if(data[k])data[k]+=' | '+v;else data[k]=v;});
-      var res=await fetch('https://formsubmit.co/ajax/guias@trekko.com.br',{
+      var res=await fetch('https://formsubmit.co/ajax/contato@trekko.com.br',{
         method:'POST',
         headers:{'Content-Type':'application/json','Accept':'application/json'},
         body:JSON.stringify(data)
