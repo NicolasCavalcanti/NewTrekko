@@ -143,6 +143,7 @@
 @media(max-width:560px){.tk-footer-grid{grid-template-columns:1fr}}
 </style>
 <script defer src="/assets/trekko-menu-v2.js"></script>
+<script defer src="/assets/trekko-favoritos-v1.js"></script>
 </head>
 <body>
 <header class="tk-header" id="site-header">
@@ -176,6 +177,10 @@
     <div class="th-stat"><span class="th-stat-label">Distância</span> até cerca de 70 km</div>
     <div class="th-stat"><span class="th-stat-label">Ganho de elevação</span> varia com o roteiro</div>
     <div class="th-stat"><span class="th-stat-label">Duração</span> 3-6 dias</div>
+    </div>
+    <div class="th-fav" hidden>
+      <button type="button" class="th-fav-btn" data-trekko-fav data-trail-id="20" aria-pressed="false"><span class="th-fav-icon" aria-hidden="true">♡</span><span class="th-fav-label">Salvar nos favoritos</span></button>
+      <p class="th-fav-note" hidden>Para salvar trilhas, <a href="/?entrar=1&amp;voltar=%2Ftrilha%2Ftravessia-vale-do-pati%2F">entre na sua conta</a> ou <a href="/?cadastrar=1&amp;voltar=%2Ftrilha%2Ftravessia-vale-do-pati%2F">crie uma conta grátis</a>.</p>
     </div>
   </div>
 </section>

@@ -66,35 +66,45 @@
 }
     </script>
 
-    <script type="module" crossorigin src="/assets/index-DSKK19TW-c1208c.js"></script>
+    <script type="module" crossorigin src="/assets/index-DSKK19TW-c1208p.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/react-vendor-DViTTRkQ.js">
     <link rel="modulepreload" crossorigin href="/assets/radix-ui-D-C9zAgG.js">
     <link rel="stylesheet" crossorigin href="/assets/index-CKkMVUOE.css">
 
+    <style>
+      /* Versão estática (antes do app carregar ou sem JavaScript); o app substitui o conteúdo de #root. */
+      #root > .site-header { background: #fff; border-bottom: 2px solid #e8f5e9; padding: 12px 16px; }
+      #root > .site-header .site-header-inner { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+      #root > .site-header .logo { font-family: 'Sora', system-ui, sans-serif; font-size: 1.3rem; font-weight: 700; color: #0d542b; text-decoration: none; }
+      #root > .site-header nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+      #root > .site-header nav a { color: #2D6A4F; text-decoration: none; font-size: .95rem; font-weight: 500; }
+      #root > .site-header .nav-toggle { display: none; }
+      #trekko-static-content { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; line-height: 1.6; }
+    </style>
 </head>
 
   <body>
-    <header class="site-header">
-      <div class="site-header-inner">
-        <a href="/" class="logo">Trekko</a>
-        <nav id="main-nav" aria-label="Menu principal">
-          <a href="/trilhas">Trilhas</a>
-          <a href="/guias/">Guias</a>
-          <a href="/blog">Blog</a>
-          <a href="/equipamentos/">Equipamentos</a>
-          <a href="/sobre/">Sobre</a>
-        </nav>
-        <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="main-nav">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <line class="bar1" x1="3" y1="6" x2="21" y2="6"/>
-        <line class="bar2" x1="3" y1="12" x2="21" y2="12"/>
-        <line class="bar3" x1="3" y1="18" x2="21" y2="18"/>
-      </svg>
-    </button>
-      </div>
-    </header>
 
     <div id="root">
+      <header class="site-header">
+        <div class="site-header-inner">
+          <a href="/" class="logo">Trekko</a>
+          <nav id="main-nav" aria-label="Menu principal">
+            <a href="/trilhas">Trilhas</a>
+            <a href="/guias/">Guias</a>
+            <a href="/blog">Blog</a>
+            <a href="/equipamentos/">Equipamentos</a>
+            <a href="/sobre/">Sobre</a>
+          </nav>
+          <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="main-nav">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line class="bar1" x1="3" y1="6" x2="21" y2="6"/>
+          <line class="bar2" x1="3" y1="12" x2="21" y2="12"/>
+          <line class="bar3" x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+        </div>
+      </header>
       <main id="trekko-static-content" class="static-page" aria-label="Guias de turismo com registro no CADASTUR">
 
         <nav class="breadcrumb" aria-label="Caminho da página">
