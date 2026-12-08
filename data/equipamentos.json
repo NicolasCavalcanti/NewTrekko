@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "last_updated": "2026-12-08",
-  "note": "Products are managed via /admin and added by the editorial team. This file is regenerated from the admin panel export.",
+  "note": "Lista mantida pela equipe editorial do Trekko.",
   "categories": [
     {
       "slug": "mochilas",
