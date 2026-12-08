@@ -356,6 +356,7 @@
 @media(max-width:640px){.trilhas-ad{margin:.75rem auto 0}}
 </style>
 <script defer src="/assets/trekko-menu-v2.js"></script>
+<style id="tk-ancoras">#por-estado,#por-dificuldade,.state-group,.diff-group{scroll-margin-top:88px}</style>
 </head>
 <body>
 
@@ -1043,9 +1044,9 @@
     <!-- ═══════════════════════════════════════════
          LISTAGEM POR ESTADO
          ═══════════════════════════════════════════ -->
-    <h2 class="section-title">Trilhas por Estado</h2>
+    <h2 class="section-title" id="por-estado">Trilhas por Estado</h2>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-rj">
       <h3><span class="uf-badge">RJ</span> Rio de Janeiro</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/travessia-petropolis-teresopolis/"><div class="trail-card-body"><h3>Travessia Petrópolis x Teresópolis</h3><div class="trail-meta"><span class="badge badge-hard">Difícil</span><span>Serra dos Órgãos</span></div></div></a></article></li>
@@ -1057,7 +1058,7 @@
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-ba">
       <h3><span class="uf-badge">BA</span> Bahia</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/morro-do-pai-inacio/"><div class="trail-card-body"><h3>Morro do Pai Inácio</h3><div class="trail-meta"><span class="badge badge-moderate">Moderado</span><span>Chapada Diamantina</span></div></div></a></article></li>
@@ -1068,7 +1069,7 @@
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-mg">
       <h3><span class="uf-badge">MG</span> Minas Gerais</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/pico-da-bandeira/"><div class="trail-card-body"><h3>Pico da Bandeira</h3><div class="trail-meta"><span class="badge badge-hard">Difícil</span><span>Serra do Caparaó</span></div></div></a></article></li>
@@ -1078,7 +1079,7 @@
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-rs">
       <h3><span class="uf-badge">RS</span> Rio Grande do Sul</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/canion-itaimbezinho/"><div class="trail-card-body"><h3>Cânion Itaimbezinho</h3><div class="trail-meta"><span class="badge badge-moderate">Moderado</span><span>Cânions do Sul</span></div></div></a></article></li>
@@ -1087,7 +1088,7 @@
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-pr">
       <h3><span class="uf-badge">PR</span> Paraná</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/pico-parana-serra-do-ibitiraquire/"><div class="trail-card-body"><h3>Pico Paraná</h3><div class="trail-meta"><span class="badge badge-hard">Difícil</span><span>Serra do Ibitiraquire</span></div></div></a></article></li>
@@ -1095,7 +1096,7 @@
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-sp">
       <h3><span class="uf-badge">SP</span> São Paulo</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/pedra-do-bau/"><div class="trail-card-body"><h3>Pedra do Baú</h3><div class="trail-meta"><span class="badge badge-hard">Difícil</span><span>Serra da Mantiqueira</span></div></div></a></article></li>
@@ -1103,63 +1104,63 @@
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-ce">
       <h3><span class="uf-badge">CE</span> Ceará</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/lencois-de-paracuru/"><div class="trail-card-body"><h3>Lençóis de Paracuru</h3><div class="trail-meta"><span class="badge badge-moderate">Moderado</span><span>APA das Dunas de Paracuru / Lençóis Paracuruenses</span></div></div></a></article></li>
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-es">
       <h3><span class="uf-badge">ES</span> Espírito Santo</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/pedra-azul/"><div class="trail-card-body"><h3>Pedra Azul</h3><div class="trail-meta"><span class="badge badge-moderate">Moderado</span><span>Serra do Espírito Santo</span></div></div></a></article></li>
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-go">
       <h3><span class="uf-badge">GO</span> Goiás</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/vale-da-lua-e-cachoeiras/"><div class="trail-card-body"><h3>Vale da Lua e Cachoeiras</h3><div class="trail-meta"><span class="badge badge-moderate">Moderado</span><span>Chapada dos Veadeiros</span></div></div></a></article></li>
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-ma">
       <h3><span class="uf-badge">MA</span> Maranhão</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/travessia-lencois-maranhenses/"><div class="trail-card-body"><h3>Travessia dos Lençóis Maranhenses</h3><div class="trail-meta"><span class="badge badge-hard">Difícil</span><span>Lençóis Maranhenses</span></div></div></a></article></li>
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-mt">
       <h3><span class="uf-badge">MT</span> Mato Grosso</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/chapada-dos-guimaraes-circuito-cachoeiras/"><div class="trail-card-body"><h3>Chapada dos Guimarães — Circuito das Cachoeiras</h3><div class="trail-meta"><span class="badge badge-moderate">Moderado</span><span>Chapada dos Guimarães</span></div></div></a></article></li>
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-ms">
       <h3><span class="uf-badge">MS</span> Mato Grosso do Sul</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/lagoa-azul-bonito/"><div class="trail-card-body"><h3>Gruta do Lago Azul — Bonito</h3><div class="trail-meta"><span class="badge badge-easy">Iniciante</span><span>Serra da Bodoquena</span></div></div></a></article></li>
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-pe">
       <h3><span class="uf-badge">PE</span> Pernambuco</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/fernando-de-noronha-baia-do-sancho/"><div class="trail-card-body"><h3>Fernando de Noronha — Baía do Sancho</h3><div class="trail-meta"><span class="badge badge-easy">Iniciante</span><span>Arquipélago de Fernando de Noronha</span></div></div></a></article></li>
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-rr">
       <h3><span class="uf-badge">RR</span> Roraima</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/monte-roraima/"><div class="trail-card-body"><h3>Monte Roraima</h3><div class="trail-meta"><span class="badge badge-expert">Especialista</span><span>Tríplice Fronteira Brasil-Venezuela-Guiana</span></div></div></a></article></li>
       </ul>
     </div>
 
-    <div class="state-group">
+    <div class="state-group" id="estado-sc">
       <h3><span class="uf-badge">SC</span> Santa Catarina</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/trilha-das-praias-rosa-norte-sul/"><div class="trail-card-body"><h3>Trilha das Praias - Rosa Norte a Sul</h3><div class="trail-meta"><span class="badge badge-easy">Iniciante</span><span>Litoral Sul Catarinense</span></div></div></a></article></li>
@@ -1169,9 +1170,9 @@
     <!-- ═══════════════════════════════════════════
          LISTAGEM POR DIFICULDADE
          ═══════════════════════════════════════════ -->
-    <h2 class="section-title">Trilhas por Dificuldade</h2>
+    <h2 class="section-title" id="por-dificuldade">Trilhas por Dificuldade</h2>
 
-    <div class="diff-group">
+    <div class="diff-group" id="dificuldade-iniciante">
       <h3 style="color:#065f46;">Iniciante</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/trilha-das-praias-rosa-norte-sul/"><div class="trail-card-body"><h3>Trilha das Praias - Rosa Norte a Sul</h3><div class="trail-meta"><span class="badge badge-state">SC</span></div></div></a></article></li>
@@ -1183,7 +1184,7 @@
       </ul>
     </div>
 
-    <div class="diff-group">
+    <div class="diff-group" id="dificuldade-moderado">
       <h3 style="color:#92400e;">Moderado</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/vale-da-lua-e-cachoeiras/"><div class="trail-card-body"><h3>Vale da Lua e Cachoeiras</h3><div class="trail-meta"><span class="badge badge-state">GO</span></div></div></a></article></li>
@@ -1201,7 +1202,7 @@
       </ul>
     </div>
 
-    <div class="diff-group">
+    <div class="diff-group" id="dificuldade-dificil">
       <h3 style="color:#991b1b;">Difícil</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/travessia-petropolis-teresopolis/"><div class="trail-card-body"><h3>Travessia Petrópolis x Teresópolis</h3><div class="trail-meta"><span class="badge badge-state">RJ</span></div></div></a></article></li>
@@ -1218,7 +1219,7 @@
       </ul>
     </div>
 
-    <div class="diff-group">
+    <div class="diff-group" id="dificuldade-especialista">
       <h3 style="color:#5b21b6;">Especialista</h3>
       <ul class="trail-list">
         <li class="trail-card"><article><a href="/trilha/monte-roraima/"><div class="trail-card-body"><h3>Monte Roraima</h3><div class="trail-meta"><span class="badge badge-state">RR</span></div></div></a></article></li>
