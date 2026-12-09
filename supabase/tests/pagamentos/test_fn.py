@@ -269,6 +269,16 @@ st, v = http('POST', f'{SB}/functions/v1/pagamentos/validacao-saque', {'type': '
              {'asaas-access-token': 'webhook-token-de-teste-com-mais-de-32-caracteres'})
 check('validação: transferência que o Trekko não pediu é recusada', v['status'] == 'REFUSED', v)
 
+# ═══ configuração errada: banco e função em ambientes diferentes ═══
+q("update billing.settings set asaas_env = 'production'")
+n_pay = len(mock('state')['payments'])
+aexp = new_exp('110', title='Ambiente E2E')
+st, r = fn('/checkout', {'expeditionId': aexp, 'spots': 1}, uid=BIA)
+check('banco em produção e função no sandbox: checkout recusado, nada criado no Asaas nem reservado',
+      r.get('code') == 'config' and len(mock('state')['payments']) == n_pay and
+      q1('select count(*) from public.enrollments where expedition_id=%s', aexp) == 0, r)
+q("update billing.settings set asaas_env = 'sandbox'")
+
 # ═══ saúde ═══
 st, h = fn('/saude', method='GET')
 check('saúde: Asaas acessível, webhook ativo, sem dados pessoais', h['ok'] and h['asaas']['reachable'] and h['asaas']['webhook']['enabled'] and

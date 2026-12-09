@@ -460,6 +460,26 @@ check('saque manual autorizado passa uma vez só', v['status'] == 'APPROVED' and
 v = call('service_role', None, 'svc_validate_operation', p_payload=json.dumps({'type': 'BILL', 'bill': {'id': 'b1', 'value': 77}}))
 check('validação: pagamento de boleto não autorizado é recusado', v['status'] == 'REFUSED', v)
 
+# ═══ 9b. reembolso que o Asaas não conclui: o Trekko tira da fila e devolve à mão ═══
+q("update billing.charges set created_at = created_at - interval '2 hours'")   # fora do limite de 10 PIX por hora
+mr = new_exp('80', title='Reembolso manual')
+rm = checkout(BIA, mr); pay(rm['chargeId'])
+call('service_role', None, 'svc_cancel_request', p_user_id=BIA, p_enrollment_id=rm['enrollmentId'], p_reason=None)
+try:
+    q("select billing.marcar_reembolso_manual(%s, 'x')", rm['enrollmentId'])
+    err = None
+except Exception as e:  # noqa
+    err = str(e)
+check('reembolso ainda na fila automática não pode ser marcado à mão', err and 'espere o Asaas' in err, err)
+call('service_role', None, 'svc_refund_begin', p_charge_id=rm['chargeId'])
+call('service_role', None, 'svc_refund_mark', p_charge_id=rm['chargeId'], p_ok=False, p_error='Saldo insuficiente', p_asaas_status=None)
+r = q1("select billing.marcar_reembolso_manual(%s, 'PIX manual E2E 123')", rm['enrollmentId'])
+q("update billing.charges set refund_sent_at = now() - interval '2 hours' where id = %s", rm['chargeId'])
+w = call('service_role', None, 'svc_due_work')
+check('reembolso recusado pelo Asaas: marcado à mão e fora da fila automática',
+      q1('select refund_status from billing.charges where id=%s', rm['chargeId']) == 'done' and
+      not any(x['chargeId'] == rm['chargeId'] for x in w['refunds']), (r, w))
+
 # ═══ 10. rotina, saúde e permissões ═══
 r1 = call('service_role', None, 'svc_routine_begin')
 r2 = call('service_role', None, 'svc_routine_begin')

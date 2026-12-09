@@ -251,6 +251,11 @@ async function checkout(user: J, body: J): Promise<Response> {
   if (cpf && name.length < 3) return fail('name', 'Informe seu nome completo.');
 
   const cust = await rpc('svc_customer_get', { p_user_id: user.id });
+  // banco e função precisam estar no mesmo ambiente: senão um PIX real apareceria como "teste" (ou o contrário)
+  if (cust?.env && cust.env !== ENV) {
+    console.error('ambiente diferente: banco', cust.env, 'função', ENV);
+    return fail('config', 'Pagamento indisponível no momento (configuração do Asaas). Nada foi cobrado.');
+  }
   if (!cust?.customerId && !cpf) return fail('need_cpf', 'Informe seu CPF para gerar o PIX.');
 
   const prep = await rpc('svc_checkout_prepare', {

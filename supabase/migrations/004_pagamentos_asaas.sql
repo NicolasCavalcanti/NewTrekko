@@ -1993,6 +1993,26 @@ begin
   return 'Reembolso integral de ' || billing.brl(c.amount) || ' pedido; sai na próxima rotina';
 end $$;
 
+-- Reembolso que o Asaas não concluiu (status failed): tira da fila automática e registra a devolução feita à mão.
+-- Rode ANTES de devolver o PIX à mão: enquanto está "failed", a rotina ainda tenta de novo a cada hora.
+create or replace function billing.marcar_reembolso_manual(p_enrollment_id bigint, p_comprovante text) returns text
+language plpgsql security definer set search_path = public, billing, pg_temp as $$
+declare c billing.charges;
+begin
+  select * into c from billing.charges where enrollment_id = p_enrollment_id and status = 'paid' order by id desc limit 1 for update;
+  if not found then raise exception 'Reserva sem pagamento'; end if;
+  if c.refund_status is null or c.refund_status = 'done' then raise exception 'Não há reembolso em aberto nesta reserva'; end if;
+  if c.refund_status <> 'failed' then
+    raise exception 'O reembolso está "%": espere o Asaas responder (só reembolso recusado pode ser feito à mão)', c.refund_status;
+  end if;
+  update billing.charges set refund_status = 'done', refunded_at = now(), refund_error = null,
+         status_detail = left('reembolso manual: ' || coalesce(p_comprovante, ''), 500), updated_at = now()
+   where id = c.id;
+  perform billing.recalc_payout(c.expedition_id);
+  perform billing.audit('admin', 'refund_manual', 'charge', c.id::text, jsonb_build_object('ref', p_comprovante));
+  return 'Reembolso marcado como feito à mão; ele saiu da fila automática';
+end $$;
+
 create or replace function billing.autorizar_saque_manual(p_valor numeric, p_minutos integer default 30, p_nota text default null) returns text
 language plpgsql security definer set search_path = billing, pg_temp as $$
 declare v_id bigint;

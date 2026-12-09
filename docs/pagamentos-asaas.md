@@ -2,11 +2,13 @@
 
 Construído em 09/12/2026. Regras definidas pelo Nicolas: só PIX, conta Asaas no CNPJ do Trekko (62.286.383/0001-63), reembolso integral até 7 dias antes da expedição, repasse ao guia por PIX depois de 2 dias úteis do fim da expedição, 4% de taxa do Trekko e tarifa do Asaas descontadas do guia.
 
+**Asaas × Mercado Pago (09/12/2026).** No mesmo dia foi construída e testada uma versão para o Mercado Pago (conta que o Trekko já tinha; branch `claude/pagamentos-mercadopago`, `docs/pagamentos-mercadopago.md`). Comparadas as duas, o Nicolas ficou com o **Asaas**: tarifa fixa por PIX recebido (R$ 1,99; R$ 0,99 nos 3 primeiros meses) contra 0,99% do valor no Mercado Pago, mais barata para o guia em reservas acima de cerca de R$ 200; repasse automático aos guias pela API, com validação de saque (no Mercado Pago, só com a API Payouts liberada pela equipe de Integrações deles; sem ela, PIX manual pelo app, e o próprio Mercado Pago avisa que repassar valores de terceiros pelo Pix da conta PJ dispara alertas antifraude). A versão Mercado Pago fica guardada, sem uso.
+
 ## Estado
 
 | Parte | Onde | Situação |
 |---|---|---|
-| Telas do app (`-c1209a` + `assets/trekko-pay-c1209a.js`) | `gh-pages` (`e61c60a`) | **No ar.** Sem o servidor, "Pagar e Reservar" mostra "abrem em breve" e não reserva nada. |
+| Telas do app (`-c1209a` + `assets/trekko-pay-c1209a.js`) | `gh-pages` (`e61c60a`; de volta depois de algumas horas com a versão Mercado Pago `-c1209b`) | **No ar.** Sem o servidor, "Pagar e Reservar" mostra "abrem em breve" e não reserva nada. |
 | Banco (`supabase/migrations/004_pagamentos_asaas.sql`) | esta branch | Testado localmente; **não aplicado** no Supabase. |
 | Rotina (`005_agendamento_pagamentos.sql`) | esta branch | Aplicar depois da 004 e da função. |
 | Função `pagamentos` (`supabase/functions/pagamentos/index.ts`) | esta branch | Testada localmente; **não publicada**. |
@@ -40,7 +42,7 @@ Construído em 09/12/2026. Regras definidas pelo Nicolas: só PIX, conta Asaas n
 | `ASAAS_WEBHOOK_TOKEN` | token aleatório (32+ caracteres), o mesmo configurado no webhook do Asaas |
 | `ASAAS_VALIDATION_TOKEN` | opcional; token do mecanismo de validação de saque (se vazio, usa o do webhook) |
 
-O banco precisa estar no mesmo ambiente: `select billing.definir_ambiente('sandbox')` / `('production')`. `GET /pagamentos/saude` mostra se tudo confere, sem dados pessoais.
+O banco precisa estar no mesmo ambiente: `select billing.definir_ambiente('sandbox')` / `('production')`. Se não estiver, a função recusa o checkout antes de criar qualquer coisa ("Pagamento indisponível no momento (configuração do Asaas)"), para que um PIX real nunca apareça como teste. `GET /pagamentos/saude` mostra se tudo confere, sem dados pessoais.
 
 ## Publicação (com autorização do Nicolas)
 
@@ -61,6 +63,7 @@ select billing.recusar_chave_pix('<user_id>', 'motivo');
 select * from billing.painel_contestacoes;
 select billing.resolver_contestacao(<id>, 'reembolsar' | 'liberar', 'nota');
 select billing.reembolsar_reserva(<enrollment_id>, 'motivo');  -- reembolso integral manual
+select billing.marcar_reembolso_manual(<enrollment_id>, 'comprovante');  -- reembolso recusado pelo Asaas: rodar ANTES de devolver à mão
 select * from billing.painel_repasses;                    -- status 'review' = conferir no Asaas
 select * from billing.painel_cobrancas;
 select * from billing.painel_validacoes;                  -- decisões da validação de saque
@@ -71,10 +74,10 @@ update billing.settings set payouts_enabled = false;      -- pausa repasses
 
 ## Arquivos
 
-- `supabase/migrations/004_pagamentos_asaas.sql` — 2.078 linhas, gerado de um modelo + feriados.
+- `supabase/migrations/004_pagamentos_asaas.sql` — 2.098 linhas, gerado de um modelo + feriados.
 - `supabase/migrations/005_agendamento_pagamentos.sql` — pg_cron + pg_net.
 - `supabase/functions/pagamentos/index.ts` — Deno, sem dependências.
-- `supabase/tests/pagamentos/` — kit de testes (ver README): 110 testes no banco, 37 de ponta a ponta, 53 no navegador.
+- `supabase/tests/pagamentos/` — kit de testes (ver README): 112 testes no banco, 38 de ponta a ponta, 53 no navegador.
 
 ## Limites conhecidos
 

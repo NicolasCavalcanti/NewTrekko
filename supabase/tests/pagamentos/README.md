@@ -10,8 +10,8 @@ Rodam sem tocar no Supabase nem no Asaas de verdade:
 | Função `pagamentos` em Deno | 54330 | `run_local.ts` + `env.sh` |
 
 Suítes:
-- `test_sql.py` — regras no banco (110 testes): vagas, travas, checkout, webhooks, cancelamentos, arrependimento, expiração, cancelamento pelo guia, repasses, validação de saque, contestação, permissões.
-- `test_fn.py` — ponta a ponta pela função (37 testes): site → função → banco ← webhooks/validação do Asaas.
+- `test_sql.py` — regras no banco (112 testes): vagas, travas, checkout, webhooks, cancelamentos, arrependimento, expiração, cancelamento pelo guia, repasses, validação de saque, contestação, reembolso feito à mão, permissões.
+- `test_fn.py` — ponta a ponta pela função (38 testes): site → função → banco ← webhooks/validação do Asaas, inclusive banco e função em ambientes diferentes.
 - `test_browser_pay.py` — telas do app no Chrome (53 testes), com a cópia local do site servida na 8765.
 
 Os scripts usam os caminhos da sessão de trabalho (`/tmp/pgt`, `/home/claude/newtrekko`); ajuste antes de rodar em outra máquina.
