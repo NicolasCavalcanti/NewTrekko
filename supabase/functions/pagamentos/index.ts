@@ -170,6 +170,14 @@ async function sendRefund(chargeId: number) {
   try {
     const res = await asaas('POST', `/v3/payments/${b.asaasPaymentId}/refund`, { value: b.value, description: b.description });
     await rpc('svc_refund_mark', { p_charge_id: chargeId, p_ok: true, p_error: null, p_asaas_status: res?.status ?? null });
+    // No sandbox o estorno fica pendente até alguém concluí-lo pela API; na conta real o Asaas conclui sozinho.
+    // Espera a validação de saque (~5 s) e conclui, para o teste se comportar como a produção.
+    if (ENV === 'sandbox') {
+      background((async () => {
+        await new Promise((r) => setTimeout(r, 9000));
+        try { await asaas('POST', `/v3/sandbox/payment/${b.asaasPaymentId}/refund/confirm`); } catch { /* já concluído ou recusado */ }
+      })());
+    }
   } catch (e) {
     await rpc('svc_refund_mark', { p_charge_id: chargeId, p_ok: false, p_error: String((e as Error).message), p_asaas_status: null });
   }

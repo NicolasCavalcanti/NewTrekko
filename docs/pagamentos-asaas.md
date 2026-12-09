@@ -80,6 +80,7 @@ update billing.settings set payouts_enabled = false;      -- pausa repasses
 
 - Sem e-mails próprios (confirmação, lembrete, aviso ao guia): o viajante vê tudo em Minhas Reservas; o guia, no painel.
 - Formato da chave PIX de celular no Asaas não está documentado: a função manda DDD+número e, se o Asaas recusar, repete com +55.
+- No sandbox o estorno fica pendente até ser concluído pela API; a função conclui sozinha (`/v3/sandbox/payment/{id}/refund/confirm`) cerca de 9 s depois de pedir, só quando `ASAAS_ENV=sandbox`.
 - Tarifa da transferência PIX ao guia (se houver) é a do Asaas; o valor transferido é o líquido calculado.
 - Plano gratuito do Supabase pausa o projeto sem uso: com dinheiro envolvido, usar o plano Pro.
 - Nota fiscal da taxa de 4% e tributação da intermediação: decidir com o contador.
