@@ -1,5 +1,5 @@
 """Testes no navegador (Playwright) das telas de pagamento, com o app real da cópia local do site e o backend local:
-navegador → (rota) → Supabase falso 54321 → Postgres 54329 / função 54330 → Asaas simulado 54340.
+navegador → (rota) → Supabase falso 54321 → Postgres 54329 / função 54330 → Mercado Pago simulado 54340.
 Uso: python3 tests/test_browser_pay.py [base]   (precisa do ghp_server.py servindo /home/claude/newtrekko na 8765)"""
 import base64
 import json
@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8765'
 SBX = 'https://nyvfwvydcwmbafzxfozk.supabase.co'
 FAKE = 'http://127.0.0.1:54321'
-ASAAS = 'http://127.0.0.1:54340'
+MP = 'http://127.0.0.1:54340'
 KEY = 'sb-nyvfwvydcwmbafzxfozk-auth-token'
 DSN = 'host=/tmp/pgt port=54329 user=postgres dbname=trekko'
 GUIDE = 'aaaaaaaa-0000-0000-0000-000000000001'
@@ -57,7 +57,7 @@ def session(uid, email, meta):
 
 
 def mock(cmd, body=None):
-    req = urllib.request.Request(f'{ASAAS}/__mock/{cmd}', data=json.dumps(body or {}).encode(), method='POST',
+    req = urllib.request.Request(f'{MP}/__mock/{cmd}', data=json.dumps(body or {}).encode(), method='POST',
                                  headers={'Content-Type': 'application/json'})
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.loads(r.read())
@@ -118,12 +118,13 @@ trails = json.loads(open('/home/claude/newtrekko/data/trails.json', encoding='ut
 trails = trails['trails'] if isinstance(trails, dict) else trails
 T = trails[0]
 mock('reset')
+mock('config', {'autopay_delay': None})
 q('alter table public.enrollments disable trigger user'); q('alter table public.expeditions disable trigger user')
 q('delete from billing.disputes; delete from billing.charges; delete from billing.payouts; delete from billing.webhook_events;'
-  'delete from billing.validations; delete from billing.customers; delete from billing.routine_runs;')
+  'delete from billing.routine_runs;')
 q('delete from public.enrollments where expedition_id > 3'); q('delete from public.expeditions where id > 3')
 q('alter table public.enrollments enable trigger user'); q('alter table public.expeditions enable trigger user')
-q("update billing.settings set payments_enabled = false, asaas_env = 'sandbox'")
+q("update billing.settings set payments_enabled = false, mp_env = 'test', test_autopay = false")
 q("update auth.users set raw_user_meta_data = %s where id = %s", json.dumps({'name': 'Gabriel Guia', 'userType': 'guide', 'numericId': 101}), GUIDE)
 q("update auth.users set raw_user_meta_data = %s where id = %s", json.dumps({'name': 'Ana Viajante', 'userType': 'trekker', 'numericId': 102}), ANA)
 q("update auth.users set raw_user_meta_data = %s where id = %s", json.dumps({'name': 'Bia Viajante', 'userType': 'trekker', 'numericId': 103}), BIA)
@@ -176,28 +177,29 @@ with sync_playwright() as p:
     ok = visible(page, 'Reservar com PIX') and visible(page, 'recebe o valor integral de volta por PIX')
     check('B2 modal de revisão: valor de 2 vagas e prazo de reembolso', ok and visible(page, 'R$ 360,00'))
     btn = tkp(page).get_by_role('button', name='Gerar PIX de R$ 360,00')
-    check('B2 botão desabilitado até CPF válido e aceite', btn.is_disabled())
-    page.locator('#tkp-cpf').fill('52998224725')
-    check('B2 CPF ganha máscara', page.locator('#tkp-cpf').input_value() == '529.982.247-25', page.locator('#tkp-cpf').input_value())
+    check('B2 botão desabilitado até o aceite dos Termos', btn.is_disabled())
+    check('B2 sem pedir CPF; aviso de que o PIX é do Mercado Pago', page.locator('#tkp-cpf').count() == 0 and
+          visible(page, 'O PIX é gerado e recebido pelo Mercado Pago') and visible(page, 'O Trekko não pede CPF'))
     page.locator('#tkp-agree').check()
-    check('B2 com CPF válido e aceite, botão liberado', btn.is_enabled())
+    check('B2 com o aceite, botão liberado', btn.is_enabled())
     check('B2 modal sem texto "null" solto', 'null' not in tkp(page).inner_text())
     page.screenshot(path=f'{SHOTS}/b2_revisao.png')
     btn.click()
     ok = page.locator('img.tkp-qr[src^="data:image/png;base64,"]').first.wait_for(timeout=15000) is None
     code = page.locator('#tkp-code').input_value()
     check('B2 QR Code e copia-e-cola aparecem', code.startswith('000201'), code[:30])
-    check('B2 contagem do prazo e aviso do sandbox', visible(page, 'Pague até') and visible(page, 'Ambiente de testes do Asaas'))
+    check('B2 contagem do prazo, aviso do ambiente de testes e link do Mercado Pago', visible(page, 'Pague até') and
+          visible(page, 'Ambiente de testes do Mercado Pago') and tkp(page).get_by_role('link', name='Abrir o PIX no Mercado Pago').count() == 1)
     tkp(page).get_by_role('button', name='Copiar código PIX').click()
     clip = page.evaluate('() => navigator.clipboard.readText()')
     check('B2 "Copiar código PIX" copia o código', clip == code and visible(page, 'Copiado!'), clip[:30])
     page.screenshot(path=f'{SHOTS}/b2_qr.png')
     enr = q1('select id from public.enrollments where expedition_id=%s and user_id=%s and status<>%s', EXP, ANA, 'cancelled')
-    pid = q1('select asaas_payment_id from billing.charges where enrollment_id=%s', enr)
+    pid = q1('select mp_order_id from billing.charges where enrollment_id=%s', enr)
     check('B2 reserva pendente segura 2 vagas', q1('select available_spots from public.expeditions where id=%s', EXP) == 4)
     mock('pay', {'id': pid})
     ok = visible(page, 'Pagamento confirmado!', 15000)
-    check('B2 webhook do Asaas → modal mostra "Pagamento confirmado!" sozinho', ok and
+    check('B2 notificação do Mercado Pago → modal mostra "Pagamento confirmado!" sozinho', ok and
           q1('select status from public.enrollments where id=%s', enr) == 'confirmed')
     check('B2 modal confirmado sem texto "null" solto', 'null' not in tkp(page).inner_text())
     lk = tkp(page).get_by_role('link', name='Ver minhas reservas')
@@ -232,7 +234,6 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Participar desta expedição').click()
     page.get_by_role('button', name='Pagar e Reservar').click()
     tkp(page).wait_for(timeout=10000)
-    page.locator('#tkp-cpf').fill('11144477735')
     page.locator('#tkp-agree').check()
     tkp(page).get_by_role('button', name='Gerar PIX de R$ 180,00').click()
     page.locator('img.tkp-qr[src^="data:"]').wait_for(timeout=15000)
@@ -245,9 +246,10 @@ with sync_playwright() as p:
     check('B3 Minhas Reservas: aguardando pagamento, com prazo', ok)
     page.get_by_role('button', name='Pagar com PIX').click()
     ok = page.locator('img.tkp-qr[src^="data:"]').first.wait_for(timeout=15000) is None
-    check('B3 "Pagar com PIX" reabre o mesmo PIX (sem nova cobrança)', ok and len(mock('state')['payments']) == 2)
-    tkp(page).get_by_role('button', name='Simular pagamento (teste)').click()
-    check('B3 "Simular pagamento (teste)" confirma no sandbox', visible(page, 'Pagamento confirmado!', 15000))
+    check('B3 "Pagar com PIX" reabre o mesmo PIX (sem nova cobrança)', ok and len(mock('state')['orders']) == 2)
+    bpid = q1("select c.mp_order_id from billing.charges c join public.enrollments e on e.id = c.enrollment_id where e.user_id=%s and e.expedition_id=%s order by c.id desc limit 1", BIA, EXP)
+    mock('pay', {'id': bpid})
+    check('B3 pago no app do banco: a tela reaberta confirma sozinha', visible(page, 'Pagamento confirmado!', 15000))
     tkp(page).get_by_role('button', name='Fechar', exact=True).click()
     page.wait_for_timeout(1200)
     check('B3 lista atualiza para "Confirmada"', visible(page, 'Confirmada'))
@@ -304,7 +306,7 @@ with sync_playwright() as p:
     tkp(page).wait_for(timeout=10000)
     ok = visible(page, 'Faltam menos de 7 dias para a expedição: se você desistir, não há reembolso')
     check('B5 menos de 7 dias: aviso destacado de que não há reembolso', ok)
-    check('B5 CPF já informado: mostra só o final e permite trocar', visible(page, 'CPF final 8225') or visible(page, 'CPF final 4725'))
+    check('B5 sem campo de CPF também no celular', page.locator('#tkp-cpf').count() == 0 and page.locator('#tkp-agree').count() == 1)
     w = page.evaluate('() => [document.documentElement.scrollWidth, document.querySelector(".tkp-card").getBoundingClientRect().width]')
     check('B5 modal cabe em 375 px', w[0] <= 375 and w[1] <= 375, w)
     page.screenshot(path=f'{SHOTS}/b5_celular.png', full_page=False)
@@ -367,6 +369,26 @@ with sync_playwright() as p:
           q1('select count(*) from public.enrollments where expedition_id=%s', LEG2) == 0)
     check('B7 sem erros de JavaScript', not ctx.errors, ctx.errors)
     ctx.close()
+
+    # ═══ B8: ambiente de testes com aprovação automática do Mercado Pago (pagador "APRO") ═══
+    q("select billing.aprovar_pix_de_teste(true)")
+    mock('config', {'autopay_delay': 2.0})
+    EXP4 = new_exp('130', days=15, title='Aprovação automática')
+    ctx = new_ctx(browser)
+    page = login(ctx, BIA, 'bia@example.com', {'name': 'Bia Viajante', 'userType': 'trekker', 'numericId': 103})
+    page.goto(f'{BASE}/expedicao/{EXP4}', wait_until='load')
+    page.get_by_role('button', name='Participar desta expedição').click()
+    page.get_by_role('button', name='Pagar e Reservar').click()
+    tkp(page).wait_for(timeout=10000)
+    page.locator('#tkp-agree').check()
+    tkp(page).get_by_role('button', name='Gerar PIX de R$ 130,00').click()
+    check('B8 teste: aviso de que o PIX de teste é aprovado sozinho', visible(page, 'aprovado sozinho em alguns segundos'))
+    page.screenshot(path=f'{SHOTS}/b8_teste.png')
+    check('B8 teste: confirmação chega sem ninguém pagar', visible(page, 'Pagamento confirmado!', 20000))
+    check('B8 sem erros de JavaScript', not ctx.errors, ctx.errors)
+    ctx.close()
+    q("select billing.aprovar_pix_de_teste(false)")
+    mock('config', {'autopay_delay': None})
     browser.close()
 
 ok = sum(1 for _, c in results if c)

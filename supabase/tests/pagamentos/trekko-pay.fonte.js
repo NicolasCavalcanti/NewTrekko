@@ -1,4 +1,4 @@
-/* Trekko — pagamento por PIX (Asaas) no app. Carregado antes do app (index.html).
+/* Trekko — pagamento por PIX (Mercado Pago) no app. Carregado antes do app (index.html).
  * Expõe:
  *   window.__trekkoPay  — telas: checkout, resume, resumeByExpedition, cancelByExpedition, contest,
  *                         removeExpedition, refundText, remember/isPending
@@ -13,19 +13,6 @@
 
   // ─── utilidades ────────────────────────────────────────────────────────────
   const brl = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v || 0));
-  const onlyDigits = (s) => String(s || '').replace(/\D/g, '');
-  const fmtCpf = (s) => onlyDigits(s).slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-  function cpfOk(d) {
-    if (!/^\d{11}$/.test(d) || /^(\d)\1{10}$/.test(d)) return false;
-    let s = 0;
-    for (let i = 0; i < 9; i++) s += +d[i] * (10 - i);
-    let r = (s * 10) % 11; if (r === 10) r = 0;
-    if (r !== +d[9]) return false;
-    s = 0;
-    for (let i = 0; i < 10; i++) s += +d[i] * (11 - i);
-    r = (s * 10) % 11; if (r === 10) r = 0;
-    return r === +d[10];
-  }
   const dateOnly = (iso) => (iso ? new Date(String(iso).slice(0, 10) + 'T12:00:00') : null);
   const fmtDate = (iso, opts) => (iso ? dateOnly(iso).toLocaleDateString('pt-BR', opts || { day: '2-digit', month: '2-digit', year: 'numeric' }) : '');
   const fmtTime = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -202,7 +189,6 @@
   function checkout(opts) {
     const exp = (opts && opts.expedition) || {};
     const qty = Math.max(1, Number((opts && opts.quantity) || 1));
-    const user = (opts && opts.user) || {};
     return new Promise((resolve) => {
       let result = { status: 'cancelled' };
       const m = openModal(() => resolve(result));
@@ -237,61 +223,42 @@
         if (info.enrollment && info.enrollment.status === 'pending_payment' && info.enrollment.chargeStatus === 'pending') {
           return payStep(m, info, { expeditionId: info.expeditionId, spots: info.enrollment.spots }, (r) => { result = r; });
         }
-        reviewStep(m, info, qty, user, (r) => { result = r; });
+        reviewStep(m, info, qty, (r) => { result = r; });
       })();
     });
   }
 
-  function reviewStep(m, info, qty, user, setResult, errMsg) {
+  function reviewStep(m, info, qty, setResult, errMsg) {
     const total = Math.round(info.unitPrice * qty * 100) / 100;
-    let changeDoc = !!info.needCpf;
-    const name = h('input', { class: 'tkp-in', id: 'tkp-name', autocomplete: 'name', value: info.customerName || user.name || '', maxlength: '120' });
-    const cpf = h('input', { class: 'tkp-in', id: 'tkp-cpf', inputmode: 'numeric', autocomplete: 'off', placeholder: '000.000.000-00', maxlength: '14' });
     const agree = h('input', { type: 'checkbox', id: 'tkp-agree' });
     const btn = h('button', { class: 'tkp-btn', type: 'button', disabled: true }, `Gerar PIX de ${brl(total)}`);
     const err = h('div');
-    const docWrap = h('div');
-    function renderDoc() {
-      docWrap.replaceChildren(changeDoc
-        ? h('div', {},
-          h('label', { class: 'tkp-lbl', for: 'tkp-name' }, 'Nome completo de quem paga'), name,
-          h('label', { class: 'tkp-lbl', for: 'tkp-cpf' }, 'CPF de quem paga'), cpf)
-        : h('p', { class: 'tkp-small' }, `Pagador: ${info.customerName || 'você'} · CPF final ${info.docLast4 || '••••'} · `,
-          h('a', { href: '#', onclick: (e) => { e.preventDefault(); changeDoc = true; renderDoc(); validate(); } }, 'trocar')));
-    }
     function validate() {
-      const ok = agree.checked && (!changeDoc || (cpfOk(onlyDigits(cpf.value)) && name.value.trim().length >= 3));
-      btn.disabled = !ok;
-      return ok;
+      btn.disabled = !agree.checked;
+      return agree.checked;
     }
-    cpf.addEventListener('input', () => { cpf.value = fmtCpf(cpf.value); validate(); });
-    name.addEventListener('input', validate);
     agree.addEventListener('change', validate);
     btn.addEventListener('click', async () => {
       if (!validate()) return;
       btn.disabled = true; m.busy(true);
       err.replaceChildren(loading('Gerando o PIX…'));
       const body = { expeditionId: info.expeditionId, spots: qty };
-      if (changeDoc) { body.cpf = onlyDigits(cpf.value); body.name = name.value.trim(); }
       let r;
       try { r = await call('/checkout', body); } catch (e) { r = { ok: false, error: e.message }; }
       m.busy(false);
       if (r.ok) return payStep(m, info, body, setResult, r);
-      if (r.code === 'need_cpf') { changeDoc = true; renderDoc(); }
       err.replaceChildren(errorBox(r.error || 'Não foi possível gerar o PIX.'));
       validate();
     });
-    renderDoc();
     m.set(...title('Reservar com PIX', info.title),
       h('div', { class: 'tkp-box' },
         h('div', { class: 'tkp-row' }, h('span', {}, 'Data'), h('strong', {}, fmtDate(info.tripDate, { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' }))),
         h('div', { class: 'tkp-row' }, h('span', {}, `${qty} vaga${qty > 1 ? 's' : ''} × ${brl(info.unitPrice)}`), h('span', { class: 'tkp-total' }, brl(total)))),
       h('div', { class: info.daysUntilTrip >= (info.refundFullDays || 7) ? 'tkp-box' : 'tkp-warn' }, h('strong', {}, 'Cancelamento: '), policyText(info)),
       h('p', { class: 'tkp-small' }, `O PIX vale por ${info.holdMinutes || 30} minutos e a vaga fica guardada nesse tempo.`),
-      docWrap,
       h('label', { class: 'tkp-chk', for: 'tkp-agree' }, agree,
         h('span', { html: 'Li e aceito os <a href="/termos-de-uso/#pagamentos" target="_blank" rel="noopener">Termos de Uso</a>, inclusive a política de cancelamento.' })),
-      h('p', { class: 'tkp-small', html: 'Para emitir o PIX, nome, CPF e e-mail de quem paga vão para o Asaas, a instituição de pagamento que processa a cobrança. O Trekko guarda só os 4 últimos dígitos do CPF. <a href="/privacidade/#pagamentos" target="_blank" rel="noopener">Privacidade</a>.' }),
+      h('p', { class: 'tkp-small', html: 'O PIX é gerado e recebido pelo Mercado Pago, que processa o pagamento: para isso, o e-mail da sua conta vai para o Mercado Pago. O Trekko não pede CPF nem dados bancários. <a href="/privacidade/#pagamentos" target="_blank" rel="noopener">Privacidade</a>.' }),
       err, errMsg ? errorBox(errMsg) : null,
       h('div', { class: 'tkp-btns' }, h('button', { class: 'tkp-btn sec', type: 'button', onclick: () => m.close() }, 'Voltar'), btn));
   }
@@ -322,15 +289,9 @@
       if (d.pixPayload) code.value = d.pixPayload;
       amount.textContent = brl(d.amount);
       extra.replaceChildren(
-        d.invoiceUrl ? h('p', { class: 'tkp-small' }, 'Prefere outra tela? ', h('a', { href: d.invoiceUrl, target: '_blank', rel: 'noopener' }, 'Abrir a cobrança no Asaas')) : null,
-        d.env === 'sandbox' ? h('div', { class: 'tkp-warn' }, 'Ambiente de testes do Asaas: nenhum valor real é cobrado. ',
-          h('button', { class: 'tkp-btn sec', type: 'button', style: 'margin-top:8px;width:100%', onclick: simulate }, 'Simular pagamento (teste)')) : null);
-    }
-    async function simulate(e) {
-      e.target.disabled = true;
-      const r = await call('/sandbox/pagar', { enrollmentId: data.enrollmentId }).catch((x) => ({ ok: false, error: x.message }));
-      if (!r.ok) { e.target.disabled = false; statusLine.replaceChildren(r.error || 'Falha ao simular.'); return; }
-      poll(0);
+        d.ticketUrl ? h('p', { class: 'tkp-small' }, 'Prefere outra tela? ', h('a', { href: d.ticketUrl, target: '_blank', rel: 'noopener' }, 'Abrir o PIX no Mercado Pago')) : null,
+        d.env === 'test' ? h('div', { class: 'tkp-warn' }, 'Ambiente de testes do Mercado Pago: nenhum valor real é cobrado.' +
+          (d.testAutopay ? ' Este PIX de teste é aprovado sozinho em alguns segundos.' : '')) : null);
     }
     function updateTime() {
       if (!data || !data.holdExpiresAt) return;
@@ -377,6 +338,7 @@
         if (st && st.ok) {
           if (st.pixImage && !qr.src) qr.src = 'data:image/png;base64,' + st.pixImage;
           if (st.pixPayload && !code.value) code.value = st.pixPayload;
+          if (st.ticketUrl && !data.ticketUrl) { data.ticketUrl = st.ticketUrl; render(data); }
           if (st.chargeStatus === 'paid' || st.enrollmentStatus === 'cancelled' || ['expired', 'cancelled'].includes(st.chargeStatus)) return done(st);
         }
         poll(Date.now() - startedAt > 120000 ? 8000 : 4000);

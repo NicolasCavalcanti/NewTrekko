@@ -166,7 +166,7 @@ class H(BaseHTTPRequestHandler):
 
     def proxy(self, method, path, query, raw):
         req = urllib.request.Request(FN_URL + path + (('?' + query) if query else ''), data=raw or None, method=method)
-        for k in ('Authorization', 'Content-Type', 'apikey', 'asaas-access-token'):
+        for k in ('Authorization', 'Content-Type', 'apikey', 'x-signature', 'x-request-id'):
             if self.headers.get(k):
                 req.add_header(k, self.headers.get(k))
         try:

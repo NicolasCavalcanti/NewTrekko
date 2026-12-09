@@ -1,11 +1,10 @@
 -- =============================================================================
--- Trekko — pagamento por PIX com o Asaas (migração 004)
+-- Trekko — pagamento por PIX com o Mercado Pago (migração 004)
 -- =============================================================================
 -- O que esta migração faz
 --   * Cria o esquema privado "billing" (fica fora da API pública do Supabase):
---     cobranças PIX, repasses aos guias, contestações, eventos recebidos do
---     Asaas, decisões de validação de saque, saques manuais autorizados,
---     feriados nacionais e configurações.
+--     cobranças PIX (orders do Mercado Pago), repasses aos guias, contestações,
+--     notificações recebidas do Mercado Pago, feriados nacionais e configurações.
 --   * Acrescenta colunas em enrollments, expeditions e guide_pix_keys.
 --   * Travas no banco:
 --       - inscrição em expedição paga só pelo servidor, depois de gerar o PIX
@@ -19,12 +18,15 @@
 --     "pagamentos" do servidor (service_role, prefixo svc_) e funções de
 --     administração para o SQL Editor (billing.aprovar_chave_pix etc.).
 -- Regras de negócio (decididas em 09/12/2026)
---   * Só PIX, conta Asaas no CNPJ do Trekko.
+--   * Só PIX, recebido na conta Mercado Pago do Trekko (API Orders).
 --   * Reembolso integral se o viajante cancelar até 7 dias antes da data da
 --     expedição; depois disso, sem reembolso, salvo cancelamento pelo guia ou
 --     expedição não realizada (contestação aceita).
 --   * Repasse ao guia por PIX depois de 2 dias úteis do fim da expedição
---     (prazo de contestação), descontados 4% do Trekko e a tarifa do Asaas.
+--     (prazo de contestação), descontados 4% do Trekko e a tarifa do PIX do
+--     Mercado Pago (0,99%, ajustável). O repasse é liberado pelo sistema e
+--     enviado pelo Trekko no app do Mercado Pago (billing.repasses_a_pagar →
+--     billing.marcar_repasse_pago).
 -- Pode ser executada mais de uma vez.
 -- =============================================================================
 begin;
@@ -38,9 +40,11 @@ revoke all on schema billing from public;
 create table if not exists billing.settings (
   id boolean primary key default true check (id),
   payments_enabled boolean not null default false,      -- novas cobranças pelo site
-  payouts_enabled boolean not null default true,        -- repasses automáticos aos guias
-  asaas_env text not null default 'sandbox' check (asaas_env in ('sandbox', 'production')),
+  payouts_enabled boolean not null default true,        -- libera repasses para o Trekko pagar
+  mp_env text not null default 'test' check (mp_env in ('test', 'production')),
   platform_fee_percent numeric(5,2) not null default 4.00,
+  gateway_fee_percent numeric(5,2) not null default 0.99, -- tarifa do PIX no Mercado Pago, descontada do repasse
+  test_autopay boolean not null default true,            -- ambiente de testes: o Mercado Pago aprova o PIX sozinho
   hold_minutes integer not null default 30,              -- vaga segurada enquanto o PIX não é pago
   refund_full_days integer not null default 7,           -- reembolso integral até N dias antes
   withdrawal_enabled boolean not null default false,     -- arrependimento (CDC art. 49): integral até N dias após o pagamento...
@@ -57,6 +61,8 @@ insert into billing.settings (id) values (true) on conflict (id) do nothing;
 alter table billing.settings add column if not exists withdrawal_enabled boolean not null default false;
 alter table billing.settings add column if not exists withdrawal_days integer not null default 7;
 alter table billing.settings add column if not exists withdrawal_min_hours integer not null default 48;
+alter table billing.settings add column if not exists gateway_fee_percent numeric(5,2) not null default 0.99;
+alter table billing.settings add column if not exists test_autopay boolean not null default true;
 
 create table if not exists billing.holidays (
   day date primary key,
@@ -144,35 +150,24 @@ insert into billing.holidays (day, name) values
 on conflict (day) do nothing;
 
 -- ─── Tabelas novas ──────────────────────────────────────────────────────────
-create table if not exists billing.customers (
-  user_id uuid not null,
-  asaas_env text not null check (asaas_env in ('sandbox', 'production')),
-  asaas_customer_id text not null,
-  name text,
-  doc_last4 text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  primary key (user_id, asaas_env)
-);
-
 create table if not exists billing.payouts (
   id bigserial primary key,
   expedition_id bigint not null references public.expeditions(id) on delete restrict,
   guide_id text not null,
   gross numeric(10,2) not null default 0,
-  asaas_fees numeric(10,2) not null default 0,
+  gateway_fees numeric(10,2) not null default 0,
   platform_fee numeric(10,2) not null default 0,
   net numeric(10,2) not null default 0,
   status text not null default 'scheduled'
-    check (status in ('scheduled', 'blocked', 'processing', 'completed', 'failed', 'cancelled', 'review')),
+    check (status in ('scheduled', 'blocked', 'processing', 'completed', 'failed', 'cancelled')),
   status_detail text,
   scheduled_for timestamptz not null,
   pix_key_type text,
   pix_key text,
   document_number text,
   holder_name text,
-  asaas_env text,
-  asaas_transfer_id text unique,
+  mp_env text,
+  transfer_ref text,                                     -- identificador do PIX enviado (E2E) ou nota do Trekko
   external_reference text unique,
   transfer_fee numeric(10,2),
   requested_at timestamptz,
@@ -195,9 +190,10 @@ create table if not exists billing.charges (
   spots integer not null check (spots > 0),
   unit_price numeric(10,2) not null,
   amount numeric(10,2) not null check (amount > 0),
-  asaas_env text not null,
-  asaas_payment_id text unique,
-  invoice_url text,
+  mp_env text not null,
+  mp_order_id text unique,                               -- id da order no Mercado Pago (ORD...)
+  mp_payment_id text,                                    -- id da transação PIX dentro da order (PAY...)
+  ticket_url text,
   pix_payload text,
   pix_image text,
   pix_expires_at timestamptz,
@@ -205,6 +201,7 @@ create table if not exists billing.charges (
     check (status in ('creating', 'pending', 'paid', 'expiring', 'expired', 'cancelling', 'cancelled', 'failed')),
   status_detail text,
   paid_at timestamptz,
+  gateway_fee numeric(10,2),                             -- tarifa do PIX (percentual vigente no pagamento)
   net_value numeric(10,2),
   last_polled_at timestamptz,
   last_delete_at timestamptz,
@@ -249,27 +246,6 @@ create table if not exists billing.webhook_events (
   result text
 );
 
-create table if not exists billing.validations (
-  id bigserial primary key,
-  op_type text not null,
-  object_id text,
-  value numeric(12,2),
-  decision text not null check (decision in ('APPROVED', 'REFUSED')),
-  reason text,
-  payload jsonb,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists billing.manual_withdrawals (
-  id bigserial primary key,
-  value numeric(12,2) not null check (value > 0),
-  note text,
-  expires_at timestamptz not null,
-  used_at timestamptz,
-  used_object_id text,
-  created_at timestamptz not null default now()
-);
-
 create table if not exists billing.audit_log (
   id bigserial primary key,
   at timestamptz not null default now(),
@@ -289,8 +265,8 @@ create table if not exists billing.routine_runs (
 
 -- Nada do esquema billing é acessível pela API; RLS ligado e sem políticas, por garantia.
 do $$ declare t text; begin
-  foreach t in array array['settings','holidays','customers','payouts','charges','disputes','webhook_events',
-                           'validations','manual_withdrawals','audit_log','routine_runs'] loop
+  foreach t in array array['settings','holidays','payouts','charges','disputes','webhook_events',
+                           'audit_log','routine_runs'] loop
     execute format('alter table billing.%I enable row level security', t);
     execute format('revoke all on billing.%I from public', t);
   end loop;
@@ -439,7 +415,7 @@ create or replace function billing.normalize_doc(p_type text, p_doc text) return
          end
 $$;
 
--- Chave PIX no formato guardado (e enviado ao Asaas); null se inválida
+-- Chave PIX no formato guardado; null se inválida
 create or replace function billing.normalize_pix_key(p_type text, p_key text) returns text language plpgsql immutable as $$
 declare k text := btrim(coalesce(p_key, ''));
 begin
@@ -460,38 +436,6 @@ begin
     return k;
   end if;
   return null;
-end $$;
-
-create or replace function billing.asaas_key_type(p_type text) returns text language sql immutable as $$
-  select case p_type when 'cpf' then 'CPF' when 'cnpj' then 'CNPJ' when 'email' then 'EMAIL'
-                     when 'phone' then 'PHONE' when 'random' then 'EVP' end
-$$;
-
--- Compara um CPF/CNPJ com a versão mascarada que o Asaas devolve (ex.: ***.143.689-**).
--- true = confere, false = não confere, null = não dá para concluir.
-create or replace function billing.doc_matches_mask(p_doc text, p_masked text) returns boolean
-language plpgsql immutable as $$
-declare f text; i integer; ch text; n integer := 0;
-begin
-  if p_doc is null or p_masked is null or btrim(p_masked) = '' then return null; end if;
-  if length(p_doc) = 11 then
-    f := substr(p_doc,1,3)||'.'||substr(p_doc,4,3)||'.'||substr(p_doc,7,3)||'-'||substr(p_doc,10,2);
-  elsif length(p_doc) = 14 then
-    f := substr(p_doc,1,2)||'.'||substr(p_doc,3,3)||'.'||substr(p_doc,6,3)||'/'||substr(p_doc,9,4)||'-'||substr(p_doc,13,2);
-  else
-    return null;
-  end if;
-  if length(p_masked) <> length(f) then
-    if length(p_masked) = length(p_doc) then f := p_doc; else return null; end if;
-  end if;
-  for i in 1..length(f) loop
-    ch := upper(substr(p_masked, i, 1));
-    if ch ~ '[0-9A-Z]' then
-      if ch <> substr(f, i, 1) then return false; end if;
-      n := n + 1;
-    end if;
-  end loop;
-  return case when n >= 3 then true else null end;
 end $$;
 
 create or replace function billing.audit(p_actor text, p_action text, p_entity text, p_entity_id text, p_data jsonb default null)
@@ -533,6 +477,12 @@ language sql stable security definer set search_path = billing, pg_temp as $$
                     and c.refund_status is distinct from 'done')
 $$;
 
+-- Tarifa do PIX de uma cobrança: a gravada quando foi paga ou, se faltar, o percentual vigente
+create or replace function billing.charge_fee(p_amount numeric, p_fee numeric) returns numeric
+language sql stable as $$
+  select coalesce(p_fee, round(coalesce(p_amount, 0) * (billing.cfg()).gateway_fee_percent / 100, 2))
+$$;
+
 -- Recalcula o repasse em aberto de uma expedição (valores e cobranças incluídas)
 create or replace function billing.recalc_payout(p_expedition_id bigint) returns bigint
 language plpgsql security definer set search_path = billing, public, pg_temp as $$
@@ -550,7 +500,7 @@ begin
     update billing.charges c set payout_id = null, updated_at = now()
      where c.payout_id = v_open.id and not billing.charge_payable(c);
   end if;
-  select count(*), coalesce(sum(c.amount), 0), coalesce(sum(c.amount - coalesce(c.net_value, c.amount)), 0)
+  select count(*), coalesce(sum(c.amount), 0), coalesce(sum(billing.charge_fee(c.amount, c.gateway_fee)), 0)
     into v_cnt, v_gross, v_fees
     from billing.charges c
    where c.expedition_id = p_expedition_id and billing.charge_payable(c)
@@ -558,7 +508,7 @@ begin
   if v_cnt = 0 then
     if v_open.id is not null then
       update billing.charges set payout_id = null where payout_id = v_open.id;
-      update billing.payouts set gross = 0, asaas_fees = 0, platform_fee = 0, net = 0, status = 'cancelled',
+      update billing.payouts set gross = 0, gateway_fees = 0, platform_fee = 0, net = 0, status = 'cancelled',
              status_detail = 'sem valores a repassar', updated_at = now()
        where id = v_open.id;
     end if;
@@ -573,7 +523,7 @@ begin
    where c.expedition_id = p_expedition_id and billing.charge_payable(c) and c.payout_id is null;
   v_fee := round(v_gross * v_cfg.platform_fee_percent / 100, 2);
   update billing.payouts
-     set gross = v_gross, asaas_fees = v_fees, platform_fee = v_fee, net = v_gross - v_fees - v_fee,
+     set gross = v_gross, gateway_fees = v_fees, platform_fee = v_fee, net = v_gross - v_fees - v_fee,
          scheduled_for = billing.contest_deadline(v_exp.start_date, v_exp.end_date), updated_at = now()
    where id = v_open.id;
   return v_open.id;
@@ -766,29 +716,29 @@ end $$;
 -- ─── Funções do site (usuário logado) ───────────────────────────────────────
 create or replace function public.pay_public_settings() returns jsonb
 language sql stable security definer set search_path = billing, pg_temp as $$
-  select jsonb_build_object('enabled', s.payments_enabled, 'env', s.asaas_env,
-                            'platformFeePercent', s.platform_fee_percent, 'refundFullDays', s.refund_full_days,
+  select jsonb_build_object('enabled', s.payments_enabled, 'env', s.mp_env,
+                            'platformFeePercent', s.platform_fee_percent, 'gatewayFeePercent', s.gateway_fee_percent,
+                            'refundFullDays', s.refund_full_days,
                             'holdMinutes', s.hold_minutes, 'payoutBusinessDays', s.payout_business_days,
                             'minCharge', s.min_charge, 'maxSpots', s.max_spots_per_checkout,
                             'withdrawal', jsonb_build_object('enabled', s.withdrawal_enabled, 'days', s.withdrawal_days, 'minHours', s.withdrawal_min_hours))
     from billing.settings s where s.id
 $$;
 
--- Antes de abrir o PIX: valor, prazo de reembolso, se falta CPF e se já há PIX pendente
+-- Antes de abrir o PIX: valor, prazo de reembolso e se já há PIX pendente
 create or replace function public.pay_checkout_info(p_expedition_id bigint) returns jsonb
 language plpgsql stable security definer set search_path = public, billing, pg_temp as $$
 declare
   v_uid uuid := auth.uid();
   v_cfg billing.settings := billing.cfg();
   e public.expeditions; v_price numeric; v_trip date; v_today date := billing.today_brt();
-  v_cust billing.customers; v_enr public.enrollments; v_chg billing.charges;
+  v_enr public.enrollments; v_chg billing.charges;
 begin
   if v_uid is null then return billing.err('login', 'Entre na sua conta para reservar.'); end if;
   select * into e from public.expeditions where id = p_expedition_id;
   if not found then return billing.err('not_found', 'Expedição não encontrada.'); end if;
   v_price := billing.price_value(e.price);
   v_trip := billing.trip_date(e.start_date);
-  select * into v_cust from billing.customers where user_id = v_uid and asaas_env = v_cfg.asaas_env;
   select * into v_enr from public.enrollments
    where expedition_id = e.id and user_id = v_uid::text and status <> 'cancelled';
   if found then
@@ -797,7 +747,7 @@ begin
   return jsonb_build_object(
     'ok', true,
     'enabled', v_cfg.payments_enabled,
-    'env', v_cfg.asaas_env,
+    'env', v_cfg.mp_env,
     'expeditionId', e.id,
     'title', coalesce(e.title, e.trail_name, 'Expedição'),
     'status', e.status,
@@ -812,9 +762,6 @@ begin
     'minCharge', v_cfg.min_charge,
     'maxSpots', v_cfg.max_spots_per_checkout,
     'isGuide', e.guide_id = v_uid::text,
-    'needCpf', v_cust.asaas_customer_id is null,
-    'docLast4', v_cust.doc_last4,
-    'customerName', v_cust.name,
     'enrollment', case when v_enr.id is null then null else jsonb_build_object(
         'id', v_enr.id, 'status', v_enr.status, 'spots', v_enr.spots, 'amount', v_enr.amount,
         'holdExpiresAt', v_enr.hold_expires_at, 'chargeStatus', v_chg.status) end
@@ -865,7 +812,7 @@ begin
       v_can_cancel := v_trip > v_today and coalesce(d.status, '') <> 'open';
       v_refund := billing.refund_on_cancel(c.amount, c.paid_at, v_trip);
       v_can_contest := v_trip <= v_today and now() < v_deadline and coalesce(d.status, '') <> 'open'
-                       and coalesce(p.status, '') not in ('processing', 'completed', 'review');
+                       and coalesce(p.status, '') not in ('processing', 'completed');
     end if;
   else
     if v_paid and c.refund_status = 'done' then v_status := 'refunded';
@@ -982,9 +929,9 @@ begin
 end $$;
 
 -- Painel do guia
-create or replace function billing.guide_net(p_amount numeric, p_net_value numeric) returns numeric
+create or replace function billing.guide_net(p_amount numeric, p_fee numeric) returns numeric
 language sql stable as $$
-  select p_amount - (p_amount - coalesce(p_net_value, p_amount)) - round(p_amount * (billing.cfg()).platform_fee_percent / 100, 2)
+  select p_amount - billing.charge_fee(p_amount, p_fee) - round(p_amount * (billing.cfg()).platform_fee_percent / 100, 2)
 $$;
 
 create or replace function public.pay_guide_reservations() returns jsonb
@@ -1007,14 +954,14 @@ begin
           when exists (select 1 from billing.disputes d where d.charge_id = c.id and d.status = 'open') then 'contested'
           when p.status = 'completed' then 'paid_out'
           when en.status = 'cancelled' then 'retained'
-          when p.status in ('processing', 'review') or now() >= billing.contest_deadline(e.start_date, e.end_date) then 'released'
+          when p.status = 'processing' or now() >= billing.contest_deadline(e.start_date, e.end_date) then 'released'
           when billing.trip_end_date(e.start_date, e.end_date) < v_today then 'completed'
           else 'paid' end,
       'userName', coalesce(nullif(split_part(btrim(en.user_name), ' ', 1), ''), 'Viajante'),
       'quantity', en.spots,
       'createdAt', en.created_at,
       'totalAmount', coalesce(c.amount, 0),
-      'netAmount', case when c.status = 'paid' and c.refund_status is null then billing.guide_net(c.amount, c.net_value) else 0 end
+      'netAmount', case when c.status = 'paid' and c.refund_status is null then billing.guide_net(c.amount, c.gateway_fee) else 0 end
     ) as j
     from public.enrollments en
     join public.expeditions e on e.id = en.expedition_id
@@ -1037,15 +984,16 @@ begin
       'id', p.id,
       'expeditionId', p.expedition_id,
       'expeditionTitle', coalesce(e.title, e.trail_name),
-      'status', case p.status when 'blocked' then 'scheduled' when 'review' then 'processing' else p.status end,
+      'status', case p.status when 'blocked' then 'scheduled' else p.status end,
       'statusDetail', case when p.status = 'blocked' then p.status_detail
-                           when p.status = 'failed' then coalesce(p.status_detail, 'Transferência não concluída') end,
+                           when p.status = 'processing' then 'Liberado: o Trekko envia o PIX pelo Mercado Pago'
+                           when p.status = 'failed' then coalesce(p.status_detail, 'PIX não concluído') end,
       'pixKeyType', coalesce(p.pix_key_type, k.pix_key_type),
       'pixKey', coalesce(p.pix_key, k.pix_key_value),
       'scheduledDate', p.scheduled_for,
       'completedAt', p.completed_at,
       'grossAmount', p.gross,
-      'asaasFees', p.asaas_fees,
+      'gatewayFees', p.gateway_fees,
       'platformFee', p.platform_fee,
       'netAmount', p.net) order by p.scheduled_for desc, p.id desc), '[]'::jsonb) into v_out
     from billing.payouts p join public.expeditions e on e.id = p.expedition_id
@@ -1059,7 +1007,7 @@ declare v_uid uuid := auth.uid(); v_done numeric; v_pending numeric; v_sales num
 begin
   if v_uid is null then return null; end if;
   select coalesce(sum(net) filter (where status = 'completed'), 0),
-         coalesce(sum(net) filter (where status in ('scheduled', 'blocked', 'processing', 'review', 'failed')), 0)
+         coalesce(sum(net) filter (where status in ('scheduled', 'blocked', 'processing', 'failed')), 0)
     into v_done, v_pending
     from billing.payouts where guide_id = v_uid::text;
   select coalesce(sum(amount), 0) into v_sales
@@ -1131,26 +1079,6 @@ begin
 end $$;
 
 -- ─── Funções do servidor (service_role) ─────────────────────────────────────
-create or replace function public.svc_customer_get(p_user_id uuid) returns jsonb
-language sql stable security definer set search_path = billing, pg_temp as $$
-  select jsonb_build_object('env', s.asaas_env, 'customerId', c.asaas_customer_id, 'docLast4', c.doc_last4, 'name', c.name)
-    from billing.settings s left join billing.customers c on c.user_id = p_user_id and c.asaas_env = s.asaas_env
-   where s.id
-$$;
-
-create or replace function public.svc_customer_save(p_user_id uuid, p_asaas_customer_id text, p_name text, p_doc_last4 text)
-returns jsonb
-language plpgsql security definer set search_path = billing, pg_temp as $$
-declare v_env text := (billing.cfg()).asaas_env;
-begin
-  insert into billing.customers (user_id, asaas_env, asaas_customer_id, name, doc_last4)
-  values (p_user_id, v_env, p_asaas_customer_id, p_name, p_doc_last4)
-  on conflict (user_id, asaas_env) do update
-    set asaas_customer_id = excluded.asaas_customer_id, name = excluded.name,
-        doc_last4 = coalesce(excluded.doc_last4, billing.customers.doc_last4), updated_at = now();
-  return jsonb_build_object('ok', true);
-end $$;
-
 create or replace function public.svc_checkout_prepare(
   p_user_id uuid, p_user_email text, p_user_name text, p_expedition_id bigint, p_spots integer
 ) returns jsonb
@@ -1158,8 +1086,8 @@ language plpgsql security definer set search_path = public, billing, pg_temp as 
 declare
   v_cfg billing.settings := billing.cfg();
   e public.expeditions; v_price numeric; v_amount numeric; v_trip date; v_today date := billing.today_brt();
-  v_enr public.enrollments; v_chg billing.charges; v_old billing.charges; v_pending integer; v_cust billing.customers;
-  v_delete text; v_delete_charge bigint;
+  v_enr public.enrollments; v_chg billing.charges; v_old billing.charges; v_pending integer;
+  v_cancel text; v_cancel_charge bigint;
 begin
   if not v_cfg.payments_enabled then
     return billing.err('disabled', 'As reservas com pagamento pelo site abrem em breve. Nenhum valor foi cobrado.');
@@ -1193,15 +1121,15 @@ begin
     if v_old.status = 'pending' and v_enr.hold_expires_at > now() + interval '2 minutes' then
       return jsonb_build_object('ok', true, 'reuse', true, 'enrollmentId', v_enr.id, 'chargeId', v_old.id,
         'amount', v_old.amount, 'spots', v_enr.spots, 'holdExpiresAt', v_enr.hold_expires_at,
-        'asaasPaymentId', v_old.asaas_payment_id, 'invoiceUrl', v_old.invoice_url,
+        'mpOrderId', v_old.mp_order_id, 'ticketUrl', v_old.ticket_url,
         'pixPayload', v_old.pix_payload, 'pixImage', v_old.pix_image, 'pixExpiresAt', v_old.pix_expires_at,
-        'env', v_old.asaas_env);
+        'env', v_old.mp_env);
     end if;
     update public.enrollments set status = 'cancelled', cancelled_by = 'system', cancel_reason = 'substituída por um novo PIX'
      where id = v_enr.id;
     if v_old.status = 'pending' then
       update billing.charges set status = 'expiring', updated_at = now() where id = v_old.id;
-      v_delete := v_old.asaas_payment_id; v_delete_charge := v_old.id;
+      v_cancel := v_old.mp_order_id; v_cancel_charge := v_old.id;
     elsif v_old.status = 'creating' then
       update billing.charges set status = 'failed', status_detail = 'substituída', updated_at = now() where id = v_old.id;
     end if;
@@ -1226,31 +1154,32 @@ begin
     end if;
     raise;
   end;
-  insert into billing.charges (enrollment_id, expedition_id, user_id, guide_id, spots, unit_price, amount, asaas_env, status)
-  values (v_enr.id, e.id, p_user_id, e.guide_id, p_spots, v_price, v_amount, v_cfg.asaas_env, 'creating')
+  insert into billing.charges (enrollment_id, expedition_id, user_id, guide_id, spots, unit_price, amount, mp_env, status)
+  values (v_enr.id, e.id, p_user_id, e.guide_id, p_spots, v_price, v_amount, v_cfg.mp_env, 'creating')
   returning * into v_chg;
-  select * into v_cust from billing.customers where user_id = p_user_id and asaas_env = v_cfg.asaas_env;
   perform billing.audit('traveler:' || p_user_id, 'checkout_prepared', 'charge', v_chg.id::text,
                         jsonb_build_object('expedition', e.id, 'spots', p_spots, 'amount', v_amount));
   return jsonb_build_object(
     'ok', true, 'reuse', false, 'enrollmentId', v_enr.id, 'chargeId', v_chg.id, 'amount', v_amount, 'spots', p_spots,
-    'holdExpiresAt', v_enr.hold_expires_at, 'dueDate', v_today + 1, 'env', v_cfg.asaas_env,
-    'customerId', v_cust.asaas_customer_id,
-    'description', left(format('Trekko — %s — %s — %s vaga(s)', coalesce(e.title, e.trail_name, 'Expedição'),
-                               to_char(v_trip, 'DD/MM/YYYY'), p_spots), 400),
+    'holdExpiresAt', v_enr.hold_expires_at, 'holdMinutes', v_cfg.hold_minutes, 'env', v_cfg.mp_env,
+    'testAutopay', v_cfg.test_autopay,
+    'description', left(format('Trekko - %s - %s - %s vaga(s)', coalesce(e.title, e.trail_name, 'Expedição'),
+                               to_char(v_trip, 'DD/MM/YYYY'), p_spots), 200),
     'externalReference', format('trekko-enr-%s-chg-%s', v_enr.id, v_chg.id),
-    'deleteAsaasPaymentId', v_delete, 'deleteChargeId', v_delete_charge);
+    'cancelMpOrderId', v_cancel, 'cancelChargeId', v_cancel_charge);
 end $$;
 
 create or replace function public.svc_checkout_attach(
-  p_charge_id bigint, p_asaas_payment_id text, p_invoice_url text, p_pix_payload text, p_pix_image text, p_pix_expires_at timestamptz
+  p_charge_id bigint, p_mp_order_id text, p_mp_payment_id text, p_ticket_url text,
+  p_pix_payload text, p_pix_image text, p_pix_expires_at timestamptz
 ) returns jsonb
 language plpgsql security definer set search_path = public, billing, pg_temp as $$
 declare c billing.charges;
 begin
   update billing.charges
-     set asaas_payment_id = coalesce(p_asaas_payment_id, asaas_payment_id),
-         invoice_url = coalesce(p_invoice_url, invoice_url),
+     set mp_order_id = coalesce(mp_order_id, p_mp_order_id),
+         mp_payment_id = coalesce(p_mp_payment_id, mp_payment_id),
+         ticket_url = coalesce(p_ticket_url, ticket_url),
          pix_payload = coalesce(p_pix_payload, pix_payload),
          pix_image = coalesce(p_pix_image, pix_image),
          pix_expires_at = coalesce(p_pix_expires_at, pix_expires_at),
@@ -1276,7 +1205,7 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
--- Situação para a tela do PIX (o servidor consulta o Asaas quando should_poll = true)
+-- Situação para a tela do PIX (o servidor consulta o Mercado Pago quando shouldPoll = true)
 create or replace function public.svc_charge_status(p_user_id uuid, p_enrollment_id bigint) returns jsonb
 language plpgsql security definer set search_path = public, billing, pg_temp as $$
 declare v_enr public.enrollments; c billing.charges; v_poll boolean := false;
@@ -1286,146 +1215,170 @@ begin
     return billing.err('not_found', 'Reserva não encontrada.');
   end if;
   select * into c from billing.charges where enrollment_id = v_enr.id and status <> 'failed' order by id desc limit 1 for update;
-  if c.id is not null and c.status = 'pending' and c.asaas_payment_id is not null
+  if c.id is not null and c.status = 'pending' and c.mp_order_id is not null
      and (c.last_polled_at is null or c.last_polled_at < now() - interval '15 seconds')
-     and c.created_at < now() - interval '10 seconds' then
+     and (c.created_at < now() - interval '10 seconds' or c.pix_payload is null) then
     update billing.charges set last_polled_at = now() where id = c.id;
     v_poll := true;
   end if;
   return jsonb_build_object(
     'ok', true, 'enrollmentId', v_enr.id, 'enrollmentStatus', v_enr.status, 'spots', v_enr.spots,
     'holdExpiresAt', v_enr.hold_expires_at, 'chargeId', c.id, 'chargeStatus', c.status, 'amount', c.amount,
-    'paidAt', c.paid_at, 'asaasPaymentId', c.asaas_payment_id, 'invoiceUrl', c.invoice_url,
+    'paidAt', c.paid_at, 'mpOrderId', c.mp_order_id, 'ticketUrl', case when c.status = 'pending' then c.ticket_url end,
     'pixPayload', case when c.status = 'pending' then c.pix_payload end,
     'pixImage', case when c.status = 'pending' then c.pix_image end,
-    'pixExpiresAt', c.pix_expires_at, 'env', c.asaas_env, 'shouldPoll', v_poll,
+    'pixExpiresAt', c.pix_expires_at, 'env', c.mp_env, 'shouldPoll', v_poll,
     'needsQr', c.status = 'pending' and c.pix_payload is null);
 end $$;
 
--- Evento de cobrança do Asaas (webhook ou consulta). Idempotente pelo id do evento.
-create or replace function public.svc_apply_payment_event(p_event_id text, p_event text, p_payment jsonb) returns jsonb
+-- Cobrança conhecida? (a notificação só é processada para orders criadas pelo Trekko)
+create or replace function public.svc_charge_by_order(p_order_id text) returns jsonb
+language sql stable security definer set search_path = billing, pg_temp as $$
+  select coalesce((select jsonb_build_object('chargeId', c.id, 'status', c.status, 'refundStatus', c.refund_status)
+                     from billing.charges c where c.mp_order_id = p_order_id), '{}'::jsonb)
+$$;
+
+-- Situação de uma order do Mercado Pago (lida da API, nunca do corpo da notificação).
+-- Idempotente: cada mudança de situação de cada order é aplicada uma única vez.
+create or replace function public.svc_apply_order(p_order jsonb, p_source text) returns jsonb
 language plpgsql security definer set search_path = public, billing, pg_temp as $$
 declare
+  v_cfg billing.settings := billing.cfg();
   c billing.charges; v_enr public.enrollments; e public.expeditions;
-  v_pay_id text := p_payment ->> 'id';
-  v_ref text := p_payment ->> 'externalReference';
-  v_ref_id bigint; v_refund_reason text; v_action text := 'none'; v_reinstated boolean := false;
+  v_id text := p_order ->> 'id';
+  v_status text := lower(coalesce(p_order ->> 'status', ''));
+  v_detail text := lower(coalesce(p_order ->> 'status_detail', ''));
+  v_pay jsonb := p_order -> 'transactions' -> 'payments' -> 0;
+  v_ref text := p_order ->> 'external_reference';
+  v_ref_id bigint; v_event text; v_key text;
+  v_refund_reason text; v_action text := 'none'; v_reinstated boolean := false; v_fee numeric;
 begin
-  insert into billing.webhook_events (id, event, object_id, payload)
-  values (p_event_id, p_event, v_pay_id, jsonb_build_object('event', p_event, 'payment', p_payment))
-  on conflict (id) do nothing;
-  if not found then return jsonb_build_object('ok', true, 'duplicate', true, 'action', 'none'); end if;
+  if v_id is null or v_id = '' then return billing.err('input', 'order sem id'); end if;
+  v_event := case
+    when v_status = 'refunded' or (v_status = 'processed' and v_detail = 'refunded') then 'refunded'
+    when v_status = 'processed' and v_detail = 'partially_refunded' then 'partially_refunded'
+    when v_status = 'processed' then 'paid'
+    when v_status = 'charged_back' then 'charged_back'
+    when v_status = 'expired' then 'expired'
+    when v_status in ('canceled', 'cancelled') then 'cancelled'
+    when v_status = 'failed' then 'failed'
+    else 'pending' end;
 
-  select * into c from billing.charges where asaas_payment_id = v_pay_id for update;
+  select * into c from billing.charges where mp_order_id = v_id for update;
   if not found and v_ref ~ '^trekko-enr-\d+-chg-\d+$' then
     v_ref_id := substring(v_ref from 'chg-(\d+)$')::bigint;
-    select * into c from billing.charges where id = v_ref_id and (asaas_payment_id is null or asaas_payment_id = v_pay_id) for update;
-    if found and c.asaas_payment_id is null then
-      update billing.charges set asaas_payment_id = v_pay_id where id = c.id;
+    select * into c from billing.charges where id = v_ref_id and (mp_order_id is null or mp_order_id = v_id) for update;
+    if found and c.mp_order_id is null then
+      update billing.charges set mp_order_id = v_id, mp_payment_id = coalesce(mp_payment_id, v_pay ->> 'id') where id = c.id;
     end if;
   end if;
   if c.id is null then
-    update billing.webhook_events set result = 'cobrança desconhecida' where id = p_event_id;
+    if v_event <> 'pending' then
+      insert into billing.webhook_events (id, event, object_id, payload, result)
+      values (format('mp:%s:%s', v_id, v_event), 'order.' || v_event, v_id, p_order, 'cobrança desconhecida')
+      on conflict (id) do nothing;
+    end if;
     return jsonb_build_object('ok', true, 'action', 'none', 'unknown', true);
   end if;
+  if v_event = 'pending' then
+    return jsonb_build_object('ok', true, 'action', 'none', 'chargeId', c.id, 'event', v_event);
+  end if;
+
+  v_key := format('mp:%s:%s', v_id, v_event);
+  insert into billing.webhook_events (id, event, object_id, payload)
+  values (v_key, 'order.' || v_event, v_id, jsonb_build_object('source', p_source, 'order', p_order))
+  on conflict (id) do nothing;
+  if not found then return jsonb_build_object('ok', true, 'duplicate', true, 'action', 'none', 'chargeId', c.id); end if;
 
   select * into v_enr from public.enrollments where id = c.enrollment_id for update;
   select * into e from public.expeditions where id = c.expedition_id;
 
-  if p_event in ('PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED') then
-    if c.status = 'paid' then
-      update billing.webhook_events set result = 'já pago' where id = p_event_id;
-      return jsonb_build_object('ok', true, 'action', 'none');
-    end if;
+  -- dinheiro recebido (também quando a primeira notícia já é o reembolso)
+  if v_event in ('paid', 'refunded', 'partially_refunded', 'charged_back') and c.status <> 'paid' then
+    v_fee := round(c.amount * v_cfg.gateway_fee_percent / 100, 2);
     update billing.charges
-       set status = 'paid',
-           paid_at = now(),
-           net_value = coalesce((p_payment ->> 'netValue')::numeric, net_value),
-           pix_image = null, updated_at = now()
+       set status = 'paid', paid_at = coalesce(paid_at, now()), gateway_fee = v_fee, net_value = amount - v_fee,
+           mp_payment_id = coalesce(mp_payment_id, v_pay ->> 'id'), pix_image = null, updated_at = now()
      where id = c.id returning * into c;
-    if e.status = 'cancelled' then
-      v_refund_reason := 'pagamento recebido de expedição cancelada';
-    elsif v_enr.status = 'pending_payment' then
-      update public.enrollments set status = 'confirmed', hold_expires_at = null where id = v_enr.id;
-    elsif v_enr.status = 'cancelled' and v_enr.cancelled_by = 'system' then
-      begin
+    if v_event = 'paid' then
+      if e.status = 'cancelled' then
+        v_refund_reason := 'pagamento recebido de expedição cancelada';
+      elsif v_enr.status = 'pending_payment' then
         update public.enrollments set status = 'confirmed', hold_expires_at = null where id = v_enr.id;
-        v_reinstated := true;
-      exception when others then
-        v_refund_reason := 'pagamento recebido depois do prazo e sem vagas';
-      end;
-    elsif v_enr.status = 'cancelled' then
-      v_refund_reason := 'pagamento recebido depois do cancelamento';
-    elsif exists (select 1 from billing.charges o where o.enrollment_id = v_enr.id and o.id <> c.id and o.status = 'paid') then
-      v_refund_reason := 'pagamento em duplicidade';
-    end if;
-    if v_refund_reason is not null then
-      update billing.charges set refund_status = 'requested', refund_value = amount, refund_reason = v_refund_reason,
-             refund_requested_at = now(), updated_at = now()
-       where id = c.id;
-      v_action := 'refund';
-    end if;
-    perform billing.recalc_payout(c.expedition_id);
-    perform billing.audit('asaas', 'payment_received', 'charge', c.id::text,
-                          jsonb_build_object('event', p_event, 'reinstated', v_reinstated, 'refund', v_refund_reason));
-  elsif p_event = 'PAYMENT_OVERDUE' then
-    if c.status = 'pending' then
-      update billing.charges set status = 'expiring', updated_at = now() where id = c.id;
-      if v_enr.status = 'pending_payment' then
-        update public.enrollments set status = 'cancelled', cancelled_by = 'system', cancel_reason = 'PIX venceu' where id = v_enr.id;
+      elsif v_enr.status = 'cancelled' and v_enr.cancelled_by = 'system' then
+        begin
+          update public.enrollments set status = 'confirmed', hold_expires_at = null where id = v_enr.id;
+          v_reinstated := true;
+        exception when others then
+          v_refund_reason := 'pagamento recebido depois do prazo e sem vagas';
+        end;
+      elsif v_enr.status = 'cancelled' then
+        v_refund_reason := 'pagamento recebido depois do cancelamento';
+      elsif exists (select 1 from billing.charges o where o.enrollment_id = v_enr.id and o.id <> c.id and o.status = 'paid') then
+        v_refund_reason := 'pagamento em duplicidade';
       end if;
-      v_action := 'delete';
-    end if;
-  elsif p_event = 'PAYMENT_DELETED' then
-    if c.status in ('creating', 'pending', 'expiring', 'cancelling') then
-      update billing.charges set status = case when c.status = 'cancelling' then 'cancelled' else 'expired' end,
-             pix_image = null, updated_at = now() where id = c.id;
-      if v_enr.status = 'pending_payment' then
-        update public.enrollments set status = 'cancelled', cancelled_by = 'system', cancel_reason = 'PIX removido' where id = v_enr.id;
+      if v_refund_reason is not null then
+        update billing.charges set refund_status = 'requested', refund_value = amount, refund_reason = v_refund_reason,
+               refund_requested_at = now(), updated_at = now()
+         where id = c.id;
+        v_action := 'refund';
       end if;
+      perform billing.recalc_payout(c.expedition_id);
+      perform billing.audit('mercadopago', 'payment_received', 'charge', c.id::text,
+                            jsonb_build_object('order', v_id, 'reinstated', v_reinstated, 'refund', v_refund_reason));
     end if;
-  elsif p_event = 'PAYMENT_REFUND_IN_PROGRESS' then
+  elsif v_event = 'paid' then
+    update billing.webhook_events set result = 'já pago' where id = v_key;
+    return jsonb_build_object('ok', true, 'action', 'none', 'chargeId', c.id);
+  end if;
+
+  if v_event in ('refunded', 'charged_back') then
     update billing.charges
-       set refund_status = case when refund_status = 'done' then 'done' else 'processing' end,
+       set refund_status = 'done', refunded_at = coalesce(refunded_at, now()), refund_error = null,
            refund_value = coalesce(refund_value, amount),
-           refund_reason = coalesce(refund_reason, 'reembolso feito no painel do Asaas'),
-           refund_requested_at = coalesce(refund_requested_at, now()), updated_at = now()
+           refund_reason = coalesce(refund_reason, case when v_event = 'charged_back'
+                                                        then 'devolvido pelo banco de quem pagou (MED/contestação)'
+                                                        else 'reembolso feito no painel do Mercado Pago' end),
+           status_detail = case when v_event = 'charged_back' then 'devolução pelo banco de quem pagou' else status_detail end,
+           updated_at = now()
      where id = c.id;
     if v_enr.status <> 'cancelled' then
-      update public.enrollments set status = 'cancelled', cancelled_by = 'admin', cancel_reason = 'reembolso pelo Asaas' where id = v_enr.id;
+      update public.enrollments set status = 'cancelled', cancelled_by = 'admin',
+             cancel_reason = case when v_event = 'charged_back' then 'pagamento devolvido pelo banco' else 'reembolso pelo Mercado Pago' end
+       where id = v_enr.id;
     end if;
     perform billing.recalc_payout(c.expedition_id);
-  elsif p_event = 'PAYMENT_REFUNDED' then
+    perform billing.audit('mercadopago', 'refund_done', 'charge', c.id::text, jsonb_build_object('order', v_id, 'event', v_event));
+  elsif v_event = 'partially_refunded' then
     update billing.charges
-       set refund_status = 'done', refunded_at = now(), refund_error = null,
-           refund_value = coalesce(refund_value, amount),
-           refund_reason = coalesce(refund_reason, 'reembolso feito no painel do Asaas'), updated_at = now()
-     where id = c.id;
-    if v_enr.status <> 'cancelled' then
-      update public.enrollments set status = 'cancelled', cancelled_by = 'admin', cancel_reason = 'reembolso pelo Asaas' where id = v_enr.id;
-    end if;
-    perform billing.recalc_payout(c.expedition_id);
-    perform billing.audit('asaas', 'refund_done', 'charge', c.id::text, null);
-  elsif p_event = 'PAYMENT_PARTIALLY_REFUNDED' then
-    update billing.charges
-       set refund_status = 'done', refunded_at = now(),
-           refund_reason = coalesce(refund_reason, 'reembolso parcial feito no painel do Asaas'),
+       set refund_status = 'done', refunded_at = coalesce(refunded_at, now()),
+           refund_reason = coalesce(refund_reason, 'reembolso parcial feito no painel do Mercado Pago'),
            status_detail = 'reembolso parcial — conferir repasse manualmente', updated_at = now()
      where id = c.id;
     perform billing.recalc_payout(c.expedition_id);
-    perform billing.audit('asaas', 'refund_partial', 'charge', c.id::text, p_payment);
-  elsif p_event in ('PAYMENT_REFUND_DENIED', 'PAYMENT_REFUND_FAILED') then
-    update billing.charges set refund_status = 'failed', refund_error = 'reembolso recusado pelo Asaas', updated_at = now()
-     where id = c.id and refund_status is distinct from 'done';
+    perform billing.audit('mercadopago', 'refund_partial', 'charge', c.id::text, jsonb_build_object('order', v_id));
+  elsif v_event in ('expired', 'cancelled', 'failed') then
+    if c.status in ('creating', 'pending', 'expiring', 'cancelling') then
+      update billing.charges
+         set status = case when c.status = 'cancelling' then 'cancelled' when v_event = 'failed' then 'failed' else 'expired' end,
+             status_detail = case when v_event = 'failed' then left('Mercado Pago: ' || coalesce(v_detail, 'falhou'), 500) else status_detail end,
+             pix_image = null, updated_at = now()
+       where id = c.id;
+      if v_enr.status = 'pending_payment' then
+        update public.enrollments set status = 'cancelled', cancelled_by = 'system',
+               cancel_reason = case when v_event = 'expired' then 'PIX venceu' else 'PIX cancelado' end
+         where id = v_enr.id;
+      end if;
+    end if;
   end if;
 
-  update billing.webhook_events set result = v_action where id = p_event_id;
+  update billing.webhook_events set result = v_action where id = v_key;
   select * into c from billing.charges where id = c.id;
-  return jsonb_build_object('ok', true, 'action', v_action, 'chargeId', c.id, 'asaasPaymentId', c.asaas_payment_id,
+  return jsonb_build_object('ok', true, 'action', v_action, 'event', v_event, 'chargeId', c.id, 'mpOrderId', c.mp_order_id,
                             'refundValue', c.refund_value, 'enrollmentId', c.enrollment_id);
 end $$;
 
--- Outros eventos (transferências desconhecidas, etc.) só ficam registrados
+-- Notificações que não mudam nada (outros tópicos, orders desconhecidas) só ficam registradas
 create or replace function public.svc_record_event(p_event_id text, p_event text, p_object_id text, p_payload jsonb) returns jsonb
 language plpgsql security definer set search_path = billing, pg_temp as $$
 begin
@@ -1465,8 +1418,8 @@ begin
       update billing.charges set status = 'failed', status_detail = 'cancelada antes de gerar', updated_at = now() where id = c.id;
     end if;
     perform billing.audit('traveler:' || p_user_id, 'cancel_pending', 'charge', c.id::text, null);
-    return jsonb_build_object('ok', true, 'success', true, 'kind', case when c.status = 'pending' then 'delete' else 'none' end,
-      'chargeId', c.id, 'asaasPaymentId', c.asaas_payment_id, 'spots', v_enr.spots,
+    return jsonb_build_object('ok', true, 'success', true, 'kind', case when c.status = 'pending' then 'cancel' else 'none' end,
+      'chargeId', c.id, 'mpOrderId', c.mp_order_id, 'spots', v_enr.spots,
       'message', 'Reserva cancelada. O PIX gerado foi invalidado e nada foi cobrado.');
   end if;
 
@@ -1491,7 +1444,7 @@ begin
     perform billing.recalc_payout(e.id);
     perform billing.audit('traveler:' || p_user_id, 'cancel_refund', 'charge', c.id::text, jsonb_build_object('value', c.amount));
     return jsonb_build_object('ok', true, 'success', true, 'kind', 'refund', 'chargeId', c.id,
-      'asaasPaymentId', c.asaas_payment_id, 'refundValue', c.amount, 'refundAmount', c.amount, 'spots', v_enr.spots,
+      'mpOrderId', c.mp_order_id, 'refundValue', c.amount, 'refundAmount', c.amount, 'spots', v_enr.spots,
       'message', 'Reserva cancelada. O reembolso integral de ' || billing.brl(c.amount) ||
                  ' volta por PIX para a conta que pagou, em geral em poucos minutos.');
   end if;
@@ -1503,7 +1456,8 @@ begin
                       v_cfg.refund_full_days));
 end $$;
 
-create or replace function public.svc_charge_deleted(p_charge_id bigint, p_ok boolean, p_error text) returns jsonb
+-- Resultado do cancelamento do PIX no Mercado Pago
+create or replace function public.svc_charge_voided(p_charge_id bigint, p_ok boolean, p_error text) returns jsonb
 language plpgsql security definer set search_path = billing, pg_temp as $$
 begin
   if p_ok then
@@ -1511,7 +1465,7 @@ begin
            pix_image = null, last_delete_at = now(), status_detail = null, updated_at = now()
      where id = p_charge_id;
   else
-    update billing.charges set last_delete_at = now(), status_detail = left('falha ao remover o PIX: ' || coalesce(p_error, ''), 500),
+    update billing.charges set last_delete_at = now(), status_detail = left('falha ao cancelar o PIX: ' || coalesce(p_error, ''), 500),
            updated_at = now()
      where id = p_charge_id;
   end if;
@@ -1524,29 +1478,35 @@ language plpgsql security definer set search_path = billing, pg_temp as $$
 declare c billing.charges;
 begin
   update billing.charges set refund_status = 'sending', refund_sent_at = now(), refund_attempts = refund_attempts + 1, updated_at = now()
-   where id = p_charge_id and status = 'paid' and asaas_payment_id is not null
+   where id = p_charge_id and status = 'paid' and mp_order_id is not null
      and (refund_status = 'requested'
           or (refund_status = 'failed' and refund_attempts < 6 and coalesce(refund_sent_at, 'epoch') < now() - interval '1 hour')
           or (refund_status = 'sending' and refund_sent_at < now() - interval '15 minutes'))
   returning * into c;
   if not found then return jsonb_build_object('ok', false); end if;
-  return jsonb_build_object('ok', true, 'chargeId', c.id, 'asaasPaymentId', c.asaas_payment_id, 'value', c.refund_value,
-                            'description', left('Trekko — ' || coalesce(c.refund_reason, 'reembolso'), 200));
+  return jsonb_build_object('ok', true, 'chargeId', c.id, 'mpOrderId', c.mp_order_id, 'value', c.refund_value,
+                            'amount', c.amount);
 end $$;
 
-create or replace function public.svc_refund_mark(p_charge_id bigint, p_ok boolean, p_error text, p_asaas_status text) returns jsonb
+-- p_done: o Mercado Pago já concluiu; p_definitive: recusa que não adianta repetir (o Trekko resolve à mão)
+create or replace function public.svc_refund_mark(p_charge_id bigint, p_ok boolean, p_error text, p_done boolean, p_definitive boolean)
+returns jsonb
 language plpgsql security definer set search_path = billing, pg_temp as $$
 begin
   if p_ok then
     update billing.charges
-       set refund_status = case when p_asaas_status = 'REFUNDED' then 'done' when refund_status = 'done' then 'done' else 'processing' end,
-           refunded_at = case when p_asaas_status = 'REFUNDED' then now() else refunded_at end,
+       set refund_status = case when p_done or refund_status = 'done' then 'done' else 'processing' end,
+           refunded_at = case when p_done then coalesce(refunded_at, now()) else refunded_at end,
            refund_error = null, updated_at = now()
      where id = p_charge_id;
+    if p_done then perform billing.audit('mercadopago', 'refund_done', 'charge', p_charge_id::text, null); end if;
   else
     update billing.charges set refund_status = case when refund_status = 'done' then 'done' else 'failed' end,
+           refund_attempts = case when p_definitive then greatest(refund_attempts, 6) else refund_attempts end,
            refund_error = left(coalesce(p_error, 'erro'), 500), updated_at = now()
      where id = p_charge_id;
+    perform billing.audit('mercadopago', 'refund_failed', 'charge', p_charge_id::text,
+                          jsonb_build_object('error', left(coalesce(p_error, ''), 300), 'definitive', p_definitive));
   end if;
   return jsonb_build_object('ok', true);
 end $$;
@@ -1555,13 +1515,13 @@ end $$;
 create or replace function public.svc_guide_cancel_expedition(p_user_id uuid, p_expedition_id bigint, p_reason text) returns jsonb
 language plpgsql security definer set search_path = public, billing, pg_temp as $$
 declare
-  e public.expeditions; r record; v_refunds jsonb := '[]'; v_deletes jsonb := '[]'; v_free integer := 0;
+  e public.expeditions; r record; v_refunds jsonb := '[]'; v_cancels jsonb := '[]'; v_free integer := 0;
 begin
   select * into e from public.expeditions where id = p_expedition_id for update;
   if not found or e.guide_id <> p_user_id::text then return billing.err('not_found', 'Expedição não encontrada.'); end if;
   if e.status = 'cancelled' then return billing.err('already', 'Esta expedição já foi cancelada.'); end if;
-  if exists (select 1 from billing.payouts p where p.expedition_id = e.id and p.status in ('processing', 'completed', 'review')) then
-    return billing.err('paid_out', 'Esta expedição já teve repasse. Fale com o Trekko pelo contato do site.');
+  if exists (select 1 from billing.payouts p where p.expedition_id = e.id and p.status in ('processing', 'completed')) then
+    return billing.err('paid_out', 'Esta expedição já teve repasse liberado. Fale com o Trekko pelo contato do site.');
   end if;
   update public.expeditions set status = 'cancelled', cancelled_at = now(),
          cancel_reason = left(coalesce(nullif(btrim(p_reason), ''), 'cancelada pelo guia'), 300)
@@ -1576,18 +1536,18 @@ begin
     if r.status = 'paid' and r.refund_status is null then
       update billing.charges set refund_status = 'requested', refund_value = amount, refund_reason = 'expedição cancelada pelo guia',
              refund_requested_at = now(), updated_at = now() where id = r.id;
-      v_refunds := v_refunds || jsonb_build_object('chargeId', r.id, 'asaasPaymentId', r.asaas_payment_id, 'value', r.amount);
+      v_refunds := v_refunds || jsonb_build_object('chargeId', r.id, 'mpOrderId', r.mp_order_id, 'value', r.amount);
     elsif r.status = 'pending' then
       update billing.charges set status = 'cancelling', pix_image = null, updated_at = now() where id = r.id;
-      v_deletes := v_deletes || jsonb_build_object('chargeId', r.id, 'asaasPaymentId', r.asaas_payment_id);
+      v_cancels := v_cancels || jsonb_build_object('chargeId', r.id, 'mpOrderId', r.mp_order_id);
     elsif r.status = 'creating' then
       update billing.charges set status = 'failed', status_detail = 'expedição cancelada', updated_at = now() where id = r.id;
     end if;
   end loop;
   perform billing.recalc_payout(e.id);
   perform billing.audit('guide:' || p_user_id, 'expedition_cancelled', 'expedition', e.id::text,
-                        jsonb_build_object('refunds', jsonb_array_length(v_refunds), 'deletes', jsonb_array_length(v_deletes)));
-  return jsonb_build_object('ok', true, 'refunds', v_refunds, 'deletes', v_deletes, 'freeCancelled', v_free,
+                        jsonb_build_object('refunds', jsonb_array_length(v_refunds), 'cancels', jsonb_array_length(v_cancels)));
+  return jsonb_build_object('ok', true, 'refunds', v_refunds, 'cancels', v_cancels, 'freeCancelled', v_free,
     'message', case when jsonb_array_length(v_refunds) > 0
                     then format('Expedição cancelada. %s reserva(s) paga(s) recebem reembolso integral por PIX.', jsonb_array_length(v_refunds))
                     else 'Expedição cancelada.' end);
@@ -1617,10 +1577,11 @@ create or replace function public.svc_due_work() returns jsonb
 language plpgsql security definer set search_path = public, billing, pg_temp as $$
 declare
   v_cfg billing.settings := billing.cfg();
-  r record; k public.guide_pix_keys; p billing.payouts;
-  v_deletes jsonb := '[]'; v_refunds jsonb := '[]'; v_payouts jsonb := '[]'; v_expired integer := 0; v_detail text;
+  r record; k public.guide_pix_keys; p billing.payouts; e public.expeditions;
+  v_cancels jsonb := '[]'; v_refunds jsonb := '[]'; v_polls jsonb := '[]';
+  v_expired integer := 0; v_ready integer := 0; v_blocked integer := 0; v_detail text;
 begin
-  -- 1) PIX não pago no prazo: libera a vaga e marca a cobrança para remover no Asaas
+  -- 1) PIX não pago no prazo: libera a vaga e marca a cobrança para cancelar no Mercado Pago
   for r in select en.id as enr_id, c.id as chg_id, c.status as chg_status
              from public.enrollments en join billing.charges c on c.enrollment_id = en.id
             where en.status = 'pending_payment' and en.hold_expires_at < now() and c.status in ('pending', 'creating')
@@ -1637,17 +1598,17 @@ begin
   update billing.charges set status = 'failed', status_detail = 'não concluída', updated_at = now()
    where status = 'creating' and created_at < now() - interval '15 minutes';
 
-  -- 2) cobranças a remover no Asaas
-  for r in select c.id, c.asaas_payment_id from billing.charges c
-            where c.status in ('expiring', 'cancelling') and c.asaas_payment_id is not null
+  -- 2) PIX a cancelar no Mercado Pago (vencidos ou desistências)
+  for r in select c.id, c.mp_order_id from billing.charges c
+            where c.status in ('expiring', 'cancelling') and c.mp_order_id is not null
               and (c.last_delete_at is null or c.last_delete_at < now() - interval '10 minutes')
             order by c.id limit 50 loop
-    v_deletes := v_deletes || jsonb_build_object('chargeId', r.id, 'asaasPaymentId', r.asaas_payment_id);
+    v_cancels := v_cancels || jsonb_build_object('chargeId', r.id, 'mpOrderId', r.mp_order_id);
   end loop;
 
   -- 3) reembolsos a enviar (ou reenviar)
   for r in select c.id from billing.charges c
-            where c.status = 'paid' and c.asaas_payment_id is not null
+            where c.status = 'paid' and c.mp_order_id is not null
               and (c.refund_status = 'requested'
                    or (c.refund_status = 'failed' and c.refund_attempts < 6 and coalesce(c.refund_sent_at, 'epoch') < now() - interval '1 hour')
                    or (c.refund_status = 'sending' and c.refund_sent_at < now() - interval '15 minutes'))
@@ -1655,7 +1616,18 @@ begin
     v_refunds := v_refunds || jsonb_build_object('chargeId', r.id);
   end loop;
 
-  -- 4) repasse que falhou e cuja chave foi aprovada de novo: volta para a fila
+  -- 4) consultas ao Mercado Pago: PIX em aberto (caso a notificação não chegue) e reembolsos em andamento
+  for r in select c.id, c.mp_order_id from billing.charges c
+            where c.mp_order_id is not null
+              and ((c.status = 'pending' and c.created_at < now() - interval '2 minutes')
+                   or (c.status = 'paid' and c.refund_status = 'processing' and c.refund_sent_at < now() - interval '5 minutes'))
+              and (c.last_polled_at is null or c.last_polled_at < now() - interval '9 minutes')
+            order by c.id limit 50 for update skip locked loop
+    update billing.charges set last_polled_at = now() where id = r.id;
+    v_polls := v_polls || jsonb_build_object('chargeId', r.id, 'mpOrderId', r.mp_order_id);
+  end loop;
+
+  -- 5) repasse que falhou e cuja chave foi aprovada de novo: volta para a fila
   for r in select p0.* from billing.payouts p0 join public.guide_pix_keys k0 on k0.user_id::text = p0.guide_id
             where p0.status = 'failed' and p0.attempts < 5 and k0.pix_key_status = 'active' and k0.reviewed_at > p0.failed_at
             for update of p0 skip locked loop
@@ -1664,13 +1636,13 @@ begin
     perform billing.recalc_payout(r.expedition_id);
   end loop;
 
-  -- 5) repasses vencidos
+  -- 6) repasses vencidos: com a chave aprovada, ficam liberados para o Trekko pagar (billing.repasses_a_pagar)
   if v_cfg.payouts_enabled then
     for r in select p0.id, p0.expedition_id from billing.payouts p0
               where p0.status in ('scheduled', 'blocked') and p0.scheduled_for <= now()
-              order by p0.scheduled_for limit 50 loop
+              order by p0.scheduled_for limit 100 loop
       perform billing.recalc_payout(r.expedition_id);
-      select * into p from billing.payouts where id = r.id;
+      select * into p from billing.payouts where id = r.id for update;
       if p.status not in ('scheduled', 'blocked') then continue; end if;
       if p.net <= 0 then
         update billing.payouts set status = 'cancelled', status_detail = 'valor líquido zero', updated_at = now() where id = p.id;
@@ -1691,213 +1663,37 @@ begin
       end;
       if v_detail is not null then
         update billing.payouts set status = 'blocked', status_detail = v_detail, updated_at = now() where id = p.id;
+        v_blocked := v_blocked + 1;
       else
-        v_payouts := v_payouts || jsonb_build_object('payoutId', p.id);
+        select * into e from public.expeditions where id = p.expedition_id;
+        update billing.payouts
+           set status = 'processing', requested_at = now(), attempts = attempts + 1, status_detail = null,
+               pix_key_type = k.pix_key_type, pix_key = k.pix_key_value, document_number = k.document_number,
+               holder_name = k.holder_name, mp_env = v_cfg.mp_env,
+               external_reference = format('trekko-repasse-%s-%s', p.id, p.attempts + 1), updated_at = now()
+         where id = p.id;
+        perform billing.audit('system', 'payout_released', 'payout', p.id::text, jsonb_build_object('net', p.net));
+        v_ready := v_ready + 1;
       end if;
     end loop;
   end if;
 
-  -- 6) transferência sem resposta há muito tempo: revisão manual (nunca reenvia sozinho)
-  update billing.payouts set status = 'review', status_detail = 'sem confirmação do Asaas — conferir no painel do Asaas', updated_at = now()
-   where status = 'processing'
-     and ((asaas_transfer_id is null and requested_at < now() - interval '6 hours')
-          or requested_at < now() - interval '3 days');
-
-  return jsonb_build_object('ok', true, 'expired', v_expired, 'deletes', v_deletes, 'refunds', v_refunds, 'payouts', v_payouts);
+  return jsonb_build_object('ok', true, 'expired', v_expired, 'cancels', v_cancels, 'refunds', v_refunds, 'polls', v_polls,
+                            'payoutsReady', v_ready, 'payoutsBlocked', v_blocked,
+                            'payoutsToPay', (select count(*) from billing.payouts where status = 'processing'));
 end $$;
-
-create or replace function public.svc_payout_start(p_payout_id bigint) returns jsonb
-language plpgsql security definer set search_path = public, billing, pg_temp as $$
-declare p billing.payouts; k public.guide_pix_keys; e public.expeditions; v_cfg billing.settings := billing.cfg();
-begin
-  if not v_cfg.payouts_enabled then return jsonb_build_object('ok', false, 'reason', 'repasses pausados'); end if;
-  select * into p from billing.payouts where id = p_payout_id for update;
-  if not found or p.status not in ('scheduled', 'blocked') or p.scheduled_for > now() then
-    return jsonb_build_object('ok', false, 'reason', 'fora de hora');
-  end if;
-  perform billing.recalc_payout(p.expedition_id);
-  select * into p from billing.payouts where id = p_payout_id;
-  if p.status not in ('scheduled', 'blocked') or p.net <= 0 then return jsonb_build_object('ok', false, 'reason', 'sem valor'); end if;
-  begin
-    select * into k from public.guide_pix_keys where user_id = p.guide_id::uuid;
-  exception when invalid_text_representation then k := null;
-  end;
-  if k.user_id is null or k.pix_key_status <> 'active' or k.document_number is null then
-    return jsonb_build_object('ok', false, 'reason', 'chave não aprovada');
-  end if;
-  select * into e from public.expeditions where id = p.expedition_id;
-  update billing.payouts
-     set status = 'processing', requested_at = now(), attempts = attempts + 1, status_detail = null,
-         pix_key_type = k.pix_key_type, pix_key = k.pix_key_value, document_number = k.document_number,
-         holder_name = k.holder_name, asaas_env = v_cfg.asaas_env,
-         external_reference = format('trekko-repasse-%s-%s', p.id, p.attempts + 1), updated_at = now()
-   where id = p.id returning * into p;
-  perform billing.audit('system', 'payout_started', 'payout', p.id::text, jsonb_build_object('net', p.net));
-  return jsonb_build_object('ok', true, 'payoutId', p.id, 'value', p.net,
-    'pixAddressKey', p.pix_key, 'pixAddressKeyType', billing.asaas_key_type(p.pix_key_type),
-    'description', left(format('Trekko repasse #%s — %s', p.id, coalesce(e.title, e.trail_name, 'expedição')), 140),
-    'externalReference', p.external_reference);
-end $$;
-
-create or replace function public.svc_payout_transfer(p_payout_id bigint, p_transfer jsonb) returns jsonb
-language plpgsql security definer set search_path = public, billing, pg_temp as $$
-declare v_status text := p_transfer ->> 'status';
-begin
-  update billing.payouts
-     set asaas_transfer_id = coalesce(asaas_transfer_id, p_transfer ->> 'id'),
-         transfer_fee = coalesce((p_transfer ->> 'transferFee')::numeric, transfer_fee),
-         status = case when v_status = 'DONE' then 'completed'
-                       when v_status in ('FAILED', 'CANCELLED') then 'failed' else status end,
-         completed_at = case when v_status = 'DONE' then now() else completed_at end,
-         failed_at = case when v_status in ('FAILED', 'CANCELLED') then now() else failed_at end,
-         status_detail = case when v_status in ('FAILED', 'CANCELLED') then left(coalesce(p_transfer ->> 'failReason', 'transferência não concluída'), 500)
-                              else status_detail end,
-         updated_at = now()
-   where id = p_payout_id and status = 'processing';
-  return jsonb_build_object('ok', true);
-end $$;
-
-create or replace function public.svc_payout_fail(p_payout_id bigint, p_error text, p_definitive boolean) returns jsonb
-language plpgsql security definer set search_path = billing, pg_temp as $$
-begin
-  if p_definitive then
-    update billing.payouts set status = 'failed', failed_at = now(), status_detail = left(coalesce(p_error, 'erro'), 500), updated_at = now()
-     where id = p_payout_id and status = 'processing' and asaas_transfer_id is null;
-  else
-    update billing.payouts set status_detail = left('resultado incerto: ' || coalesce(p_error, ''), 500), updated_at = now()
-     where id = p_payout_id and status = 'processing';
-  end if;
-  return jsonb_build_object('ok', true);
-end $$;
-
-create or replace function public.svc_apply_transfer_event(p_event_id text, p_event text, p_transfer jsonb) returns jsonb
-language plpgsql security definer set search_path = public, billing, pg_temp as $$
-declare p billing.payouts; v_id text := p_transfer ->> 'id';
-begin
-  insert into billing.webhook_events (id, event, object_id, payload)
-  values (p_event_id, p_event, v_id, jsonb_build_object('event', p_event, 'transfer', p_transfer))
-  on conflict (id) do nothing;
-  if not found then return jsonb_build_object('ok', true, 'duplicate', true); end if;
-  select * into p from billing.payouts where asaas_transfer_id = v_id for update;
-  if not found and p_transfer ->> 'externalReference' is not null then
-    select * into p from billing.payouts where external_reference = p_transfer ->> 'externalReference' for update;
-  end if;
-  if p.id is null then
-    update billing.webhook_events set result = 'transferência sem repasse' where id = p_event_id;
-    return jsonb_build_object('ok', true, 'unknown', true);
-  end if;
-  if p.asaas_transfer_id is null then
-    update billing.payouts set asaas_transfer_id = v_id where id = p.id;
-  end if;
-  if p_event = 'TRANSFER_DONE' then
-    update billing.payouts set status = 'completed', completed_at = now(),
-           transfer_fee = coalesce((p_transfer ->> 'transferFee')::numeric, transfer_fee), status_detail = null, updated_at = now()
-     where id = p.id and status in ('processing', 'review', 'failed');
-    update public.guide_pix_keys set ownership_confirmed_at = coalesce(ownership_confirmed_at, now()), pix_key_verified = true
-     where user_id::text = p.guide_id and pix_key_value = p.pix_key;
-    perform billing.audit('asaas', 'payout_done', 'payout', p.id::text, null);
-  elsif p_event in ('TRANSFER_FAILED', 'TRANSFER_CANCELLED') then
-    update billing.payouts set status = 'failed', failed_at = now(),
-           status_detail = left(coalesce(p_transfer ->> 'failReason', 'transferência não concluída'), 500), updated_at = now()
-     where id = p.id and status in ('processing', 'review');
-    perform billing.audit('asaas', 'payout_failed', 'payout', p.id::text, jsonb_build_object('reason', p_transfer ->> 'failReason'));
-  elsif p_event = 'TRANSFER_BLOCKED' then
-    update billing.payouts set status_detail = 'transferência bloqueada pelo Asaas — conferir no painel', updated_at = now()
-     where id = p.id;
-  end if;
-  update billing.webhook_events set result = 'aplicado' where id = p_event_id;
-  return jsonb_build_object('ok', true);
-end $$;
-
--- Validação de saque: o Asaas pergunta antes de cada transferência/reembolso. Só aprova o que o Trekko pediu.
-create or replace function public.svc_validate_operation(p_payload jsonb) returns jsonb
-language plpgsql security definer set search_path = public, billing, pg_temp as $$
-declare
-  v_type text := coalesce(p_payload ->> 'type', '');
-  v_obj jsonb; v_id text; v_value numeric; v_decision text := 'REFUSED'; v_reason text;
-  p billing.payouts; c billing.charges; m billing.manual_withdrawals; v_key text; v_match boolean;
-begin
-  v_obj := case v_type when 'TRANSFER' then p_payload -> 'transfer' when 'PIX_REFUND' then p_payload -> 'pixRefund'
-                       when 'BILL' then p_payload -> 'bill' when 'PIX_QR_CODE' then p_payload -> 'pixQrCode'
-                       when 'MOBILE_PHONE_RECHARGE' then p_payload -> 'mobilePhoneRecharge'
-                       when 'PAYMENT_SPLIT' then p_payload -> 'paymentSplit' end;
-  v_id := v_obj ->> 'id';
-  v_value := nullif(v_obj ->> 'value', '')::numeric;
-
-  if v_type = 'TRANSFER' then
-    select * into p from billing.payouts where asaas_transfer_id = v_id for update;
-    if not found and v_obj ->> 'externalReference' is not null then
-      select * into p from billing.payouts where external_reference = v_obj ->> 'externalReference' for update;
-    end if;
-    if not found then
-      select * into p from billing.payouts
-       where status = 'processing' and asaas_transfer_id is null and net = v_value and requested_at > now() - interval '15 minutes'
-       order by requested_at desc limit 1 for update;
-    end if;
-    if p.id is not null then
-      v_key := billing.normalize_pix_key(p.pix_key_type, v_obj -> 'bankAccount' ->> 'pixAddressKey');
-      v_match := billing.doc_matches_mask(p.document_number, v_obj -> 'bankAccount' ->> 'cpfCnpj');
-      if p.status <> 'processing' then v_reason := 'Repasse não está em processamento no Trekko';
-      elsif p.asaas_transfer_id is not null and p.asaas_transfer_id <> v_id then v_reason := 'Repasse já associado a outra transferência';
-      elsif v_value is distinct from p.net then v_reason := 'Valor diferente do repasse aprovado';
-      elsif v_obj -> 'bankAccount' ->> 'pixAddressKey' is not null and v_key is distinct from p.pix_key then
-        v_reason := 'Chave PIX diferente da cadastrada pelo guia';
-      elsif v_match is false then v_reason := 'A chave PIX não pertence ao CPF/CNPJ do guia';
-      else
-        v_decision := 'APPROVED';
-        update billing.payouts set asaas_transfer_id = v_id, updated_at = now() where id = p.id;
-      end if;
-      if v_decision = 'REFUSED' and p.status = 'processing' and (p.asaas_transfer_id is null or p.asaas_transfer_id = v_id) then
-        update billing.payouts set status = 'failed', failed_at = now(), status_detail = v_reason, updated_at = now() where id = p.id;
-        if v_reason like 'A chave PIX não pertence%' then
-          update public.guide_pix_keys set pix_key_status = 'inactive', review_note = v_reason where user_id::text = p.guide_id;
-        end if;
-      end if;
-    end if;
-  elsif v_type = 'PIX_REFUND' then
-    select * into c from billing.charges where asaas_payment_id = v_obj ->> 'payment' for update;
-    if c.id is not null then
-      if c.refund_status not in ('requested', 'sending', 'processing', 'failed') then v_reason := 'Reembolso não solicitado pelo Trekko';
-      elsif v_value is null or v_value > c.refund_value then v_reason := 'Valor maior que o reembolso aprovado';
-      else v_decision := 'APPROVED';
-      end if;
-    end if;
-  end if;
-
-  -- Sem correspondência: só passa se o administrador autorizou este valor (billing.autorizar_saque_manual)
-  if v_decision = 'REFUSED' and v_reason is null then
-    select * into m from billing.manual_withdrawals
-     where used_at is null and expires_at > now() and value = v_value order by id limit 1 for update;
-    if found then
-      update billing.manual_withdrawals set used_at = now(), used_object_id = coalesce(v_id, v_type) where id = m.id;
-      v_decision := 'APPROVED'; v_reason := 'saque manual autorizado #' || m.id;
-    else
-      v_reason := 'Operação não reconhecida pelo Trekko';
-    end if;
-  end if;
-
-  insert into billing.validations (op_type, object_id, value, decision, reason, payload)
-  values (v_type, v_id, v_value, v_decision, v_reason, p_payload);
-  return case when v_decision = 'APPROVED' then jsonb_build_object('status', 'APPROVED')
-              else jsonb_build_object('status', 'REFUSED', 'refuseReason', v_reason) end;
-end $$;
-
-create or replace function public.svc_owner_charge(p_user_id uuid, p_enrollment_id bigint) returns jsonb
-language sql stable security definer set search_path = public, billing, pg_temp as $$
-  select jsonb_build_object('chargeId', c.id, 'asaasPaymentId', c.asaas_payment_id, 'status', c.status, 'env', c.asaas_env)
-    from public.enrollments en join billing.charges c on c.enrollment_id = en.id
-   where en.id = p_enrollment_id and en.user_id = p_user_id::text
-   order by c.id desc limit 1
-$$;
 
 create or replace function public.svc_health() returns jsonb
 language sql stable security definer set search_path = billing, pg_temp as $$
   select jsonb_build_object(
-    'paymentsEnabled', s.payments_enabled, 'payoutsEnabled', s.payouts_enabled, 'env', s.asaas_env,
+    'paymentsEnabled', s.payments_enabled, 'payoutsEnabled', s.payouts_enabled, 'env', s.mp_env,
+    'testAutopay', s.test_autopay, 'gatewayFeePercent', s.gateway_fee_percent,
     'pendingCharges', (select count(*) from billing.charges where status = 'pending'),
-    'refundsPending', (select count(*) from billing.charges where refund_status in ('requested', 'sending', 'failed')),
+    'refundsPending', (select count(*) from billing.charges where refund_status in ('requested', 'sending', 'processing', 'failed')),
+    'refundsFailed', (select count(*) from billing.charges where refund_status = 'failed' and refund_attempts >= 6),
+    'payoutsToPay', (select count(*) from billing.payouts where status = 'processing'),
     'payoutsBlocked', (select count(*) from billing.payouts where status = 'blocked'),
-    'payoutsReview', (select count(*) from billing.payouts where status in ('review', 'failed')),
+    'payoutsFailed', (select count(*) from billing.payouts where status = 'failed'),
     'disputesOpen', (select count(*) from billing.disputes where status = 'open'),
     'lastRoutineAt', (select max(started_at) from billing.routine_runs),
     'lastWebhookAt', (select max(received_at) from billing.webhook_events))
@@ -1918,12 +1714,30 @@ language sql security definer set search_path = billing, pg_temp as $$
               else 'Arrependimento DESATIVADO: vale só a regra dos dias antes da expedição' end;
 $$;
 
+-- 'test' (credenciais de teste) ou 'production' (credenciais de produção). Tem de bater com o segredo MERCADOPAGO_ENV.
 create or replace function billing.definir_ambiente(p_env text) returns text
 language plpgsql security definer set search_path = billing, pg_temp as $$
 begin
-  if p_env not in ('sandbox', 'production') then raise exception 'Use sandbox ou production'; end if;
-  update billing.settings set asaas_env = p_env, updated_at = now() where id;
-  return 'Ambiente do Asaas: ' || p_env || ' (confira o segredo ASAAS_ENV da função pagamentos)';
+  if p_env not in ('test', 'production') then raise exception 'Use test ou production'; end if;
+  update billing.settings set mp_env = p_env, updated_at = now() where id;
+  return 'Ambiente do Mercado Pago: ' || p_env || ' (confira o segredo MERCADOPAGO_ENV e o Access Token da função pagamentos)';
+end $$;
+
+-- Ambiente de testes: com true, o Mercado Pago aprova sozinho cada PIX de teste (pagador "APRO")
+create or replace function billing.aprovar_pix_de_teste(p_ativo boolean) returns text
+language sql security definer set search_path = billing, pg_temp as $$
+  update billing.settings set test_autopay = p_ativo, updated_at = now() where id;
+  select case when p_ativo then 'Teste: os PIX de teste são aprovados automaticamente pelo Mercado Pago'
+              else 'Teste: os PIX de teste ficam pendentes até vencer ou ser cancelados' end;
+$$;
+
+create or replace function billing.definir_tarifa_pix(p_percentual numeric) returns text
+language plpgsql security definer set search_path = billing, pg_temp as $$
+begin
+  if p_percentual is null or p_percentual < 0 or p_percentual > 10 then raise exception 'Percentual entre 0 e 10'; end if;
+  update billing.settings set gateway_fee_percent = round(p_percentual, 2), updated_at = now() where id;
+  perform billing.audit('admin', 'gateway_fee_changed', 'settings', null, jsonb_build_object('percent', p_percentual));
+  return format('Tarifa do PIX: %s%% (vale para os próximos pagamentos)', round(p_percentual, 2));
 end $$;
 
 create or replace function billing.aprovar_chave_pix(p_user uuid, p_nota text default null) returns text
@@ -1937,7 +1751,7 @@ begin
   end if;
   update public.guide_pix_keys set pix_key_status = 'active', reviewed_at = now(), review_note = p_nota where user_id = p_user;
   perform billing.audit('admin', 'pix_key_approved', 'guide_pix_keys', p_user::text, jsonb_build_object('nota', p_nota));
-  return 'Chave PIX aprovada; repasses retidos saem na próxima rotina';
+  return 'Chave PIX aprovada; repasses retidos são liberados na próxima rotina';
 end $$;
 
 create or replace function billing.recusar_chave_pix(p_user uuid, p_motivo text) returns text
@@ -1949,6 +1763,43 @@ begin
   return 'Chave PIX recusada';
 end $$;
 
+-- Depois de enviar o PIX ao guia pelo app do Mercado Pago (confira que o nome do recebedor é o titular cadastrado)
+create or replace function billing.marcar_repasse_pago(p_id bigint, p_comprovante text default null) returns text
+language plpgsql security definer set search_path = public, billing, pg_temp as $$
+declare p billing.payouts;
+begin
+  select * into p from billing.payouts where id = p_id for update;
+  if not found then raise exception 'Repasse % não encontrado', p_id; end if;
+  if p.status <> 'processing' then raise exception 'O repasse % está "%": só repasses liberados (processing) podem ser marcados como pagos', p_id, p.status; end if;
+  update billing.payouts set status = 'completed', completed_at = now(), status_detail = null,
+         transfer_ref = left(nullif(btrim(coalesce(p_comprovante, '')), ''), 200), updated_at = now()
+   where id = p_id;
+  update public.guide_pix_keys set ownership_confirmed_at = coalesce(ownership_confirmed_at, now()), pix_key_verified = true
+   where user_id::text = p.guide_id and pix_key_value = p.pix_key;
+  perform billing.audit('admin', 'payout_paid', 'payout', p_id::text, jsonb_build_object('net', p.net, 'ref', p_comprovante));
+  return format('Repasse %s de %s marcado como pago', p_id, billing.brl(p.net));
+end $$;
+
+-- PIX ao guia não saiu (chave inexistente, titular diferente...). Com p_recusar_chave, o guia precisa cadastrar outra chave;
+-- depois da nova aprovação, o repasse volta para a fila sozinho.
+create or replace function billing.marcar_repasse_falhou(p_id bigint, p_motivo text, p_recusar_chave boolean default false) returns text
+language plpgsql security definer set search_path = public, billing, pg_temp as $$
+declare p billing.payouts;
+begin
+  select * into p from billing.payouts where id = p_id for update;
+  if not found then raise exception 'Repasse % não encontrado', p_id; end if;
+  if p.status <> 'processing' then raise exception 'O repasse % está "%": só repasses liberados (processing) podem falhar', p_id, p.status; end if;
+  update billing.payouts set status = 'failed', failed_at = now(),
+         status_detail = left(coalesce(nullif(btrim(p_motivo), ''), 'PIX não concluído'), 500), updated_at = now()
+   where id = p_id;
+  if p_recusar_chave then
+    update public.guide_pix_keys set pix_key_status = 'inactive', reviewed_at = now(), review_note = p_motivo
+     where user_id::text = p.guide_id;
+  end if;
+  perform billing.audit('admin', 'payout_failed', 'payout', p_id::text, jsonb_build_object('motivo', p_motivo, 'recusar_chave', p_recusar_chave));
+  return format('Repasse %s marcado como não concluído%s', p_id, case when p_recusar_chave then '; chave PIX recusada' else '' end);
+end $$;
+
 create or replace function billing.resolver_contestacao(p_id bigint, p_decisao text, p_nota text default null) returns text
 language plpgsql security definer set search_path = public, billing, pg_temp as $$
 declare d billing.disputes; c billing.charges;
@@ -1958,8 +1809,8 @@ begin
   if not found or d.status <> 'open' then raise exception 'Contestação não encontrada ou já resolvida'; end if;
   select * into c from billing.charges where id = d.charge_id for update;
   if p_decisao = 'reembolsar' then
-    if c.payout_id is not null and exists (select 1 from billing.payouts p where p.id = c.payout_id and p.status in ('processing', 'completed', 'review')) then
-      raise exception 'Esta cobrança já entrou em repasse; resolva manualmente no Asaas';
+    if c.payout_id is not null and exists (select 1 from billing.payouts p where p.id = c.payout_id and p.status in ('processing', 'completed')) then
+      raise exception 'Esta cobrança já entrou em repasse; resolva manualmente no Mercado Pago';
     end if;
     update billing.disputes set status = 'refunded', resolution_note = p_nota, resolved_at = now() where id = p_id;
     update billing.charges set refund_status = 'requested', refund_value = amount,
@@ -1981,8 +1832,8 @@ begin
   select * into c from billing.charges where enrollment_id = p_enrollment_id and status = 'paid' order by id desc limit 1 for update;
   if not found then raise exception 'Reserva sem pagamento'; end if;
   if c.refund_status is not null then raise exception 'Reembolso já pedido (%).', c.refund_status; end if;
-  if c.payout_id is not null and exists (select 1 from billing.payouts p where p.id = c.payout_id and p.status in ('processing', 'completed', 'review')) then
-    raise exception 'Esta cobrança já entrou em repasse; resolva manualmente no Asaas';
+  if c.payout_id is not null and exists (select 1 from billing.payouts p where p.id = c.payout_id and p.status in ('processing', 'completed')) then
+    raise exception 'Esta cobrança já entrou em repasse; resolva manualmente no Mercado Pago';
   end if;
   update billing.charges set refund_status = 'requested', refund_value = amount, refund_reason = coalesce(p_motivo, 'reembolso pelo Trekko'),
          refund_requested_at = now(), updated_at = now() where id = c.id;
@@ -1993,16 +1844,20 @@ begin
   return 'Reembolso integral de ' || billing.brl(c.amount) || ' pedido; sai na próxima rotina';
 end $$;
 
-create or replace function billing.autorizar_saque_manual(p_valor numeric, p_minutos integer default 30, p_nota text default null) returns text
-language plpgsql security definer set search_path = billing, pg_temp as $$
-declare v_id bigint;
+-- Reembolso recusado pelo Mercado Pago (ex.: mais de 180 dias) e devolvido à mão pelo Trekko
+create or replace function billing.marcar_reembolso_manual(p_enrollment_id bigint, p_comprovante text) returns text
+language plpgsql security definer set search_path = public, billing, pg_temp as $$
+declare c billing.charges;
 begin
-  if p_valor is null or p_valor <= 0 then raise exception 'Informe o valor exato do saque'; end if;
-  insert into billing.manual_withdrawals (value, note, expires_at)
-  values (round(p_valor, 2), p_nota, now() + make_interval(mins => greatest(1, least(coalesce(p_minutos, 30), 240))))
-  returning id into v_id;
-  perform billing.audit('admin', 'manual_withdrawal_authorized', 'manual_withdrawal', v_id::text, jsonb_build_object('valor', p_valor));
-  return format('Saque de %s autorizado por %s minutos (uso único)', billing.brl(p_valor), coalesce(p_minutos, 30));
+  select * into c from billing.charges where enrollment_id = p_enrollment_id and status = 'paid' order by id desc limit 1 for update;
+  if not found then raise exception 'Reserva sem pagamento'; end if;
+  if c.refund_status is null or c.refund_status = 'done' then raise exception 'Não há reembolso em aberto nesta reserva'; end if;
+  update billing.charges set refund_status = 'done', refunded_at = now(), refund_error = null,
+         status_detail = left('reembolso manual: ' || coalesce(p_comprovante, ''), 500), updated_at = now()
+   where id = c.id;
+  perform billing.recalc_payout(c.expedition_id);
+  perform billing.audit('admin', 'refund_manual', 'charge', c.id::text, jsonb_build_object('ref', p_comprovante));
+  return 'Reembolso marcado como feito à mão';
 end $$;
 
 create or replace view billing.painel_chaves_pix as
@@ -2023,27 +1878,35 @@ create or replace view billing.painel_contestacoes as
     join public.expeditions e on e.id = d.expedition_id
    order by (d.status = 'open') desc, d.created_at desc;
 
+-- Lista do que pagar agora (PIX para o guia pelo app do Mercado Pago; depois billing.marcar_repasse_pago(id, 'E2E...'))
+create or replace view billing.repasses_a_pagar as
+  select p.id, p.net as valor_pix, p.holder_name as titular, p.document_number as documento, p.pix_key_type as tipo_chave,
+         p.pix_key as chave_pix, coalesce(e.title, e.trail_name) as expedicao, e.start_date as data_expedicao,
+         e.guide_name as guia, p.gross as bruto, p.gateway_fees as tarifas_pix, p.platform_fee as taxa_trekko,
+         p.requested_at as liberado_em, p.external_reference as referencia
+    from billing.payouts p join public.expeditions e on e.id = p.expedition_id
+   where p.status = 'processing'
+   order by p.requested_at;
+
 create or replace view billing.painel_repasses as
-  select p.id, p.status, p.status_detail as detalhe, p.scheduled_for as previsto_para, p.completed_at as concluido_em,
-         coalesce(e.title, e.trail_name) as expedicao, e.guide_name as guia, p.gross as bruto, p.asaas_fees as tarifas_asaas,
-         p.platform_fee as taxa_trekko, p.net as liquido, p.pix_key_type as tipo_chave, p.asaas_transfer_id, p.attempts as tentativas
+  select p.id, p.status, p.status_detail as detalhe, p.scheduled_for as previsto_para, p.requested_at as liberado_em,
+         p.completed_at as pago_em, coalesce(e.title, e.trail_name) as expedicao, e.guide_name as guia,
+         p.gross as bruto, p.gateway_fees as tarifas_pix, p.platform_fee as taxa_trekko, p.net as liquido,
+         p.holder_name as titular, p.pix_key_type as tipo_chave, p.pix_key as chave_pix, p.transfer_ref as comprovante,
+         p.attempts as tentativas
     from billing.payouts p join public.expeditions e on e.id = p.expedition_id
    where p.status <> 'cancelled'
    order by p.scheduled_for desc;
 
 create or replace view billing.painel_cobrancas as
-  select c.id, c.status, c.amount as valor, c.net_value as liquido_asaas, c.refund_status as reembolso, c.refund_value as valor_reembolso,
+  select c.id, c.status, c.amount as valor, c.gateway_fee as tarifa_pix, c.refund_status as reembolso, c.refund_value as valor_reembolso,
          c.refund_reason as motivo_reembolso, c.refund_error as erro_reembolso, c.paid_at as pago_em, c.created_at as criada_em,
-         coalesce(e.title, e.trail_name) as expedicao, en.user_name as viajante, en.status as status_reserva,
-         c.asaas_payment_id, c.asaas_env as ambiente, c.payout_id as repasse
+         coalesce(e.title, e.trail_name) as expedicao, en.id as reserva_id, en.user_name as viajante, en.status as status_reserva,
+         c.mp_order_id, c.mp_env as ambiente, c.payout_id as repasse
     from billing.charges c
     join public.expeditions e on e.id = c.expedition_id
     join public.enrollments en on en.id = c.enrollment_id
    order by c.created_at desc;
-
-create or replace view billing.painel_validacoes as
-  select created_at as em, op_type as tipo, object_id, value as valor, decision as decisao, reason as motivo
-    from billing.validations order by created_at desc;
 
 -- ─── Permissões ─────────────────────────────────────────────────────────────
 do $$

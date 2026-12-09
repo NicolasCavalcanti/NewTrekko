@@ -1,27 +1,28 @@
 // Trekko — função "pagamentos" (Supabase Edge Function, Deno). Sem dependências externas.
+// PIX pela API Orders do Mercado Pago (Checkout Transparente).
 //
 // Rotas (todas em https://<projeto>.supabase.co/functions/v1/pagamentos/...):
-//   POST /checkout                {expeditionId, spots, name?, cpf?}   gera o PIX (usuário logado)
-//   POST /status                  {enrollmentId}                      situação do PIX / confirmação (usuário logado)
-//   POST /cancelar                {enrollmentId, reason?}             cancela a reserva (usuário logado)
-//   POST /guia/cancelar-expedicao {expeditionId, reason?}             guia cancela e reembolsa todos (usuário logado)
-//   POST /webhook                 eventos do Asaas (header asaas-access-token)
-//   POST /validacao-saque         validação de transferências e estornos do Asaas (header asaas-access-token)
-//   POST /rotina                  PIX vencidos, reembolsos e repasses (pg_cron a cada 10 min; idempotente)
+//   POST /checkout                {expeditionId, spots}        gera o PIX (usuário logado)
+//   POST /status                  {enrollmentId}               situação do PIX / confirmação (usuário logado)
+//   POST /cancelar                {enrollmentId, reason?}      cancela a reserva (usuário logado)
+//   POST /guia/cancelar-expedicao {expeditionId, reason?}      guia cancela e reembolsa todos (usuário logado)
+//   POST /webhook                 notificações do Mercado Pago (tópico Order), assinatura x-signature
+//   POST /rotina                  PIX vencidos, reembolsos, consultas e repasses (pg_cron a cada 10 min; idempotente)
 //   GET  /saude                   diagnóstico sem dados pessoais
-//   POST /sandbox/pagar           {enrollmentId}                       só no sandbox: simula o pagamento
-//   POST /sandbox/estorno         {enrollmentId, sucesso}              só no sandbox: conclui ou falha o estorno
 //
 // Segredos (Supabase → Edge Functions → Secrets), colados pelo dono da conta:
-//   ASAAS_API_KEY, ASAAS_ENV (sandbox | production), ASAAS_WEBHOOK_TOKEN, ASAAS_VALIDATION_TOKEN (opcional)
+//   MERCADOPAGO_ACCESS_TOKEN    Access Token (de teste ou de produção) da aplicação do Trekko no Mercado Pago
+//   MERCADOPAGO_ENV             test | production — de qual dos dois é o token acima
+//   MERCADOPAGO_WEBHOOK_SECRET  assinatura secreta das notificações (Suas integrações → Webhooks)
 // O Supabase já fornece SUPABASE_URL, SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY.
+//
+// Regra de ouro: o corpo de uma notificação nunca é usado como verdade. A função sempre lê a order
+// na API do Mercado Pago com o token do Trekko e só então atualiza o banco.
 
-const ENV = (Deno.env.get('ASAAS_ENV') ?? 'sandbox').trim() === 'production' ? 'production' : 'sandbox';
-const ASAAS_URL = (Deno.env.get('ASAAS_BASE_URL') ??
-  (ENV === 'production' ? 'https://api.asaas.com' : 'https://api-sandbox.asaas.com')).replace(/\/$/, '');
-const ASAAS_KEY = (Deno.env.get('ASAAS_API_KEY') ?? '').trim();
-const WEBHOOK_TOKEN = (Deno.env.get('ASAAS_WEBHOOK_TOKEN') ?? '').trim();
-const VALIDATION_TOKEN = (Deno.env.get('ASAAS_VALIDATION_TOKEN') ?? '').trim() || WEBHOOK_TOKEN;
+const ENV = (Deno.env.get('MERCADOPAGO_ENV') ?? 'test').trim() === 'production' ? 'production' : 'test';
+const MP_URL = (Deno.env.get('MERCADOPAGO_BASE_URL') ?? 'https://api.mercadopago.com').replace(/\/$/, '');
+const MP_TOKEN = (Deno.env.get('MERCADOPAGO_ACCESS_TOKEN') ?? '').trim();
+const WEBHOOK_SECRET = (Deno.env.get('MERCADOPAGO_WEBHOOK_SECRET') ?? '').trim();
 const SB_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
 const SB_SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const SB_ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? SB_SERVICE;
@@ -74,57 +75,63 @@ async function getUser(req: Request): Promise<J | null> {
   return u?.id ? u : null;
 }
 
-// ─── Asaas ───────────────────────────────────────────────────────────────────
-class AsaasError extends Error {
+// ─── Mercado Pago ────────────────────────────────────────────────────────────
+class MpError extends Error {
   status: number;
+  code: string;
   body: J;
   constructor(status: number, body: J) {
-    const d = Array.isArray(body?.errors) ? body.errors.map((e: J) => e?.description).filter(Boolean).join(' ') : '';
-    super(d || `Asaas respondeu ${status}`);
+    const first = Array.isArray(body?.errors) ? body.errors[0] : null;
+    const code = String(first?.code ?? body?.code ?? body?.error ?? '');
+    const msg = String(first?.message ?? first?.details?.[0] ?? body?.message ?? '');
+    super([code, msg].filter(Boolean).join(': ') || `Mercado Pago respondeu ${status}`);
     this.status = status;
+    this.code = code;
     this.body = body;
   }
 }
 
-async function asaas(method: string, path: string, body?: unknown): Promise<J> {
-  if (!ASAAS_KEY) throw new AsaasError(503, { errors: [{ description: 'Chave do Asaas não configurada' }] });
-  const r = await fetch(ASAAS_URL + path, {
+async function mp(method: string, path: string, body?: unknown, idempotencyKey?: string): Promise<J> {
+  if (!MP_TOKEN) throw new MpError(503, { message: 'Access Token do Mercado Pago não configurado' });
+  const headers: Record<string, string> = { Authorization: `Bearer ${MP_TOKEN}`, 'User-Agent': 'Trekko/1.0 (pagamentos)' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (idempotencyKey) headers['X-Idempotency-Key'] = idempotencyKey;
+  const r = await fetch(MP_URL + path, {
     method,
-    headers: { access_token: ASAAS_KEY, 'Content-Type': 'application/json', 'User-Agent': 'Trekko/1.0 (pagamentos)' },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(20000),
   });
   const text = await r.text();
   let data: J = {};
   try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text.slice(0, 300) }; }
-  if (!r.ok) throw new AsaasError(r.status, data);
+  if (!r.ok) throw new MpError(r.status, data);
   return data;
 }
 
 function friendly(e: unknown): string {
-  if (e instanceof AsaasError) {
-    if (/cpf|cnpj/i.test(e.message)) return e.message;
-    if (e.status === 401) return 'Pagamento indisponível no momento (configuração do Asaas). Nada foi cobrado.';
+  const base = 'Não foi possível gerar o PIX agora. Nada foi cobrado; tente de novo em alguns minutos.';
+  if (e instanceof MpError) {
+    if (e.status === 401 || e.status === 403 || e.status === 503) {
+      return 'Pagamento indisponível no momento (configuração do Mercado Pago). Nada foi cobrado.' + (ENV === 'test' ? ` [${e.message}]` : '');
+    }
+    if (/email/i.test(e.message) && /payer|collector|forbidden|invalid/i.test(e.message)) {
+      return 'O Mercado Pago recusou o e-mail desta conta como pagador (ele não pode ser o da própria conta do Trekko). Use outra conta para reservar.';
+    }
+    if (ENV === 'test') return `${base} [${e.message}]`;
   }
-  return 'Não foi possível gerar o PIX agora. Nada foi cobrado; tente de novo em alguns minutos.';
+  return base;
 }
 
-// ─── Utilidades ──────────────────────────────────────────────────────────────
-const digits = (s: unknown) => String(s ?? '').replace(/\D/g, '');
+const money = (v: unknown) => Number(v).toFixed(2);
 const clean = (s: unknown, max = 120) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const orderPayment = (o: J): J => o?.transactions?.payments?.[0] ?? {};
 
-function cpfValido(d: string): boolean {
-  if (!/^\d{11}$/.test(d) || /^(\d)\1{10}$/.test(d)) return false;
-  let s = 0;
-  for (let i = 0; i < 9; i++) s += Number(d[i]) * (10 - i);
-  let r = (s * 10) % 11;
-  if (r === 10) r = 0;
-  if (r !== Number(d[9])) return false;
-  s = 0;
-  for (let i = 0; i < 10; i++) s += Number(d[i]) * (11 - i);
-  r = (s * 10) % 11;
-  if (r === 10) r = 0;
-  return r === Number(d[10]);
+function isRefunded(o: J): boolean {
+  const st = String(o?.status ?? '').toLowerCase(), det = String(o?.status_detail ?? '').toLowerCase();
+  if (st === 'refunded' || (st === 'processed' && det === 'refunded')) return true;
+  const refunds: J[] = o?.transactions?.refunds ?? [];
+  return refunds.length > 0 && refunds.every((r) => ['processed', 'approved', 'refunded', 'accredited'].includes(String(r?.status ?? '').toLowerCase()));
 }
 
 function safeEqual(a: string | null, b: string): boolean {
@@ -135,163 +142,171 @@ function safeEqual(a: string | null, b: string): boolean {
   return diff === 0;
 }
 
+async function hmacHex(secret: string, message: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message)));
+  return [...sig].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// x-signature: "ts=...,v1=..."; manifesto "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" (partes ausentes são omitidas)
+async function validSignature(header: string | null, requestId: string | null, dataId: string): Promise<boolean> {
+  if (!header) return false;
+  const parts: Record<string, string> = {};
+  for (const p of header.split(',')) {
+    const i = p.indexOf('=');
+    if (i > 0) parts[p.slice(0, i).trim()] = p.slice(i + 1).trim();
+  }
+  if (!parts.ts || !parts.v1) return false;
+  for (const id of new Set([dataId, dataId.toLowerCase()])) {
+    const manifest = (id ? `id:${id};` : '') + (requestId ? `request-id:${requestId};` : '') + `ts:${parts.ts};`;
+    if (safeEqual(await hmacHex(WEBHOOK_SECRET, manifest), parts.v1.toLowerCase())) return true;
+  }
+  return false;
+}
+
 async function readJson(req: Request): Promise<J> {
   try { return await req.json(); } catch { return {}; }
 }
 
-// ─── Ações no Asaas (idempotentes; o banco guarda a intenção antes) ─────────
-async function deleteCharge(chargeId: number, asaasPaymentId: string | null) {
-  if (!asaasPaymentId) return;
+// ─── Ações no Mercado Pago (idempotentes; o banco guarda a intenção antes) ──
+async function syncOrder(orderId: string, source: string): Promise<J> {
+  const o = await mp('GET', `/v1/orders/${encodeURIComponent(orderId)}`);
+  const r = await rpc('svc_apply_order', { p_order: o, p_source: source });
+  await runActions(r);
+  return { order: o, result: r };
+}
+
+async function cancelOrder(chargeId: number, orderId: string | null) {
+  if (!orderId) return;
   try {
-    await asaas('DELETE', `/v3/payments/${asaasPaymentId}`);
-    await rpc('svc_charge_deleted', { p_charge_id: chargeId, p_ok: true, p_error: null });
+    await mp('POST', `/v1/orders/${encodeURIComponent(orderId)}/cancel`, undefined, `cancel-${orderId}`);
+    await rpc('svc_charge_voided', { p_charge_id: chargeId, p_ok: true, p_error: null });
   } catch (e) {
+    // pode já ter sido paga, vencida ou cancelada: vale o que a API disser
     try {
-      const p = await asaas('GET', `/v3/payments/${asaasPaymentId}`);
-      if (p?.deleted) {
-        await rpc('svc_charge_deleted', { p_charge_id: chargeId, p_ok: true, p_error: null });
-        return;
-      }
-      if (['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'].includes(p?.status)) {
-        const r = await rpc('svc_apply_payment_event', {
-          p_event_id: `poll_${p.id}_${p.status}`, p_event: p.status === 'CONFIRMED' ? 'PAYMENT_CONFIRMED' : 'PAYMENT_RECEIVED', p_payment: p,
-        });
-        await runActions(r);
-        return;
-      }
+      await syncOrder(orderId, 'cancelamento');
+      const c = await rpc('svc_charge_by_order', { p_order_id: orderId });
+      if (c?.status && !['expiring', 'cancelling'].includes(c.status)) return;
     } catch { /* segue para registrar a falha */ }
-    await rpc('svc_charge_deleted', { p_charge_id: chargeId, p_ok: false, p_error: String((e as Error).message) });
+    await rpc('svc_charge_voided', { p_charge_id: chargeId, p_ok: false, p_error: String((e as Error).message) });
   }
 }
+
+const TRANSIENT = /movement_operations_pending|too_many|usage_quota|internal|idempotency_validation_failed|resource_locked|timeout/i;
 
 async function sendRefund(chargeId: number) {
   const b = await rpc('svc_refund_begin', { p_charge_id: chargeId });
   if (!b?.ok) return;
   try {
-    const res = await asaas('POST', `/v3/payments/${b.asaasPaymentId}/refund`, { value: b.value, description: b.description });
-    await rpc('svc_refund_mark', { p_charge_id: chargeId, p_ok: true, p_error: null, p_asaas_status: res?.status ?? null });
-    // No sandbox o estorno fica pendente até alguém concluí-lo pela API; na conta real o Asaas conclui sozinho.
-    // Espera a validação de saque (~5 s) e conclui, para o teste se comportar como a produção.
-    if (ENV === 'sandbox') {
-      background((async () => {
-        await new Promise((r) => setTimeout(r, 9000));
-        try { await asaas('POST', `/v3/sandbox/payment/${b.asaasPaymentId}/refund/confirm`); } catch { /* já concluído ou recusado */ }
-      })());
-    }
+    // reembolso total: sem corpo. A chave é fixa por order: repetir nunca devolve duas vezes.
+    const o = await mp('POST', `/v1/orders/${encodeURIComponent(b.mpOrderId)}/refund`, undefined, `refund-${b.mpOrderId}`);
+    const done = isRefunded(o);
+    await rpc('svc_refund_mark', { p_charge_id: chargeId, p_ok: true, p_error: null, p_done: done, p_definitive: false });
+    if (done) await rpc('svc_apply_order', { p_order: o, p_source: 'reembolso' });
   } catch (e) {
-    await rpc('svc_refund_mark', { p_charge_id: chargeId, p_ok: false, p_error: String((e as Error).message), p_asaas_status: null });
-  }
-}
-
-async function sendPayout(payoutId: number) {
-  const s = await rpc('svc_payout_start', { p_payout_id: payoutId });
-  if (!s?.ok) return false;
-  const body: J = {
-    value: s.value, operationType: 'PIX', pixAddressKey: s.pixAddressKey, pixAddressKeyType: s.pixAddressKeyType,
-    description: s.description, externalReference: s.externalReference,
-  };
-  try {
-    let t: J;
-    try {
-      t = await asaas('POST', '/v3/transfers', body);
-    } catch (e) {
-      // celular: se o Asaas recusar o formato DDD+número, tenta com +55 (a transferência não foi criada)
-      if (s.pixAddressKeyType === 'PHONE' && e instanceof AsaasError && e.status === 400) {
-        t = await asaas('POST', '/v3/transfers', { ...body, pixAddressKey: `+55${s.pixAddressKey}` });
-      } else throw e;
+    const err = e as MpError;
+    if (/refund_already_in_process|refund_in_progress/i.test(err.code ?? '')) {
+      await rpc('svc_refund_mark', { p_charge_id: chargeId, p_ok: true, p_error: null, p_done: false, p_definitive: false });
+      return;
     }
-    await rpc('svc_payout_transfer', { p_payout_id: payoutId, p_transfer: t });
-    return true;
-  } catch (e) {
-    const definitive = e instanceof AsaasError && e.status >= 400 && e.status < 500;
-    await rpc('svc_payout_fail', { p_payout_id: payoutId, p_error: String((e as Error).message), p_definitive: definitive });
-    return false;
+    if (e instanceof MpError && e.status >= 400 && e.status < 500) {
+      try {
+        const o = await mp('GET', `/v1/orders/${encodeURIComponent(b.mpOrderId)}`);
+        if (isRefunded(o)) {
+          await rpc('svc_refund_mark', { p_charge_id: chargeId, p_ok: true, p_error: null, p_done: true, p_definitive: false });
+          await rpc('svc_apply_order', { p_order: o, p_source: 'reembolso' });
+          return;
+        }
+      } catch { /* registra a falha abaixo */ }
+    }
+    const definitive = e instanceof MpError && [400, 403, 404, 422].includes(e.status) && !TRANSIENT.test(e.code + ' ' + e.message);
+    await rpc('svc_refund_mark', {
+      p_charge_id: chargeId, p_ok: false, p_error: String(err.message ?? e), p_done: false, p_definitive: definitive,
+    });
   }
 }
 
 async function runActions(r: J) {
   if (r?.action === 'refund' && r.chargeId) await sendRefund(r.chargeId);
-  if (r?.action === 'delete' && r.chargeId) await deleteCharge(r.chargeId, r.asaasPaymentId);
 }
 
-async function fetchQr(asaasPaymentId: string): Promise<J | null> {
-  try { return await asaas('GET', `/v3/payments/${asaasPaymentId}/pixQrCode`); } catch { return null; }
+function pixFrom(o: J) {
+  const pay = orderPayment(o);
+  const pm = pay.payment_method ?? {};
+  return {
+    paymentId: pay.id ?? null, ticketUrl: pm.ticket_url ?? null, payload: pm.qr_code ?? null, image: pm.qr_code_base64 ?? null,
+    expiresAt: pay.date_of_expiration ?? null, failed: String(o?.status) === 'failed' || String(pay.status) === 'failed',
+  };
 }
 
 // ─── Rotas do site ───────────────────────────────────────────────────────────
-async function ensureCustomer(user: J, name: string, cpf: string, existingId: string | null): Promise<string> {
-  let id = existingId;
-  if (!id) {
-    const found = await asaas('GET', `/v3/customers?externalReference=${encodeURIComponent(user.id)}&limit=1`);
-    id = found?.data?.find((c: J) => !c.deleted)?.id ?? null;
-  }
-  const payload = { name, cpfCnpj: cpf, email: user.email ?? undefined, externalReference: user.id, notificationDisabled: true };
-  if (id) {
-    try { await asaas('PUT', `/v3/customers/${id}`, payload); }
-    catch (e) {
-      if (e instanceof AsaasError && (e.status === 404 || e.status === 405)) await asaas('POST', `/v3/customers/${id}`, payload);
-      else throw e;
-    }
-  } else {
-    const c = await asaas('POST', '/v3/customers', payload);
-    id = c.id as string;
-  }
-  await rpc('svc_customer_save', { p_user_id: user.id, p_asaas_customer_id: id, p_name: name, p_doc_last4: cpf.slice(-4) });
-  return id!;
-}
-
 async function checkout(user: J, body: J): Promise<Response> {
   const expeditionId = Number(body.expeditionId);
   const spots = Number(body.spots ?? body.quantity ?? 1);
   if (!Number.isInteger(expeditionId) || expeditionId <= 0) return fail('input', 'Expedição inválida.');
   if (!Number.isInteger(spots)) return fail('spots', 'Número de vagas inválido.');
-  const cpf = digits(body.cpf);
-  const name = clean(body.name) || clean(user.user_metadata?.name) || String(user.email ?? '').split('@')[0];
-  if (body.cpf && !cpfValido(cpf)) return fail('cpf', 'CPF inválido. Confira os números.');
-  if (cpf && name.length < 3) return fail('name', 'Informe seu nome completo.');
-
-  const cust = await rpc('svc_customer_get', { p_user_id: user.id });
-  if (!cust?.customerId && !cpf) return fail('need_cpf', 'Informe seu CPF para gerar o PIX.');
+  const email = String(user.email ?? '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('email', 'Sua conta precisa ter um e-mail para gerar o PIX.');
+  const name = clean(user.user_metadata?.full_name ?? user.user_metadata?.name) || email.split('@')[0];
 
   const prep = await rpc('svc_checkout_prepare', {
-    p_user_id: user.id, p_user_email: user.email ?? null, p_user_name: name, p_expedition_id: expeditionId, p_spots: spots,
+    p_user_id: user.id, p_user_email: email, p_user_name: name, p_expedition_id: expeditionId, p_spots: spots,
   });
   if (!prep?.ok) return json(prep);
-  if (prep.deleteAsaasPaymentId) await deleteCharge(prep.deleteChargeId, prep.deleteAsaasPaymentId);
+  if (prep.env !== ENV) {
+    if (!prep.reuse) await rpc('svc_checkout_fail', { p_charge_id: prep.chargeId, p_error: `ambiente do banco (${prep.env}) diferente da função (${ENV})` });
+    console.error('ambiente diferente', prep.env, ENV);
+    return fail('config', 'Pagamento indisponível no momento (configuração do Mercado Pago). Nada foi cobrado.');
+  }
+  if (prep.cancelMpOrderId) await cancelOrder(prep.cancelChargeId, prep.cancelMpOrderId);
   if (prep.reuse) {
-    let { pixPayload, pixImage } = prep;
-    if (!pixPayload && prep.asaasPaymentId) {
-      const qr = await fetchQr(prep.asaasPaymentId);
-      if (qr?.payload) {
-        await rpc('svc_checkout_attach', {
-          p_charge_id: prep.chargeId, p_asaas_payment_id: null, p_invoice_url: null, p_pix_payload: qr.payload,
-          p_pix_image: qr.encodedImage ?? null, p_pix_expires_at: qr.expirationDate ?? null,
-        });
-        pixPayload = qr.payload; pixImage = qr.encodedImage;
-      }
+    let { pixPayload, pixImage, ticketUrl } = prep;
+    if (!pixPayload && prep.mpOrderId) {
+      try {
+        const pix = pixFrom(await mp('GET', `/v1/orders/${encodeURIComponent(prep.mpOrderId)}`));
+        if (pix.payload) {
+          await rpc('svc_checkout_attach', {
+            p_charge_id: prep.chargeId, p_mp_order_id: null, p_mp_payment_id: pix.paymentId, p_ticket_url: pix.ticketUrl,
+            p_pix_payload: pix.payload, p_pix_image: pix.image, p_pix_expires_at: pix.expiresAt,
+          });
+          pixPayload = pix.payload; pixImage = pix.image; ticketUrl = pix.ticketUrl;
+        }
+      } catch { /* a tela consulta de novo */ }
     }
     return json({ ok: true, reused: true, enrollmentId: prep.enrollmentId, chargeId: prep.chargeId, amount: prep.amount, spots: prep.spots,
-      holdExpiresAt: prep.holdExpiresAt, pixPayload, pixImage, invoiceUrl: prep.invoiceUrl, env: prep.env });
+      holdExpiresAt: prep.holdExpiresAt, pixPayload, pixImage, ticketUrl, env: prep.env });
   }
   try {
-    const customerId = cpf ? await ensureCustomer(user, name, cpf, cust?.customerId ?? null) : cust.customerId;
-    const pay = await asaas('POST', '/v3/payments', {
-      customer: customerId, billingType: 'PIX', value: prep.amount, dueDate: prep.dueDate,
-      description: prep.description, externalReference: prep.externalReference,
-    });
-    const qr = await fetchQr(pay.id);
+    const minutes = Math.max(30, Number(prep.holdMinutes) || 30); // o Mercado Pago aceita de 30 min a 30 dias
+    const payer: J = { email };
+    const autopay = ENV === 'test' && prep.testAutopay === true;
+    if (autopay) payer.first_name = 'APRO'; // teste: o Mercado Pago aprova sozinho
+    const order = await mp('POST', '/v1/orders', {
+      type: 'online',
+      processing_mode: 'automatic',
+      external_reference: prep.externalReference,
+      total_amount: money(prep.amount),
+      description: prep.description,
+      payer,
+      transactions: {
+        payments: [{ amount: money(prep.amount), payment_method: { id: 'pix', type: 'bank_transfer' }, expiration_time: `PT${minutes}M` }],
+      },
+    }, crypto.randomUUID());
+    const pix = pixFrom(order);
+    if (pix.failed) throw new MpError(402, order);
     await rpc('svc_checkout_attach', {
-      p_charge_id: prep.chargeId, p_asaas_payment_id: pay.id, p_invoice_url: pay.invoiceUrl ?? null,
-      p_pix_payload: qr?.payload ?? null, p_pix_image: qr?.encodedImage ?? null, p_pix_expires_at: qr?.expirationDate ?? null,
+      p_charge_id: prep.chargeId, p_mp_order_id: order.id, p_mp_payment_id: pix.paymentId, p_ticket_url: pix.ticketUrl,
+      p_pix_payload: pix.payload, p_pix_image: pix.image,
+      p_pix_expires_at: pix.expiresAt ?? new Date(Date.now() + minutes * 60000).toISOString(),
     });
     console.log('checkout ok', prep.chargeId);
     return json({ ok: true, reused: false, enrollmentId: prep.enrollmentId, chargeId: prep.chargeId, amount: prep.amount, spots: prep.spots,
-      holdExpiresAt: prep.holdExpiresAt, pixPayload: qr?.payload ?? null, pixImage: qr?.encodedImage ?? null,
-      invoiceUrl: pay.invoiceUrl ?? null, env: prep.env });
+      holdExpiresAt: prep.holdExpiresAt, pixPayload: pix.payload, pixImage: pix.image, ticketUrl: pix.ticketUrl, env: prep.env,
+      testAutopay: autopay });
   } catch (e) {
     console.error('checkout falhou', prep.chargeId, String((e as Error).message));
     await rpc('svc_checkout_fail', { p_charge_id: prep.chargeId, p_error: String((e as Error).message) });
-    return fail(e instanceof AsaasError && /cpf|cnpj/i.test(e.message) ? 'cpf' : 'asaas', friendly(e));
+    return fail('mercadopago', friendly(e));
   }
 }
 
@@ -299,29 +314,24 @@ async function status(user: J, body: J): Promise<Response> {
   const enrollmentId = Number(body.enrollmentId);
   let st = await rpc('svc_charge_status', { p_user_id: user.id, p_enrollment_id: enrollmentId });
   if (!st?.ok) return json(st);
-  if (st.shouldPoll && st.asaasPaymentId) {
+  if (st.shouldPoll && st.mpOrderId) {
     try {
-      const p = await asaas('GET', `/v3/payments/${st.asaasPaymentId}`);
-      if (['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'].includes(p?.status)) {
-        const r = await rpc('svc_apply_payment_event', {
-          p_event_id: `poll_${p.id}_${p.status}`, p_event: p.status === 'CONFIRMED' ? 'PAYMENT_CONFIRMED' : 'PAYMENT_RECEIVED', p_payment: p,
-        });
-        await runActions(r);
-        st = await rpc('svc_charge_status', { p_user_id: user.id, p_enrollment_id: enrollmentId });
+      const { order, result } = await syncOrder(st.mpOrderId, 'consulta');
+      if (st.needsQr && result?.event === 'pending') {
+        const pix = pixFrom(order);
+        if (pix.payload) {
+          await rpc('svc_checkout_attach', {
+            p_charge_id: st.chargeId, p_mp_order_id: null, p_mp_payment_id: pix.paymentId, p_ticket_url: pix.ticketUrl,
+            p_pix_payload: pix.payload, p_pix_image: pix.image, p_pix_expires_at: pix.expiresAt,
+          });
+        }
       }
-    } catch { /* o webhook confirma depois */ }
-  }
-  if (st.needsQr && st.asaasPaymentId) {
-    const qr = await fetchQr(st.asaasPaymentId);
-    if (qr?.payload) {
-      await rpc('svc_checkout_attach', {
-        p_charge_id: st.chargeId, p_asaas_payment_id: null, p_invoice_url: null, p_pix_payload: qr.payload,
-        p_pix_image: qr.encodedImage ?? null, p_pix_expires_at: qr.expirationDate ?? null,
-      });
-      st = { ...st, pixPayload: qr.payload, pixImage: qr.encodedImage, needsQr: false };
+      st = await rpc('svc_charge_status', { p_user_id: user.id, p_enrollment_id: enrollmentId });
+    } catch (e) {
+      console.error('consulta falhou', String((e as Error).message)); // a notificação ou a rotina confirmam depois
     }
   }
-  delete st.asaasPaymentId;
+  delete st.mpOrderId;
   delete st.shouldPoll;
   return json(st);
 }
@@ -331,9 +341,9 @@ async function cancel(user: J, body: J): Promise<Response> {
     p_user_id: user.id, p_enrollment_id: Number(body.enrollmentId), p_reason: clean(body.reason, 300) || null,
   });
   if (!r?.ok) return json(r);
-  if (r.kind === 'delete') await deleteCharge(r.chargeId, r.asaasPaymentId);
+  if (r.kind === 'cancel') await cancelOrder(r.chargeId, r.mpOrderId);
   if (r.kind === 'refund') await sendRefund(r.chargeId);
-  delete r.asaasPaymentId;
+  delete r.mpOrderId;
   return json(r);
 }
 
@@ -342,58 +352,52 @@ async function guideCancel(user: J, body: J): Promise<Response> {
     p_user_id: user.id, p_expedition_id: Number(body.expeditionId), p_reason: clean(body.reason, 300) || null,
   });
   if (!r?.ok) return json(r);
-  for (const d of r.deletes ?? []) await deleteCharge(d.chargeId, d.asaasPaymentId);
+  for (const c of r.cancels ?? []) await cancelOrder(c.chargeId, c.mpOrderId);
   for (const f of r.refunds ?? []) await sendRefund(f.chargeId);
   return json({ ok: true, message: r.message, refunds: (r.refunds ?? []).length, freeCancelled: r.freeCancelled });
 }
 
-// ─── Rotas do Asaas ──────────────────────────────────────────────────────────
+// ─── Rotas do Mercado Pago e da rotina ───────────────────────────────────────
 async function webhook(req: Request): Promise<Response> {
-  if (!WEBHOOK_TOKEN || !safeEqual(req.headers.get('asaas-access-token'), WEBHOOK_TOKEN)) {
-    return json({ error: 'unauthorized' }, 401);
-  }
+  const url = new URL(req.url);
   const body = await readJson(req);
-  const event = String(body?.event ?? '');
-  if (!event) return json({ received: true });
-  const objId = body.payment?.id ?? body.transfer?.id ?? '';
-  const eventId = String(body.id ?? `${event}_${objId}_${body.dateCreated ?? ''}`);
-  if (body.payment) {
-    const r = await rpc('svc_apply_payment_event', { p_event_id: eventId, p_event: event, p_payment: body.payment });
-    background(runActions(r));
-  } else if (body.transfer) {
-    await rpc('svc_apply_transfer_event', { p_event_id: eventId, p_event: event, p_transfer: body.transfer });
-  } else {
-    await rpc('svc_record_event', { p_event_id: eventId, p_event: event, p_object_id: objId || null, p_payload: body });
+  const type = String(body?.type ?? url.searchParams.get('type') ?? url.searchParams.get('topic') ?? '');
+  // a assinatura usa o data.id da URL (em minúsculas, se alfanumérico); a consulta usa o id original da order
+  const urlId = String(url.searchParams.get('data.id') ?? url.searchParams.get('id') ?? '');
+  let dataId = String(body?.data?.id ?? urlId);
+  if (/^ord[0-9a-z]+$/.test(dataId)) dataId = dataId.toUpperCase();
+  if (WEBHOOK_SECRET && !(await validSignature(req.headers.get('x-signature'), req.headers.get('x-request-id'), urlId || dataId))) {
+    console.error('notificação com assinatura inválida', type, dataId);
+    return json({ error: 'assinatura inválida' }, 401);
   }
+  if (!dataId) return json({ received: true });
+  if (!/^order/i.test(type) || !/^[A-Za-z0-9_-]{6,64}$/.test(dataId)) {
+    await rpc('svc_record_event', {
+      p_event_id: `mp:${type || 'sem-tipo'}:${dataId}:${body?.action ?? ''}`.slice(0, 200), p_event: type || 'desconhecido',
+      p_object_id: dataId.slice(0, 100), p_payload: body,
+    });
+    return json({ received: true });
+  }
+  background(syncOrder(dataId, 'notificação'));
   return json({ received: true });
-}
-
-async function validation(req: Request): Promise<Response> {
-  if (!VALIDATION_TOKEN || !safeEqual(req.headers.get('asaas-access-token'), VALIDATION_TOKEN)) {
-    return json({ status: 'REFUSED', refuseReason: 'Token inválido' }, 401);
-  }
-  const body = await readJson(req);
-  try {
-    const r = await rpc('svc_validate_operation', { p_payload: body });
-    console.log('validacao', body?.type, r?.status);
-    return json(r?.status ? r : { status: 'REFUSED', refuseReason: 'Sem decisão' });
-  } catch (e) {
-    console.error('validacao falhou', String((e as Error).message));
-    return json({ status: 'REFUSED', refuseReason: 'Erro ao validar no Trekko' });
-  }
 }
 
 async function routine(): Promise<Response> {
   const begin = await rpc('svc_routine_begin', {});
   if (!begin?.ok) return json({ ok: true, skipped: true });
-  const summary: J = { expired: 0, deleted: 0, refunds: 0, payouts: 0, asaas: Boolean(ASAAS_KEY) };
+  const summary: J = { expired: 0, cancelled: 0, refunds: 0, polls: 0, payoutsReady: 0, payoutsToPay: 0, mercadopago: Boolean(MP_TOKEN) };
   try {
     const w = await rpc('svc_due_work', {});
     summary.expired = w.expired;
-    if (ASAAS_KEY) {
-      for (const d of w.deletes ?? []) { await deleteCharge(d.chargeId, d.asaasPaymentId); summary.deleted++; }
+    summary.payoutsReady = w.payoutsReady;
+    summary.payoutsToPay = w.payoutsToPay;
+    summary.payoutsBlocked = w.payoutsBlocked;
+    if (MP_TOKEN) {
+      for (const c of w.cancels ?? []) { await cancelOrder(c.chargeId, c.mpOrderId); summary.cancelled++; }
       for (const f of w.refunds ?? []) { await sendRefund(f.chargeId); summary.refunds++; }
-      for (const p of w.payouts ?? []) { if (await sendPayout(p.payoutId)) summary.payouts++; }
+      for (const p of w.polls ?? []) {
+        try { await syncOrder(p.mpOrderId, 'rotina'); summary.polls++; } catch (e) { console.error('rotina: consulta', String((e as Error).message)); }
+      }
     }
   } catch (e) {
     summary.error = String((e as Error).message).slice(0, 300);
@@ -405,51 +409,21 @@ async function routine(): Promise<Response> {
 }
 
 async function health(): Promise<Response> {
-  const out: J = {
-    ok: true, env: ENV,
-    configured: { apiKey: Boolean(ASAAS_KEY), webhookToken: Boolean(WEBHOOK_TOKEN), validationToken: Boolean(Deno.env.get('ASAAS_VALIDATION_TOKEN')) },
-  };
+  const out: J = { ok: true, env: ENV, configured: { accessToken: Boolean(MP_TOKEN), webhookSecret: Boolean(WEBHOOK_SECRET) } };
   try { out.db = await rpc('svc_health', {}); } catch (e) { out.ok = false; out.db = { error: String((e as Error).message).slice(0, 200) }; }
-  if (out.db?.env && out.db.env !== ENV) out.warning = `Banco em "${out.db.env}" e função em "${ENV}": use billing.definir_ambiente() ou o segredo ASAAS_ENV`;
-  if (ASAAS_KEY) {
+  if (out.db?.env && out.db.env !== ENV) {
+    out.warning = `Banco em "${out.db.env}" e função em "${ENV}": use billing.definir_ambiente() ou o segredo MERCADOPAGO_ENV`;
+  }
+  if (MP_TOKEN) {
     try {
-      await asaas('GET', '/v3/finance/balance');
-      out.asaas = { reachable: true };
-      const hooks = await asaas('GET', '/v3/webhooks?limit=50');
-      const mine = (hooks?.data ?? []).find((h: J) => String(h.url ?? '').includes('/pagamentos/webhook'));
-      out.asaas.webhook = mine ? { found: true, enabled: Boolean(mine.enabled), interrupted: Boolean(mine.interrupted) } : { found: false };
+      const me = await mp('GET', '/users/me');
+      out.mercadopago = { reachable: true, siteId: me?.site_id ?? null };
+      if (me?.site_id && me.site_id !== 'MLB') out.warning = 'A conta do Mercado Pago não é do Brasil (site_id diferente de MLB)';
     } catch (e) {
-      out.asaas = { reachable: false, status: e instanceof AsaasError ? e.status : null };
+      out.mercadopago = { reachable: false, status: e instanceof MpError ? e.status : null };
     }
   }
   return json(out);
-}
-
-async function sandboxPay(user: J, body: J): Promise<Response> {
-  const c = await rpc('svc_owner_charge', { p_user_id: user.id, p_enrollment_id: Number(body.enrollmentId) });
-  if (!c?.asaasPaymentId || c.status !== 'pending') return fail('state', 'Não há PIX pendente nesta reserva.');
-  try {
-    await asaas('POST', `/v3/sandbox/payment/${c.asaasPaymentId}/confirm`);
-    const p = await asaas('GET', `/v3/payments/${c.asaasPaymentId}`);
-    const r = await rpc('svc_apply_payment_event', {
-      p_event_id: `poll_${p.id}_${p.status}`, p_event: p.status === 'CONFIRMED' ? 'PAYMENT_CONFIRMED' : 'PAYMENT_RECEIVED', p_payment: p,
-    });
-    await runActions(r);
-    return json({ ok: true });
-  } catch (e) {
-    return fail('asaas', String((e as Error).message));
-  }
-}
-
-async function sandboxRefund(user: J, body: J): Promise<Response> {
-  const c = await rpc('svc_owner_charge', { p_user_id: user.id, p_enrollment_id: Number(body.enrollmentId) });
-  if (!c?.asaasPaymentId) return fail('state', 'Reserva sem cobrança.');
-  try {
-    await asaas('POST', `/v3/sandbox/payment/${c.asaasPaymentId}/refund/${body.sucesso === false ? 'fail' : 'confirm'}`);
-    return json({ ok: true });
-  } catch (e) {
-    return fail('asaas', String((e as Error).message));
-  }
 }
 
 // ─── Roteamento ──────────────────────────────────────────────────────────────
@@ -458,7 +432,6 @@ Deno.serve(async (req: Request) => {
   const path = (new URL(req.url).pathname.match(/\/pagamentos(\/.*)?$/)?.[1] ?? '/').replace(/\/+$/, '') || '/';
   try {
     if (path === '/webhook' && req.method === 'POST') return await webhook(req);
-    if (path === '/validacao-saque' && req.method === 'POST') return await validation(req);
     if (path === '/rotina') return await routine();
     if (path === '/saude') return await health();
     if (req.method !== 'POST') return fail('method', 'Método não permitido', 405);
@@ -470,11 +443,6 @@ Deno.serve(async (req: Request) => {
     if (path === '/status') return await status(user, body);
     if (path === '/cancelar') return await cancel(user, body);
     if (path === '/guia/cancelar-expedicao') return await guideCancel(user, body);
-    if (path.startsWith('/sandbox/')) {
-      if (ENV !== 'sandbox') return fail('sandbox', 'Disponível só no ambiente de testes.', 404);
-      if (path === '/sandbox/pagar') return await sandboxPay(user, body);
-      if (path === '/sandbox/estorno') return await sandboxRefund(user, body);
-    }
     return fail('not_found', 'Rota não encontrada', 404);
   } catch (e) {
     console.error('erro', path, String((e as Error).message));

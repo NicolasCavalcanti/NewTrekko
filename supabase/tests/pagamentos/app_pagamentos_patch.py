@@ -1,5 +1,6 @@
-"""App -c1209a (09/12/2026): pagamento por PIX (Asaas) ligado ao app.
-- trekko-pay-c1209a.js (modal do PIX, cancelamento, contestação, ponte /api/trpc/) carregado antes do app;
+"""App -c1209b (09/12/2026): pagamento por PIX (Mercado Pago, API Orders) ligado ao app.
+Parte do conjunto anterior aos pagamentos (-c1208r) e troca a versão em uso nas páginas (-c1209a, que citava o Asaas).
+- trekko-pay-c1209b.js (modal do PIX, cancelamento, contestação, ponte /api/trpc/) carregado antes do app;
 - useAuth expõe o cliente do Supabase (window.__trekkoSb); index responde /api/trpc/ pela ponte;
 - Expedição: "Pagar e Reservar" abre o PIX (antes confirmava a vaga sem pagamento); cancelar reserva paga mostra o reembolso;
   política de cancelamento nova; aviso de PIX pendente;
@@ -15,10 +16,11 @@ import shutil
 
 ROOT = '/home/claude/newtrekko'
 A = os.path.join(ROOT, 'assets')
-NEW = '-c1209a'
+NEW = '-c1209b'
 PAY = f'trekko-pay{NEW}.js'
-OLD = re.search(r'index-DSKK19TW(-c12\d\d[a-z0-9]+)\.js', open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()).group(1)
-assert OLD != NEW, OLD
+OLD = '-c1208r'  # conjunto anterior aos pagamentos: as correções abaixo partem dele
+CUR = re.search(r'index-DSKK19TW(-c12\d\d[a-z0-9]+)\.js', open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()).group(1)
+assert CUR != NEW and OLD != NEW, (CUR, OLD)
 rd = lambda p: open(p, encoding='utf-8').read()
 
 
@@ -159,9 +161,9 @@ patch('Profile', [
      'startDate:new Date(u+"T12:00:00-03:00").toISOString(),endDate:m?new Date(m+"T12:00:00-03:00").toISOString():null'),
     ('if(R(!1),K||!x){console.error(K),c.error("Não foi possível atualizar a expedição.");return}',
      'if(R(!1),K||!x){console.error(K),c.error(K||"Não foi possível atualizar a expedição.");return}'),
-    # textos do painel: Asaas (não Mercado Pago) e tipo de chave legível
+    # textos do painel: tarifa do PIX no Mercado Pago e tipo de chave legível
     ('e.jsx("strong",{children:"Taxas do gateway:"})," Descontadas automaticamente pelo Mercado Pago"',
-     'e.jsx("strong",{children:"Tarifas do Asaas:"})," tarifa de cada PIX recebido, descontada do repasse"'),
+     'e.jsx("strong",{children:"Tarifa do PIX no Mercado Pago:"})," 0,99% de cada PIX recebido, descontada do repasse"'),
     ('e.jsx("p",{className:"font-medium capitalize",children:P.pixKeyType})',
      'e.jsx("p",{className:"font-medium",children:({cpf:"CPF",cnpj:"CNPJ",email:"E-mail",phone:"Celular",random:"Chave aleatória"})[P.pixKeyType]||P.pixKeyType})'),
     # remover: com pagamento, cancela e reembolsa
@@ -170,17 +172,22 @@ patch('Profile', [
 ])
 
 # ── páginas internas antigas (fora do alcance do app, mas sem citar provedores que não são usados)
-patch('Privacy', [('nossos provedores de pagamento (Stripe e/ou Mercado Pago)', 'nosso provedor de pagamento (Asaas)'),
-                  ('com provedores de pagamento (Stripe e Mercado Pago)', 'com o provedor de pagamento (Asaas)')])
-patch('Terms', [('provedores de pagamento terceirizados (Stripe e/ou Mercado Pago)', 'provedor de pagamento terceirizado (Asaas, por PIX)')])
+patch('Privacy', [('nossos provedores de pagamento (Stripe e/ou Mercado Pago)', 'nosso provedor de pagamento (Mercado Pago)'),
+                  ('com provedores de pagamento (Stripe e Mercado Pago)', 'com o provedor de pagamento (Mercado Pago)')])
+patch('Terms', [('provedores de pagamento terceirizados (Stripe e/ou Mercado Pago)', 'provedor de pagamento terceirizado (Mercado Pago, por PIX)')])
 
-# ── páginas do app: módulo de pagamento antes do app
+# ── páginas do app: módulo de pagamento antes do app (troca a versão em uso, CUR, pela nova)
 for page in ('index.html', '404.html', 'guias/index.html'):
     p = os.path.join(ROOT, page)
     s = rd(p)
-    tag = f'<script type="module" crossorigin src="/assets/index-DSKK19TW{OLD}.js"></script>'
+    tag = f'<script type="module" crossorigin src="/assets/index-DSKK19TW{CUR}.js"></script>'
     assert s.count(tag) == 1, (page, s.count(tag))
-    s = s.replace(tag, f'<script type="module" crossorigin src="/assets/{PAY}"></script>\n    ' + tag.replace(OLD, NEW))
-    s = s.replace(f'{OLD}.js', f'{NEW}.js')
+    old_pay = re.findall(r'<script type="module" crossorigin src="/assets/trekko-pay-c12\d\d[a-z0-9]+\.js"></script>\n\s*', s)
+    assert len(old_pay) <= 1, (page, old_pay)
+    if old_pay:
+        s = s.replace(old_pay[0], '')
+    s = s.replace(tag, f'<script type="module" crossorigin src="/assets/{PAY}"></script>\n    ' + tag.replace(CUR, NEW))
+    s = s.replace(f'{CUR}.js', f'{NEW}.js')
+    assert s.count(PAY) == 1 and f'{CUR}.js' not in s, page
     wr(p, s)
-print('app', OLD, '->', NEW, '+', PAY)
+print('app', OLD, '->', NEW, '+', PAY, '(em uso antes:', CUR + ')')
