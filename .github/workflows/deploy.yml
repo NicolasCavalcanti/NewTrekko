@@ -7,6 +7,11 @@ name: Deploy
 # "Run workflow" da aba Actions. Antes, ele rodava em todo push na master.
 on:
   workflow_dispatch:
+    inputs:
+      confirmacao:
+        description: "Este deploy APAGA a gh-pages e publica o build da master. Só confirme depois de trazer para a master as páginas estáticas da gh-pages. Para seguir, digite: APAGAR-GH-PAGES"
+        required: true
+        default: ""
 
 permissions:
   contents: write
@@ -20,6 +25,12 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
+      - name: Trava de segurança (confirmação)
+        if: ${{ github.event.inputs.confirmacao != 'APAGAR-GH-PAGES' }}
+        run: |
+          echo "::error::Deploy cancelado: falta a confirmação APAGAR-GH-PAGES. O site no ar é mantido na gh-pages e este deploy apagaria as páginas estáticas."
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -101,6 +112,18 @@ jobs:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      # A gh-pages tem ~260 páginas estáticas (blog, fichas de trilha, hubs, políticas,
+      # sitemap) que não existem na master. Se o build não tiver essas páginas, o
+      # deploy (force_orphan) tiraria tudo do ar, então ele para aqui.
+      - name: Trava de segurança (páginas estáticas no build)
+        run: |
+          for p in blog/index.html trilha/morro-do-pai-inacio/index.html trilhas/bahia/index.html politica-editorial/index.html sitemap.xml; do
+            if [ ! -f "dist/public/$p" ]; then
+              echo "::error::Deploy cancelado: falta dist/public/$p. Traga as páginas estáticas da gh-pages para client/public antes de publicar."
+              exit 1
+            fi
+          done
 
       - name: Copy index.html to 404.html (SPA routing)
         run: cp dist/public/index.html dist/public/404.html
