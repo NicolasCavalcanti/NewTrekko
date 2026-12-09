@@ -8,11 +8,13 @@ Construído em 09/12/2026. Regras definidas pelo Nicolas: só PIX, conta Asaas n
 
 | Parte | Onde | Situação |
 |---|---|---|
-| Telas do app (`-c1209a` + `assets/trekko-pay-c1209a.js`) | `gh-pages` (`e61c60a`; de volta depois de algumas horas com a versão Mercado Pago `-c1209b`) | **No ar.** Sem o servidor, "Pagar e Reservar" mostra "abrem em breve" e não reserva nada. |
-| Banco (`supabase/migrations/004_pagamentos_asaas.sql`) | esta branch | Testado localmente; **não aplicado** no Supabase. |
-| Rotina (`005_agendamento_pagamentos.sql`) | esta branch | Aplicar depois da 004 e da função. |
-| Função `pagamentos` (`supabase/functions/pagamentos/index.ts`) | esta branch | Testada localmente; **não publicada**. |
+| Telas do app (`-c1209a` + `assets/trekko-pay-c1209a.js`) | `gh-pages` (`a9acd84`, iguais às de `e61c60a`; de volta depois de cerca de 1h20 com a versão Mercado Pago `-c1209b`) | **No ar.** Com os pagamentos desligados, "Pagar e Reservar" mostra "abrem em breve" e não reserva nada. |
+| Banco (`supabase/migrations/004_pagamentos_asaas.sql`) | esta branch | **Aplicado** no Supabase em 09/12/2026 (~22:11 UTC, SQL Editor), arquivo do commit `d054cc6` conferido por SHA-256. `billing.settings`: `asaas_env = sandbox`, `payments_enabled = false`. |
+| Rotina (`005_agendamento_pagamentos.sql`) | esta branch | **Aplicada** em 09/12/2026: job `trekko-pagamentos-rotina` (`*/10 * * * *`). O `pg_net` ficou no esquema `public` (funções em `net`); nas próximas instalações, prefira `create extension pg_net with schema extensions`. |
+| Função `pagamentos` (`supabase/functions/pagamentos/index.ts`) | esta branch | **Publicada** em 09/12/2026 pelo editor do painel, com "Verify JWT with legacy secret" desligado; `/pagamentos/saude` responde `ok` (sandbox). Faltam os segredos do Asaas. |
 | Textos legais | `docs` do projeto / script `legal_pagamentos.py` (sessão) | Rascunho para revisão; publicar na ativação. |
+
+Antes da 004, o banco tinha 1 expedição ("Inaugural", id 2), 0 inscrições e 0 chaves PIX de guia; as definições anteriores de `enroll_in_expedition` e `cancel_enrollment` estão no doc do projeto `supabase-tabelas-25nov2026`. A função antiga `create-mp-checkout` e o segredo `MERCADOPAGO_ACCESS_TOKEN` continuam no projeto, sem uso pelo site. A função usa `SUPABASE_SERVICE_ROLE_KEY`, que o painel já marca como legada: se o projeto desligar as chaves legadas, trocar por `SUPABASE_SECRET_KEYS`.
 
 ## Como funciona
 
