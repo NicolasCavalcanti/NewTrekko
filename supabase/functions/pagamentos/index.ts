@@ -135,6 +135,20 @@ function safeEqual(a: string | null, b: string): boolean {
   return diff === 0;
 }
 
+// Diagnóstico de token recusado: registra só os 8 primeiros caracteres do SHA-256 e o tamanho,
+// para comparar com o "Digest" da tela de Secrets do Supabase sem expor o token.
+async function sha8(v: string | null): Promise<string> {
+  if (!v) return '-';
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+  return [...d.slice(0, 4)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function logTokenRefused(where: string, got: string | null, expected: string) {
+  console.error(`${where}: token recusado`, JSON.stringify({
+    recebido: await sha8(got), tamanhoRecebido: got?.length ?? 0,
+    esperado: await sha8(expected), tamanhoEsperado: expected.length,
+  }));
+}
+
 async function readJson(req: Request): Promise<J> {
   try { return await req.json(); } catch { return {}; }
 }
@@ -355,6 +369,7 @@ async function guideCancel(user: J, body: J): Promise<Response> {
 // ─── Rotas do Asaas ──────────────────────────────────────────────────────────
 async function webhook(req: Request): Promise<Response> {
   if (!WEBHOOK_TOKEN || !safeEqual(req.headers.get('asaas-access-token'), WEBHOOK_TOKEN)) {
+    await logTokenRefused('webhook', req.headers.get('asaas-access-token'), WEBHOOK_TOKEN);
     return json({ error: 'unauthorized' }, 401);
   }
   const body = await readJson(req);
@@ -375,6 +390,7 @@ async function webhook(req: Request): Promise<Response> {
 
 async function validation(req: Request): Promise<Response> {
   if (!VALIDATION_TOKEN || !safeEqual(req.headers.get('asaas-access-token'), VALIDATION_TOKEN)) {
+    await logTokenRefused('validacao-saque', req.headers.get('asaas-access-token'), VALIDATION_TOKEN);
     return json({ status: 'REFUSED', refuseReason: 'Token inválido' }, 401);
   }
   const body = await readJson(req);
