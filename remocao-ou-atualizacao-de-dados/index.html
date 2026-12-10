@@ -196,11 +196,8 @@ p{color:var(--text-secondary);line-height:1.7}
       <p class="form-title">Enviar solicitação</p>
       <p class="form-subtitle">Preencha o formulário abaixo. A equipe Trekko irá analisar e pode solicitar comprovação antes de realizar alterações.</p>
 
-      <form id="data-form" novalidate action="https://formsubmit.co/contato@trekko.com.br" method="POST">
-        <input type="hidden" name="_subject" value="Solicitação de dados - Trekko">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="https://trekko.com.br/remocao-ou-atualizacao-de-dados?enviado=1">
-        <input type="hidden" name="_template" value="table">
+      <form id="data-form" novalidate>
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
 
         <div class="form-group">
           <label for="tipo">Tipo de solicitação <span aria-hidden="true">*</span></label>
@@ -247,19 +244,13 @@ p{color:var(--text-secondary);line-height:1.7}
         </div>
 
         <div class="form-group">
-          <label>Comprovação (opcional)</label>
-          <div class="upload-area" onclick="document.getElementById('comprovacao').click()">
-            <label class="upload-label" for="comprovacao">
-              <span>Clique para anexar</span> um documento comprobatório (carteira profissional, Cadastur, RG ou similar)
-            </label>
-            <input type="file" id="comprovacao" name="comprovacao" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="document.querySelector('.upload-label').textContent='Arquivo selecionado: '+this.files[0].name">
-          </div>
-          <p class="field-hint">Opcional. PDF, JPG ou PNG. Pode ser solicitado posteriormente se necessário.</p>
+          <p class="field-hint"><strong>Comprovação:</strong> não envie documentos por aqui. Se precisarmos confirmar sua identidade, pediremos por e-mail, em resposta à sua solicitação.</p>
         </div>
 
-        <button type="submit" class="btn btn--primary form-submit" id="btn-submit" data-event="submit_data_update_request">
+        <button type="submit" class="btn btn--primary form-submit" id="btn-submit">
           Enviar solicitação
         </button>
+        <div id="form-fail" role="alert" hidden></div>
       </form>
 
       <div class="form-success" id="form-success" role="alert">
@@ -390,18 +381,9 @@ p{color:var(--text-secondary);line-height:1.7}
 </div>
 </footer>
 
+<script src="/assets/formularios-20261210.js"></script>
 <script>
 (function(){var h=document.getElementById('site-header');if(!h)return;window.addEventListener('scroll',function(){h.classList.toggle('scrolled',window.scrollY>10)},{passive:true});})();
-
-// Check success redirect
-(function(){
-  if(window.location.search.indexOf('enviado=1')!==-1){
-    document.getElementById('data-form').style.display='none';
-    document.getElementById('form-success').classList.add('show');
-    window.dataLayer=window.dataLayer||[];
-    window.dataLayer.push({event:'submit_data_update_request',page_path:'/remocao-ou-atualizacao-de-dados'});
-  }
-})();
 
 // Track form start
 var formStarted=false;
@@ -413,13 +395,16 @@ document.getElementById('data-form').addEventListener('input',function(){
   }
 },{once:true});
 
-// Validation
+// Envio: as solicitações vão para o servidor do Trekko (função "formularios"), que avisa a equipe por e-mail
 document.getElementById('data-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var form=this,btn=document.getElementById('btn-submit'),fail=document.getElementById('form-fail');
+  if(btn.disabled)return;
   var valid=true;
   var fields=[
     {id:'tipo',errId:'err-tipo',check:function(v){return v!==''}},
     {id:'nome',errId:'err-nome',check:function(v){return v.trim().length>=2}},
-    {id:'email',errId:'err-email',check:function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}},
+    {id:'email',errId:'err-email',check:function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())}},
     {id:'mensagem',errId:'err-mensagem',check:function(v){return v.trim().length>=10}}
   ];
   fields.forEach(function(f){
@@ -430,9 +415,36 @@ document.getElementById('data-form').addEventListener('submit',function(e){
     err.classList.toggle('show',!ok);
     if(!ok)valid=false;
   });
-  if(!valid){e.preventDefault();return;}
-  window.dataLayer=window.dataLayer||[];
-  window.dataLayer.push({event:'submit_data_update_request',page_path:'/remocao-ou-atualizacao-de-dados',tipo:document.getElementById('tipo').value});
+  if(!valid)return;
+  if(!window.TrekkoFormularios){
+    fail.hidden=false;fail.style.display='block';
+    fail.innerHTML='Não conseguimos enviar agora. Escreva para <a href="mailto:contato@trekko.com.br">contato@trekko.com.br</a>.';
+    return;
+  }
+  TrekkoFormularios.esconder(fail);
+  var tipo=document.getElementById('tipo').value;
+  var txt=btn.textContent;btn.disabled=true;btn.textContent='Enviando...';
+  TrekkoFormularios.enviar('dados',form).then(function(r){
+    btn.disabled=false;btn.textContent=txt;
+    if(r&&r.ok){
+      form.style.display='none';
+      var ok=document.getElementById('form-success');
+      ok.classList.add('show');
+      try{ok.scrollIntoView({behavior:'smooth',block:'center'});}catch(_e){}
+      window.dataLayer=window.dataLayer||[];
+      window.dataLayer.push({event:'submit_data_update_request',page_path:'/remocao-ou-atualizacao-de-dados',tipo:tipo});
+      form.reset();
+      return;
+    }
+    var ids={tipo_solicitacao:'tipo',nome_completo:'nome',email:'email',mensagem:'mensagem'};
+    var c=(r&&r.campos)||{};
+    Object.keys(c).forEach(function(k){
+      var id=ids[k]||k,el=document.getElementById(id),er=document.getElementById('err-'+id);
+      if(el)el.classList.add('invalid');
+      if(er){er.textContent=c[k];er.classList.add('show');}
+    });
+    TrekkoFormularios.falha(fail,r,form,'Solicitação de dados pelo site Trekko');
+  });
 });
 
 // Clear errors on input

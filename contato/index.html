@@ -197,13 +197,8 @@ p{color:var(--text-secondary);line-height:1.7}
   <div>
     <div class="form-card">
       <p class="form-title">Envie sua mensagem</p>
-      <form id="contact-form" novalidate action="https://formsubmit.co/contato@trekko.com.br" method="POST">
-        <input type="hidden" name="_subject" value="Contato via site Trekko">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="https://trekko.com.br/contato?enviado=1">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_autoresponse" value="Olá! Recebemos sua mensagem e responderemos em até 2 dias úteis. Obrigado por entrar em contato com o Trekko — a plataforma brasileira de trilhas e guias outdoor. Equipe Trekko | contato@trekko.com.br | trekko.com.br">
-        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+      <form id="contact-form" novalidate>
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
 
         <div class="form-group">
           <label for="categoria">Assunto da mensagem <span aria-hidden="true">*</span></label>
@@ -242,6 +237,7 @@ p{color:var(--text-secondary);line-height:1.7}
         </div>
 
         <button type="submit" class="btn btn--primary form-submit" id="btn-submit">Enviar mensagem</button>
+        <div id="form-fail" role="alert" hidden></div>
       </form>
 
       <div class="form-success" id="form-success" role="alert">
@@ -452,26 +448,20 @@ p{color:var(--text-secondary);line-height:1.7}
 </div>
 </footer>
 
+<script src="/assets/formularios-20261210.js"></script>
 <script>
 (function(){var h=document.getElementById('site-header');if(!h)return;window.addEventListener('scroll',function(){h.classList.toggle('scrolled',window.scrollY>10)},{passive:true});})();
 
-// Check if redirected after successful submission
-(function(){
-  if(window.location.search.indexOf('enviado=1')!==-1){
-    document.getElementById('contact-form').style.display='none';
-    document.getElementById('form-success').classList.add('show');
-    window.dataLayer=window.dataLayer||[];
-    window.dataLayer.push({event:'submit_contact_form',page_path:'/contato'});
-  }
-})();
-
-// Form validation
+// Envio: as mensagens vão para o servidor do Trekko (função "formularios"), que avisa a equipe por e-mail
 document.getElementById('contact-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var form=this,btn=document.getElementById('btn-submit'),fail=document.getElementById('form-fail');
+  if(btn.disabled)return;
   var valid=true;
   var fields=[
     {id:'categoria',errId:'err-categoria',check:function(v){return v!==''}},
     {id:'nome',errId:'err-nome',check:function(v){return v.trim().length>=2}},
-    {id:'email',errId:'err-email',check:function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}},
+    {id:'email',errId:'err-email',check:function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())}},
     {id:'mensagem',errId:'err-mensagem',check:function(v){return v.trim().length>=5}}
   ];
   fields.forEach(function(f){
@@ -482,9 +472,35 @@ document.getElementById('contact-form').addEventListener('submit',function(e){
     err.classList.toggle('show',!ok);
     if(!ok)valid=false;
   });
-  if(!valid){e.preventDefault();return;}
+  if(!valid)return;
   window.dataLayer=window.dataLayer||[];
   window.dataLayer.push({event:'click_contact_support',page_path:'/contato',categoria:document.getElementById('categoria').value});
+  if(!window.TrekkoFormularios){
+    fail.hidden=false;fail.style.display='block';
+    fail.innerHTML='Não conseguimos enviar agora. Escreva para <a href="mailto:contato@trekko.com.br">contato@trekko.com.br</a>.';
+    return;
+  }
+  TrekkoFormularios.esconder(fail);
+  var txt=btn.textContent;btn.disabled=true;btn.textContent='Enviando...';
+  TrekkoFormularios.enviar('contato',form).then(function(r){
+    btn.disabled=false;btn.textContent=txt;
+    if(r&&r.ok){
+      form.style.display='none';
+      var ok=document.getElementById('form-success');
+      ok.classList.add('show');
+      try{ok.scrollIntoView({behavior:'smooth',block:'center'});}catch(_e){}
+      window.dataLayer.push({event:'submit_contact_form',page_path:'/contato'});
+      form.reset();
+      return;
+    }
+    var c=(r&&r.campos)||{};
+    Object.keys(c).forEach(function(k){
+      var el=document.getElementById(k),er=document.getElementById('err-'+k);
+      if(el)el.classList.add('invalid');
+      if(er){er.textContent=c[k];er.classList.add('show');}
+    });
+    TrekkoFormularios.falha(fail,r,form,'Contato pelo site Trekko');
+  });
 });
 
 // Clear errors on input

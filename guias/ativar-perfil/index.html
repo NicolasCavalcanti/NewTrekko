@@ -536,8 +536,7 @@ footer{background:#1e293b;color:#94a3b8;padding:3rem 0 2rem}
     </div>
     <div class="form-wrap">
       <form id="guide-form" novalidate>
-        <input type="hidden" name="_subject" value="Novo cadastro de guia - Trekko">
-        <input type="hidden" name="_captcha" value="false">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-row cols-2">
           <div class="form-group">
             <label for="nome">Nome completo<span class="req" aria-hidden="true">*</span></label>
@@ -769,6 +768,7 @@ footer{background:#1e293b;color:#94a3b8;padding:3rem 0 2rem}
 </div>
 </footer>
 
+<script src="/assets/formularios-20261210.js"></script>
 <script>
 // Thin shim so legacy data-event wiring still works via TrekkoAnalytics
 function trackEvent(name,params){
@@ -916,19 +916,11 @@ document.addEventListener('click',function(e){
     submitBtn.disabled=true;btnText.textContent='Enviando...';btnSpinner.style.display='inline-block';
     // NOTE: conversion events are fired ONLY after confirmed server success below
     try{
-      // Collect form data — PII fields (email, whatsapp) go to the mail service only,
-      // NOT forwarded to analytics. Only safe metadata (state, city, has_cadastur) is tracked.
-      var data={};
-      var fd=new FormData(form);
-      fd.forEach(function(v,k){if(data[k])data[k]+=' | '+v;else data[k]=v;});
-      var res=await fetch('https://formsubmit.co/ajax/contato@trekko.com.br',{
-        method:'POST',
-        headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify(data)
-      });
-      var body=null;try{body=await res.json();}catch(_e){}
-      // FormSubmit responde 200 mesmo quando recusa o envio (ex.: formulário não ativado): conferir "success"
-      if(res.ok&&body&&String(body.success)==='true'){
+      // Envio para o servidor do Trekko (função "formularios"), que guarda o cadastro e avisa a equipe por e-mail.
+      // E-mail e WhatsApp não vão para o analytics: só estado, cidade e Cadastur.
+      if(!window.TrekkoFormularios)throw new Error('script de envio não carregou');
+      var r=await window.TrekkoFormularios.enviar('ativar_perfil',form);
+      if(r&&r.ok){
         // ── PRIMARY CONVERSIONS — fire only on confirmed success ──────────
         var state=(document.getElementById('estado')||{}).value||'';
         var city=(document.getElementById('cidade')||{}).value||'';
@@ -949,8 +941,15 @@ document.addEventListener('click',function(e){
         successMsg.style.display='block';
         form.reset();
         successMsg.scrollIntoView({behavior:'smooth',block:'center'});
-      }else{errorMsg.style.display='block';}
-    }catch(err){errorMsg.style.display='block';}
+      }else{
+        var c=(r&&r.campos)||{};
+        Object.keys(c).forEach(function(k){showError(k,c[k]);});
+        window.TrekkoFormularios.falha(errorMsg,r,form,'Cadastro de guia pelo site Trekko');
+      }
+    }catch(err){
+      errorMsg.innerHTML='Não foi possível confirmar o envio. Tente novamente ou escreva para <a href="mailto:contato@trekko.com.br">contato@trekko.com.br</a>.';
+      errorMsg.style.display='block';
+    }
     finally{submitBtn.disabled=false;btnText.textContent='Enviar dados do meu perfil';btnSpinner.style.display='none';}
   });
 })();
