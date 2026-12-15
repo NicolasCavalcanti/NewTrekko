@@ -10,21 +10,8 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon-48x48.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
 <style>
-  :root {
-    --bg: oklch(98% .005 85);
-    --fg: oklch(20% .02 155);
-    --card: oklch(100% 0 0);
-    --border: oklch(88% .02 85);
-    --muted: oklch(50% .02 155);
-    --primary: oklch(45% .1 155);
-    --primary-hover: oklch(40% .1 155);
-    --destructive: oklch(55% .2 25);
-    --radius: .5rem;
-  }
+  :root { --bg:#F8F4EB; --fg:#2B302D; --card:#fff; --border:#E3DCCD; --muted:#4F5953; --primary:#2D6A4F; --primary-hover:#24563F; --destructive:#A3321A; --radius:6px; }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
@@ -67,14 +54,15 @@
   .back:hover { text-decoration: underline; }
   [hidden] { display: none !important; }
 </style>
+<link rel="stylesheet" href="/assets/trekko-layout-v1.css">
 </head>
 <body>
-  <a class="logo" href="/" aria-label="Trekko — página inicial">
-    <img src="/images/trekko_logo_horizontal_color_transparent.png" alt="Trekko" width="160" height="40">
+  <a class="logo" href="/" aria-label="Trekko, página inicial">
+    <img src="/assets/trekko-logo.webp" alt="Trekko" width="108" height="40" style="mix-blend-mode:multiply">
   </a>
 
   <main class="card">
-    <!-- Estado 1: definir nova senha (chegou pelo link do e-mail) -->
+    
     <section id="set-view" hidden>
       <h1>Crie uma nova senha</h1>
       <p class="lead">Escolha uma senha nova para a sua conta<strong id="set-email"></strong>.</p>
@@ -99,14 +87,14 @@
       </form>
     </section>
 
-    <!-- Estado 2: senha alterada -->
+    
     <section id="done-view" hidden>
-      <h1>Senha alterada!</h1>
+      <h1>Senha alterada</h1>
       <p class="lead">Sua senha foi atualizada. Agora é só entrar no Trekko com o seu e-mail e a nova senha.</p>
-      <a class="primary" href="/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;height:44px;border-radius:var(--radius);background:var(--primary);color:#fff;font-weight:600">Ir para o Trekko</a>
+      <a class="primary" href="/perfil/?entrar=1" style="display:flex;align-items:center;justify-content:center;text-decoration:none;height:44px;border-radius:var(--radius);background:var(--primary);color:#fff;font-weight:600">Entrar no Trekko</a>
     </section>
 
-    <!-- Estado 3: pedir um link (acesso direto ou link expirado) -->
+    
     <section id="request-view" hidden>
       <h1>Esqueceu sua senha?</h1>
       <p class="lead" id="request-lead">Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.</p>

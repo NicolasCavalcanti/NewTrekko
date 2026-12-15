@@ -1,90 +1,47 @@
 <!doctype html>
 <html lang="pt-BR">
-
-  <head>
-    <!-- Página servida como erro 404 (inclui rotas só do app): o app não carrega anúncios aqui -->
-    <script>window.__trekko404=!0</script>
-<script>(function(){var m={'/blog/':'/blog','/trilhas/':'/trilhas'};var p=location.pathname;if(m[p]){location.replace(m[p]+location.search+location.hash);}})();</script>
-    <!-- Recuperação de senha: se o Supabase devolver o link de recuperação na home
-         (Site URL), leva o usuário para a página de redefinição antes do app carregar. -->
-    <script>
-      (function(){try{var h=location.hash;if(h&&/(^|[#&])type=recovery(&|$)/.test(h)&&location.pathname.indexOf("/redefinir-senha")!==0){location.replace("/redefinir-senha/"+h)}}catch(e){}})();
-    </script>
-    <!-- Redirect .html URLs to canonical clean URLs (fixes duplicate indexing on Google) -->
-    <script>
-      (function(){
-        var path = window.location.pathname;
-        if (path.endsWith('.html')) {
-          var cleanPath = path.replace(/\.html$/, '');
-          window.location.replace(
-            window.location.origin + cleanPath + window.location.search + window.location.hash
-          );
-        }
-      })();
-    </script>
-
-    <meta name="google-adsense-account" content="ca-pub-2482023752745520">
-
-    <!-- Trekko Analytics Configuration (keep in sync with index.html) -->
-    <!-- Google Tag Manager (loads only when GTM_ID is configured above) -->
-    <script>
-      (function(){
-        var id = (window.TREKKO_CONFIG || {}).GTM_ID;
-        if (!id) return;
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
-        var f = document.getElementsByTagName('script')[0];
-        var j = document.createElement('script');
-        j.async = true;
-        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + id;
-        f.parentNode.insertBefore(j, f);
-      })();
-    </script>
-
-    <!-- Google tag (gtag.js) — direct GA4 fallback while GTM is not yet configured -->
-    <meta charset="UTF-8" />
+<head>
+<meta charset="utf-8">
+<script>(function(){var p=location.pathname,q=location.search,h=location.hash,m,T={"1":"monte-roraima","2":"travessia-petropolis-teresopolis","3":"vale-da-lua-e-cachoeiras","4":"pedra-do-bau","5":"pico-da-bandeira","6":"canion-itaimbezinho","7":"trilha-das-praias-rosa-norte-sul","8":"travessia-serra-fina","9":"lencois-de-paracuru","10":"circuito-5-lagos-pedra-do-altar","11":"morro-do-pai-inacio","12":"cachoeira-da-fumaca","13":"travessia-lencois-maranhenses","14":"morro-dois-irmaos","15":"fernando-de-noronha-baia-do-sancho","16":"canion-fortaleza","17":"pedra-do-sino","18":"chapada-dos-guimaraes-circuito-cachoeiras","19":"pico-das-agulhas-negras","20":"travessia-vale-do-pati","21":"trilha-cotovelo-vertice-itaimbezinho-cambara-do-sul-rs","40":"pico-parana-serra-do-ibitiraquire","41":"chapada-diamantina-vale-do-capao","42":"pico-dos-marins","43":"gruta-do-lapao","45":"serra-da-canastra","46":"parque-nacional-superagui","47":"pico-do-caraca","48":"lagoa-azul-bonito","49":"pedra-azul","50":"pedra-da-gavea"};
+if(/(^|[#&])type=recovery(&|$)/.test(h))return location.replace('/redefinir-senha/'+h);
+if(m=p.match(/^\/guia\/(\d+)\/?$/))return location.replace('/guia/?n='+m[1]);
+if(m=p.match(/^\/expedicao\/(\d+)\/?$/))return location.replace('/expedicao/?id='+m[1]+h);
+if((m=p.match(/^\/trilha\/(\d+)\/?$/))&&T[m[1]])return location.replace('/trilha/'+T[m[1]]+'/');
+if(p==='/blog/'||p==='/trilhas/')return location.replace(p.slice(0,-1)+q+h);
+if(m=p.match(/^\/trilhas\/([a-z-]+)/)){var U={"sao-paulo":"sp","santa-catarina":"sc","parana":"pr","goias":"go","maranhao":"ma","mato-grosso":"mt","mato-grosso-do-sul":"ms","espirito-santo":"es","pernambuco":"pe","roraima":"rr","ceara":"ce","rj":"rj","sp":"sp","sc":"sc","pr":"pr","go":"go"};return location.replace('/trilhas'+(U[m[1]]?'#estado-'+U[m[1]]:''))}
+if(p.indexOf('/equipamentos/')===0&&p!=='/equipamentos/')return location.replace('/equipamentos/');
+if(/\.html$/.test(p))location.replace(p.slice(0,-5)+q+h)})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-2482023752745520">
 <script>window.TREKKO_CONFIG={GA4_ID:'G-S816P190VN',GTM_ID:null,ADS_ID:'AW-355784943'};</script>
 <script src="/assets/trekko-consent-v3.js"></script>
-<script src="/assets/trekko-spa-guard-v2.js"></script>
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0" />
-    <title>Página não encontrada | Trekko</title>
-    <!-- Favicons - Google requires minimum 48x48px, recommends larger -->
-    <link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48" />
-    <link rel="icon" href="/android-chrome-192x192.png" type="image/png" sizes="192x192" />
-    <link rel="icon" href="/android-chrome-512x512.png" type="image/png" sizes="512x512" />
-    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
-    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
-    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-    <link rel="shortcut icon" href="/favicon-48x48.png" type="image/png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <meta name="description" content="Descubra as melhores trilhas do Brasil. Encontre guias com registro no CADASTUR e participe de expedições incríveis." />
-    <meta name="keywords" content="trilhas, hiking, Brasil, ecoturismo, guias, expedições, trekking" />
-    <meta property="og:title" content="Trekko" />
-    <meta property="og:description" content="Descubra as melhores trilhas do Brasil" />
-    <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <script>
-      (function(){var p=window.location.pathname,nx=["/component-showcase"],np=[];if(nx.indexOf(p)!==-1||np.some(function(x){return p===x||p.startsWith(x)})){var m=document.createElement("meta");m.name="robots";m.content="noindex, nofollow, nosnippet, max-snippet:0, noarchive";document.head.appendChild(m);}})();
-    </script>
-    <script defer src="/assets/trekko-analytics.js"></script>
-    <script type="module" crossorigin src="/assets/trekko-pay-c1209a.js"></script>
-    <script type="module" crossorigin src="/assets/index-DSKK19TW-c1209a.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/react-vendor-DViTTRkQ.js">
-    <link rel="modulepreload" crossorigin href="/assets/radix-ui-D-C9zAgG.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CKkMVUOE.css">
-  <link rel="alternate" hreflang="pt-BR" href="https://www.trekko.com.br/404">
-  <link rel="alternate" hreflang="x-default" href="https://www.trekko.com.br/404">
-  </head>
-
-  <body>
-    <!-- Google Tag Manager (noscript) — activate only when GTM_ID is configured in TREKKO_CONFIG -->
-    <!-- <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript> -->
-    <div id="root"></div>
-  </body>
-
+<title>Página não encontrada | Trekko</title>
+<meta name="description" content="O endereço não existe no Trekko. Veja as trilhas, o blog ou a busca de guias.">
+<meta name="robots" content="noindex, follow">
+<meta property="og:site_name" content="Trekko">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Página não encontrada | Trekko">
+<meta property="og:description" content="O endereço não existe no Trekko. Veja as trilhas, o blog ou a busca de guias.">
+<meta property="og:image" content="https://www.trekko.com.br/images/og-trekko-dez2026.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="/android-chrome-192x192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fontes/inter-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/trekko-layout-v1.css">
+<script defer src="/assets/trekko-analytics.js"></script>
+<script defer src="/assets/trekko-conta-v1.js"></script>
+</head>
+<body class="tkb">
+<a class="tkh-pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="tkh"><div class="tkh-in"><a class="tkh-logo" href="/" aria-label="Trekko, página inicial"><img src="/assets/trekko-logo.webp" width="108" height="40" alt="Trekko"></a><nav class="tkh-nav" aria-label="Menu principal"><a class="tkh-l" href="/">Início</a><a class="tkh-l" href="/trilhas">Trilhas</a><a class="tkh-l" href="/guias/">Guias</a><a class="tkh-l" href="/blog">Blog</a><a class="tkh-l" href="/equipamentos/">Equipamentos</a><a class="tkh-l" href="/sobre/">Sobre</a></nav><div class="tkh-conta" data-tk-conta><a class="tkh-b" href="/perfil/?entrar=1">Entrar</a><a class="tkh-b tkh-b--cheio" href="/perfil/?cadastrar=1">Cadastrar</a></div><details class="tkh-menu"><summary><span class="tkh-risco" aria-hidden="true"></span>Menu</summary><div class="tkh-painel"><nav aria-label="Menu principal no celular"><a class="tkh-l" href="/">Início</a><a class="tkh-l" href="/trilhas">Trilhas</a><a class="tkh-l" href="/guias/">Guias</a><a class="tkh-l" href="/blog">Blog</a><a class="tkh-l" href="/equipamentos/">Equipamentos</a><a class="tkh-l" href="/sobre/">Sobre</a></nav><div class="tkh-conta" data-tk-conta><a class="tkh-b" href="/perfil/?entrar=1">Entrar</a><a class="tkh-b tkh-b--cheio" href="/perfil/?cadastrar=1">Cadastrar</a></div></div></details></div></header>
+<main id="conteudo" class="tk-erro"><h1>Essa página não existe</h1><p>O endereço mudou ou foi digitado errado. Daqui dá para voltar ao caminho:</p>
+<ul><li><a href="/trilhas">Ver as trilhas por estado, nível e mês</a></li><li><a href="/blog">Ler os artigos do blog</a></li><li><a href="/guias/">Buscar guias com registro no CADASTUR</a></li><li><a href="/">Ir para o início</a></li></ul><p>Chegou aqui por um link do próprio Trekko? <a href="/contato/">Avise a gente</a>.</p></main>
+<footer class="tkf"><div class="tkf-in"><div class="tkf-cols"><div class="tkf-marca"><img src="/assets/trekko-selo.webp" width="72" height="72" alt="Selo Trekko" loading="lazy"><p>Fichas de trilhas brasileiras, guias práticos e uma busca de guias de turismo com registro no CADASTUR.</p><div class="tkf-redes"><a href="https://www.instagram.com/trekko.com.br/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@trekko.com.br" target="_blank" rel="noopener">TikTok</a><a href="https://www.youtube.com/@trekkooficial" target="_blank" rel="noopener">YouTube</a></div></div><div><h2>Explorar</h2><ul><li><a href="/trilhas">Todas as trilhas</a></li><li><a href="/trilhas#por-estado">Trilhas por estado</a></li><li><a href="/trilhas/para-iniciantes/">Para iniciantes</a></li><li><a href="/trilhas/com-cachoeira/">Com cachoeira</a></li><li><a href="/blog">Blog</a></li><li><a href="/equipamentos/">Equipamentos</a></li><li><a href="/seguranca-em-trilhas/">Segurança em trilhas</a></li></ul></div><div><h2>Guias</h2><ul><li><a href="/guias/">Buscar guias</a></li><li><a href="/guias/ativar-perfil/">Sou guia: ativar perfil</a></li><li><a href="/politica-de-guias/">Política de guias</a></li></ul></div><div><h2>Trekko</h2><ul><li><a href="/sobre/">Sobre</a></li><li><a href="/contato/">Contato</a></li><li><a href="/politica-editorial/">Política editorial</a></li><li><a href="/equipamentos/como-escolhemos/">Como escolhemos equipamentos</a></li><li><a href="/divulgacao-de-afiliados/">Divulgação de afiliados</a></li><li><a href="/creditos-das-imagens/">Créditos das imagens</a></li></ul></div><div><h2>Privacidade e termos</h2><ul><li><a href="/privacidade/">Política de privacidade</a></li><li><a href="/politica-de-cookies/">Política de cookies</a></li><li><a href="#preferencias-cookies" data-trekko-cookie-prefs>Preferências de cookies</a></li><li><a href="/termos-de-uso/">Termos de uso</a></li><li><a href="/aviso-de-responsabilidade/">Aviso de responsabilidade</a></li><li><a href="/remocao-ou-atualizacao-de-dados/">Remoção ou atualização de dados</a></li></ul></div></div><div class="tkf-fim"><p>© 2026 Trekko, CNPJ 62.286.383/0001-63. Todos os direitos reservados.</p><p><a href="mailto:contato@trekko.com.br">contato@trekko.com.br</a></p></div></div></footer>
+</body>
 </html>
