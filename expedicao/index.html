@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script>(function(){var i=new URLSearchParams(location.search).get("id");if(/^\d+$/.test(i||""))history.replaceState(null,"","/expedicao/"+i+location.hash);else location.replace("/trilhas")})();</script>
+<script>(function(){var p=new URLSearchParams(location.search),i=p.get("id");p.delete("id");p=p.toString();if(/^\d+$/.test(i||""))history.replaceState(null,"","/expedicao/"+i+(p?"?"+p:"")+location.hash);else location.replace("/trilhas")})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-adsense-account" content="ca-pub-2482023752745520">
 <script>window.TREKKO_CONFIG={GA4_ID:'G-S816P190VN',GTM_ID:null,ADS_ID:'AW-355784943'};</script>
