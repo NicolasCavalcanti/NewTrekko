@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """Guias, perfil do guia, telas do app, 404, app c1215a, dados e mapa do site."""
-import json,re,html,glob,os,shutil,collections,subprocess
+import json,re,html,glob,os,shutil,collections,subprocess,sys
 from comum import *
 from novas import *
 from novas2 import *
-G=json.load(open(BASE+'data/guides.json',encoding='utf-8'))
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','tools')); import lgpd
+# LGPD: a BASE é uma cópia antiga; sem esta consulta, quem pediu exclusão voltaria ao site a cada montagem.
+G=lgpd.exigir().sem_excluidos(json.load(open(BASE+'data/guides.json',encoding='utf-8')))
 BIT={'Guia Regional':1,'Excursão Nacional - Brasil / América do Sul':2,'Atrativo Natural':4,'Excursão Internacional':8,'Atrativo Cultural':16}
 def bits(g): return sum(BIT.get(c,0) for c in set(g.get('categories') or []))
 def dados_guias():

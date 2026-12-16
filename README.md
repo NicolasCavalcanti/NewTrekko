@@ -27,6 +27,13 @@ Editar direto na `gh-pages`: `assets/trekko-layout-v2.css`, `assets/trekko-conta
 
 A Cloudflare guarda JS e CSS por 4 horas: ao mudar um desses arquivos, publique com **nome novo** e troque a referência nas páginas.
 
+## LGPD: quem pediu exclusão não volta
+
+`tools/lgpd.py` guarda a regra: nenhuma carga de guias roda sem consultar o registro de supressão da Central LGPD. `tools/guias_dados.py` e `build/novas3.py` param com erro se ele faltar ou se a chave não bater. Exporte `supressao.jsonl` e `chave.jsonl` para uma pasta fora deste clone (o repositório é público) e aponte `LGPD_REGISTRO` e `LGPD_CHAVE`.
+
+    python3 tools/lgpd.py conferir --site /caminho/do/clone-da-gh-pages    # procura excluídos no site
+    python3 tools/lgpd_testes.py                                           # testes, com dados fictícios
+
 ## Depois de cada sincronização do CADASTUR
 
     python3 tools/guias_dados.py /caminho/do/clone-da-gh-pages --gravar
