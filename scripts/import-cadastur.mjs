@@ -2,8 +2,13 @@ import { createReadStream } from 'fs';
 import { createInterface } from 'readline';
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
+import { createRequire } from 'module';
 
 dotenv.config();
+
+// Para aqui, antes de apagar ou importar qualquer coisa, se o registro de supressão LGPD não estiver disponível.
+const lgpd = createRequire(import.meta.url)('./lgpd.cjs').exigir();
+let suppressedCount = 0;
 
 const DATABASE_URL = process.env.DATABASE_URL;
 
@@ -104,6 +109,12 @@ for await (const line of rl) {
       continue;
     }
     
+    // Data subjects who asked for deletion (LGPD) never come back through an import
+    if (lgpd.excluido(certificateNumber, email)) {
+      suppressedCount++;
+      continue;
+    }
+    
     // Parse validity date (format: 2028-05-29 10:49:49,387)
     let validUntil = null;
     if (validUntilStr && validUntilStr !== '-') {
@@ -176,6 +187,7 @@ console.log(`Total lines processed: ${lineNumber}`);
 console.log(`Successfully imported: ${importedCount}`);
 console.log(`Skipped (no certificate): ${skippedCount}`);
 console.log(`Errors: ${errorCount}`);
+console.log(`Suppressed by LGPD registry: ${suppressedCount}`);
 
 // Verify import
 const [rows] = await connection.execute('SELECT COUNT(*) as count FROM cadastur_registry');

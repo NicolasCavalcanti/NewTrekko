@@ -611,7 +611,7 @@
 
 ## UI Fix and User Removal (Jan 21, 2026)
 - [x] Remove "/ CPF" text from CADASTUR validation screen (verified: text already shows only "Número CADASTUR" in both dev and production)
-- [x] Remove user brunobrevesfigueiredo@protonmail.com from guides (CADASTUR 19025263967 removed from cadastur_registry table)
+- [x] Remove guide at the data subject's request (LGPD-2026-001)
 
 
 ## Google AdSense Compliance - Low Value Content Fix (Feb 11, 2026)

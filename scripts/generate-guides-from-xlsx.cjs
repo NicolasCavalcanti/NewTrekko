@@ -11,10 +11,8 @@ const XLSX = require('../node_modules/xlsx/xlsx.js');
 const fs = require('fs');
 const path = require('path');
 
-const blocklistPath = path.join(__dirname, 'guides-blocklist.json');
-const blocklist = new Set(
-  fs.existsSync(blocklistPath) ? JSON.parse(fs.readFileSync(blocklistPath, 'utf8')) : []
-);
+// Para aqui se o registro de supressão LGPD não estiver disponível.
+const lgpd = require('./lgpd.cjs').exigir();
 
 const xlsxPath = path.join(__dirname, '..', 'guia-de-turismo-pf.xlsx');
 if (!fs.existsSync(xlsxPath)) {
@@ -36,7 +34,7 @@ for (let i = 1; i < rows.length; i++) {
 
   const certStr = String(certNum).trim();
   if (!certStr || certStr === '-') continue;
-  if (blocklist.has(certStr)) continue;
+  if (lgpd.excluido(certStr, email)) continue;
 
   // Excel serial date → ISO string
   let validUntilISO = null;
