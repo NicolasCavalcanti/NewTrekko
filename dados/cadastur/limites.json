@@ -1,0 +1,17 @@
+{
+  "revisado": "2026-12-28",
+  "nota": "Limites que barram uma carga do Cadastur. Valores iniciais, definidos com base na carga do 2T2026 (45.045 linhas, 3 números repetidos, 5 nomes divergentes). Rever depois de duas cargas reais.",
+  "regras": {
+    "linhas_minimas": { "limite": 30000, "unidade": "linhas", "sentido": "min", "excecao": false, "responsavel": "Produto (Nico)", "motivo": "Planilha vazia ou cortada. O 2T2026 tinha 45.045 linhas." },
+    "variacao_linhas": { "limite": 0.1, "unidade": "fração", "sentido": "max", "excecao": true, "responsavel": "Produto (Nico)", "motivo": "Mudança brusca no total em relação à última carga pede leitura humana." },
+    "numero_invalido": { "limite": 0.005, "unidade": "fração", "sentido": "max", "excecao": true, "responsavel": "Produto (Nico)", "motivo": "Número fora do formato indica coluna trocada ou célula convertida." },
+    "numero_repetido": { "limite": 0.001, "unidade": "fração", "sentido": "max", "excecao": true, "responsavel": "Produto (Nico)", "motivo": "Repetidos ficam fora da carga e vão para revisão. Muitos indicam erro de origem." },
+    "uf_invalida": { "limite": 0.002, "unidade": "fração", "sentido": "max", "excecao": true, "responsavel": "Produto (Nico)", "motivo": "UF fora da lista oficial." },
+    "validade_invalida": { "limite": 0.005, "unidade": "fração", "sentido": "max", "excecao": true, "responsavel": "Produto (Nico)", "motivo": "Data ilegível ou fora do intervalo de 2000 a 10 anos à frente." },
+    "nome_divergente": { "limite": 0.002, "unidade": "fração dos encontrados", "sentido": "max", "excecao": true, "responsavel": "Produto (Nico)", "motivo": "Mesmo número com nome sem nenhuma palavra em comum. O registro antigo fica como está." },
+    "novos": { "limite": 0.1, "unidade": "fração da base", "sentido": "max", "excecao": true, "responsavel": "Produto (Nico)", "motivo": "Muitos novos de uma vez podem ser números lidos errado." },
+    "ausentes_novos": { "limite": 0.1, "unidade": "fração da base", "sentido": "max", "excecao": true, "responsavel": "Produto (Nico)", "motivo": "Muita gente sumindo de uma vez. Ausência não é cancelamento: ninguém é apagado, só marcado." },
+    "perdidos": { "limite": 0, "unidade": "registros", "sentido": "max", "excecao": false, "responsavel": "Produto (Nico)", "motivo": "Nenhum registro some da base, a não ser por pedido de exclusão." },
+    "contatos_expostos": { "limite": 0, "unidade": "ocorrências", "sentido": "max", "excecao": false, "responsavel": "Produto (Nico)", "motivo": "E-mail ou telefone nunca entram nos arquivos públicos." }
+  }
+}

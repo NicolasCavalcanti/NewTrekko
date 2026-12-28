@@ -108,7 +108,7 @@ export async function tratar(req: Request): Promise<Response> {
     if (!b.tipo || !Object.hasOwn(REGRAS, b.tipo) || typeof b.campos !== 'object' || !b.campos) return json({ ok: false, code: 'invalido' }, 400);
     if (b._honey) return json({ ok: true });
     const { campos, erros } = validar(b.tipo, b.campos);
-    if (Object.keys(erros).length) return json({ ok: false, code: 'invalido', campos: erros }, 400);
+    if (Object.keys(erros).length) return json({ ok: false, code: 'validacao', campos: erros }, 400);
     const r = await rpc('svc_form_submit', {
       p_tipo: b.tipo, p_nome: campos.nome ?? campos.nome_completo, p_email: campos.email, p_assunto: assunto(b.tipo, campos), p_campos: campos,
       p_pagina: String(b.pagina ?? ''), p_ip: (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim(), p_agente: req.headers.get('user-agent') ?? '',

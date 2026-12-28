@@ -36,7 +36,7 @@ if (secao) {
       for (const e of lista) {
         const li = document.createElement('li'); li.className = 'item';
         const a = document.createElement('a'); a.href = `/expedicao/?id=${e.id}`; a.textContent = e.titulo || e.trilha; a.style.fontWeight = '600';
-        const p = document.createElement('p'); p.textContent = `${new Date(e.inicio).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}, com ${e.guia}. ${e.vagas > 0 ? `${e.vagas} vagas` : 'Lotada'}.`;
+        const p = document.createElement('p'); p.textContent = `${new Date(e.inicio).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}, com ${e.guia}. ${e.vagas > 0 ? `${e.vagas} ${e.vagas === 1 ? 'vaga' : 'vagas'}` : 'Lotada'}.`;
         li.append(a, p); ul.append(li);
       }
       secao.replaceChildren(h, ul); secao.hidden = false;

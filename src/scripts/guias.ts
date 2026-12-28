@@ -1,7 +1,7 @@
-import { categorias, dataCurta, el, hojeIso, json, link, nomeProprio, norm } from './guias-comum';
+import { categorias, dataCurta, el, emDia, json, link, nomeProprio, norm, nota } from './guias-comum';
 import { evento } from './medicao';
 
-type Linha = [string, string, string, string, number, number, number];
+type Linha = [string, string, string, string, number, number, number, string?];
 const POR_VEZ = 24;
 const form = document.getElementById('busca-guias') as HTMLFormElement;
 const campo = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
@@ -9,7 +9,6 @@ const uf = form.elements.namedItem('uf') as HTMLSelectElement;
 const lista = document.getElementById('guias-lista')!, aviso = document.getElementById('guias-aviso')!;
 const mais = document.getElementById('guias-mais')!, cidades = document.getElementById('guias-cidades')!;
 const cache = new Map<string, Promise<Linha[]>>();
-const hoje = hojeIso();
 let achados: Linha[] = [], vistos = 0, pedido = 0;
 
 const nomeUf = () => uf.options[uf.selectedIndex]!.text;
@@ -25,9 +24,9 @@ function preencherCidades(g: Linha[]) {
   cidades.replaceChildren(...[...new Set(g.map((x) => x[2]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')).map((c) => { const o = el('option'); o.value = c; return o; }));
 }
 function item(x: Linha) {
-  const li = el('li'), h = el('h3'), ok = x[3] >= hoje;
+  const li = el('li'), h = el('h3'), ok = emDia(x);
   const a = link(`/guia/?n=${x[1].replace(/\D/g, '')}`, nomeProprio(x[0])); a.rel = 'nofollow'; h.append(a);
-  li.append(h, el('p', 'suave', x[2] ? `${x[2]} (${uf.value})` : nomeUf()), el('p', ok ? 'valido' : 'vencido', `${ok ? 'Registro válido até' : 'Registro vencido em'} ${dataCurta(x[3])}`));
+  li.append(h, el('p', 'suave', x[2] ? `${x[2]} (${uf.value})` : nomeUf()), el('p', ok ? 'valido' : 'vencido', `${x[7] ? nota(x[7]) : `${ok ? 'Registro válido até' : 'Registro vencido em'} ${dataCurta(x[3])}`}`));
   const c = categorias(x[4], x[5]);
   if (c.length) li.append(el('p', 'pequeno suave', c.join(', ')));
   return li;
@@ -54,9 +53,9 @@ async function buscar(gravar: boolean) {
   if (este !== pedido) return;
   preencherCidades(g);
   const c = norm(campo('cidade').value), q = norm(nome), k = Number(campo('categoria').value) || 0, validos = campo('validos').checked;
-  achados = g.filter((x) => (!validos || x[3] >= hoje) && (!k || x[4] & k) && (!c || norm(x[2]).startsWith(c))
+  achados = g.filter((x) => (!validos || emDia(x)) && (!k || x[4] & k) && (!c || norm(x[2]).startsWith(c))
     && (!q || (num.length >= 5 ? x[1].replace(/\D/g, '').includes(num) : norm(x[0]).includes(q))))
-    .sort((a, b) => b[6] - a[6] || Number(b[3] >= hoje) - Number(a[3] >= hoje) || (b[4] & 4) - (a[4] & 4) || a[0].localeCompare(b[0], 'pt-BR'));
+    .sort((a, b) => b[6] - a[6] || Number(emDia(b)) - Number(emDia(a)) || (b[4] & 4) - (a[4] & 4) || a[0].localeCompare(b[0], 'pt-BR'));
   vistos = 0;
   const onde = `${c ? `${campo('cidade').value.trim()}, ` : ''}${nomeUf()}`;
   aviso.textContent = achados.length ? `${achados.length.toLocaleString('pt-BR')} ${achados.length === 1 ? 'guia encontrado' : 'guias encontrados'} em ${onde}.`

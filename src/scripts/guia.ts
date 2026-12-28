@@ -1,7 +1,7 @@
 import { UFS } from '../lib/formato';
-import { categorias, dataCurta, el, hojeIso, json, link, nomeProprio } from './guias-comum';
+import { categorias, dataCurta, el, hojeIso, json, link, nomeProprio, nota } from './guias-comum';
 
-type Perfil = [string, string, string, string, number, number, number, string];
+type Perfil = [string, string, string, string, number, number, number, string, string?];
 const titulo = document.getElementById('guia-nome')!, aviso = document.getElementById('guia-aviso')!, dados = document.getElementById('guia-dados')!;
 const num = (new URLSearchParams(location.search).get('n') ?? '').replace(/\D/g, '').slice(0, 14);
 
@@ -33,16 +33,17 @@ async function abrir() {
   let j: Record<string, Perfil>;
   try { j = await json(`/data/guia/${Number(num) % 97}.json`); } catch { return falha('Não foi possível abrir o registro', 'Confira sua conexão e recarregue a página.'); }
   // O zero à esquerda some em parte dos registros antigos: tenta como veio, sem zeros e com 11 dígitos
-  const g = j[num] ?? j[num.replace(/^0+/, '')] ?? j[num.padStart(11, '0')];
+  const chave = [num, num.replace(/^0+/, ''), num.padStart(11, '0'), num.padStart(14, '0')].find((k) => j[k]) ?? '', g = j[chave];
   if (!g) return falha('Registro não encontrado', `O número ${num} não está na cópia da base do CADASTUR que o Trekko usa. Ele pode ser novo, ter sido corrigido ou removido a pedido.`);
-  const [nome, uf, cidade, validade, bits, motorista, verificado, original] = g;
-  const ok = validade >= hojeIso(), proprio = nomeProprio(nome);
+  const [nome, uf, cidade, validade, bits, motorista, verificado, original, aus] = g;
+  const ok = validade >= hojeIso() && !aus, proprio = nomeProprio(nome);
   titulo.textContent = proprio; document.title = `${proprio} | Guia de turismo | Trekko`;
   aviso.textContent = `Guia de turismo com cadastro em ${cidade ? `${cidade}, ` : ''}${UFS[uf] ?? uf}.`;
   const dl = el('dl', 'registro');
   const linha = (t: string, v: string, c = '') => { const d = el('div'); d.append(el('dt', '', t), el('dd', c, v)); dl.append(d); };
-  linha('Registro no CADASTUR', original || num);
-  linha('Validade', `${ok ? 'Válido até' : 'Vencido em'} ${dataCurta(validade)}`, ok ? 'valido' : 'vencido');
+  linha('Registro no CADASTUR', original || chave);
+  linha('Validade', `${validade >= hojeIso() ? 'Válido até' : 'Vencido em'} ${dataCurta(validade)}`, ok ? 'valido' : 'vencido');
+  if (aus) linha('Base mais recente', `${nota(aus)}. Isso não quer dizer cancelamento: confira no portal oficial.`, 'vencido');
   const c = categorias(bits, motorista); if (c.length) linha('Categorias', c.join('; '));
   linha('Contato', 'Aparece quando o próprio guia ativa o perfil no Trekko');
   const p = el('p', '', verificado ? 'Perfil ativado pelo próprio guia. Antes de contratar, confira a situação do registro no portal oficial.'
@@ -54,7 +55,7 @@ async function abrir() {
   const dono = el('p'); dono.style.marginTop = '1.5rem';
   dono.append('É você? ', link(`/guias/ativar-perfil/?guia=${num}`, 'Ative o seu perfil de graça'), ' ou ', link(`/remocao-ou-atualizacao-de-dados/?guia=${num}`, 'peça a correção ou a remoção dos dados'), '.');
   dados.replaceChildren(dl, p, acoes, dono); dados.hidden = false;
-  const perfil = await ativado(original || num);
+  const perfil = await ativado(original || chave);
   if (!perfil) return;
   p.textContent = 'Perfil ativado pelo próprio guia, com a titularidade do registro conferida pelo Trekko. Antes de contratar, confira a situação do registro no portal oficial.';
   dl.lastElementChild?.remove(); dl.after(secaoPerfil(perfil));

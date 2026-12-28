@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { iniciarConta } from '../scripts/conta-topo';
 import trilhas from './trilhas-lista';
 import { servicos, type Usuario } from './servicos';
 import { Entrada } from './telas/entrada';
@@ -14,6 +15,7 @@ async function concluir(u: Usuario): Promise<Usuario | null> {
   if (favoritar) u = { ...u, favoritos: await servicos.conta.favorito(favoritar, true) };
   if (voltar) { location.replace(voltar); return null; }
   history.replaceState(null, '', '/perfil/');
+  iniciarConta();
   return u;
 }
 function Perfil() {

@@ -20,7 +20,7 @@ function FormExpedicao({ e, fim }: { e: Expedicao | null; fim: (t: string) => vo
     <Campo nome="titulo" rotulo="Título" maxLength={120} defaultValue={e?.titulo ?? ''} />
     <div class="dupla"><Campo nome="inicio" rotulo="Saída" type="datetime-local" required defaultValue={paraCampo(e?.inicio ?? null)} ajuda="Horário de Brasília." /><Campo nome="fim" rotulo="Volta" type="datetime-local" defaultValue={paraCampo(e?.fim ?? null)} /></div>
     <div class="dupla"><Campo nome="capacidade" rotulo="Vagas" type="number" min={1} max={60} required defaultValue={e?.capacidade ?? 8} /><Campo nome="preco" rotulo="Valor por pessoa (R$)" inputMode="decimal" defaultValue={e?.preco ?? ''} ajuda="Em branco: saída gratuita." /></div>
-    <Campo nome="encontro" rotulo="Ponto de encontro" maxLength={300} defaultValue={e?.encontro ?? ''} ajuda="Só quem reservou vê o ponto exato em Minhas reservas." />
+    <Campo nome="encontro" rotulo="Ponto de encontro" maxLength={300} defaultValue={e?.encontro ?? ''} ajuda="Aparece para quem reservou. Não coloque telefone nem endereço particular." />
     <Campo nome="notas" rotulo="O que está incluído e o que levar" linhas={4} maxLength={2000} defaultValue={e?.notas ?? ''} />
   </Formulario>;
 }

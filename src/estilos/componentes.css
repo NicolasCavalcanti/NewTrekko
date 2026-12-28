@@ -120,6 +120,7 @@
 
 /* Aplicativo (conta, reservas, painel) */
 .app { padding-block: 2rem 0; min-height: 60vh; }
+.app h1 + .chamada { margin-top: .6rem; }
 .app__estreito { max-width: 30rem; margin-inline: auto; }
 .abas { display: flex; gap: .25rem; overflow-x: auto; border-bottom: 1px solid var(--borda); margin-block: 1.5rem; }
 .abas button { background: none; border: 0; border-bottom: 3px solid transparent; padding: .8rem 1rem; white-space: nowrap; cursor: pointer; font-weight: 500; min-height: 2.75rem; }

@@ -12,7 +12,7 @@ function Lista() {
   return <div class="pilha"><h1>Expedições abertas</h1><p class="chamada">Saídas publicadas por guias com conta no Trekko. Quem conduz e responde pela atividade é o guia.</p>
     {r.carregando ? <Carregando /> : r.erro ? <Falha texto={r.erro} tentar={r.recarregar} />
       : !r.v!.length ? <div class="item"><p>Nenhuma expedição aberta neste momento.</p><p>Você pode <a href="/guias/">procurar um guia pelo CADASTUR</a> ou escolher uma <a href="/trilhas">trilha</a>.</p></div>
-      : [...r.v!].sort((a, b) => a.inicio.localeCompare(b.inicio)).map((e) => <article class="item" key={e.id}><h2 style="font-size:var(--t-3)"><a href={`/expedicao/?id=${e.id}`}>{e.titulo ?? e.trilha}</a></h2><p>{dataHora(e.inicio)}, com {e.guia}. {preco(e)}. {e.vagas > 0 ? `${e.vagas} vagas` : 'Lotada'}.</p></article>)}</div>;
+      : [...r.v!].sort((a, b) => a.inicio.localeCompare(b.inicio)).map((e) => <article class="item" key={e.id}><h2 style="font-size:var(--t-3)"><a href={`/expedicao/?id=${e.id}`}>{e.titulo ?? e.trilha}</a></h2><p>{dataHora(e.inicio)}, com {e.guia}. {preco(e)}. {e.vagas > 0 ? `${e.vagas} ${e.vagas === 1 ? 'vaga' : 'vagas'}` : 'Lotada'}.</p></article>)}</div>;
 }
 function Detalhe() {
   const r = useDados(async () => {

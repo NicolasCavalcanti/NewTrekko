@@ -10,6 +10,7 @@ import json
 import re
 import sys
 import threading
+import time
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,6 +21,8 @@ DSN = 'host=/tmp/pgt port=54329 user=postgres dbname=trekko'
 SERVICE_KEY = 'service-role-test-key'
 ANON_KEY = 'anon-test-key'
 FN_URL = 'http://127.0.0.1:54330'
+FORM_URL = 'http://127.0.0.1:54331'
+SENHA = 'teste123'  # vale para qualquer conta do banco local
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 54321
 _sig_cache = {}
 _lock = threading.Lock()
@@ -154,7 +157,11 @@ class H(BaseHTTPRequestHandler):
             if path.startswith('/functions/v1/'):
                 return self.proxy(method, path.replace('/functions/v1', ''), u.query, raw)
             if path == '/auth/v1/user':
-                return self.auth_user()
+                return self.auth_user(raw if method == 'PUT' else None)
+            if path == '/auth/v1/token':
+                return self.auth_token(json.loads(raw or b'{}'))
+            if path == '/auth/v1/logout':
+                return self._send(204, b'')
             if path.startswith('/rest/v1/rpc/'):
                 return self.rpc(path.rsplit('/', 1)[1], raw)
             if path.startswith('/rest/v1/'):
@@ -165,7 +172,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(400, {'code': getattr(e, 'sqlstate', None), 'message': msg, 'details': None, 'hint': None})
 
     def proxy(self, method, path, query, raw):
-        req = urllib.request.Request(FN_URL + path + (('?' + query) if query else ''), data=raw or None, method=method)
+        req = urllib.request.Request((FORM_URL if path.startswith('/formularios') else FN_URL) + path + (('?' + query) if query else ''), data=raw or None, method=method)
         for k in ('Authorization', 'Content-Type', 'apikey', 'asaas-access-token'):
             if self.headers.get(k):
                 req.add_header(k, self.headers.get(k))
@@ -175,11 +182,24 @@ class H(BaseHTTPRequestHandler):
         except urllib.error.HTTPError as e:
             return self._send(e.code, e.read(), e.headers.get('Content-Type', 'application/json'))
 
-    def auth_user(self):
+    def auth_token(self, b):
+        with psycopg.connect(DSN) as conn:
+            row = conn.execute('select id::text, email, raw_user_meta_data from auth.users where lower(email) = lower(%s)', (b.get('email') or '',)).fetchone()
+        if not row or b.get('password') != SENHA:
+            return self._send(400, {'code': 400, 'error_code': 'invalid_credentials', 'msg': 'Invalid login credentials'})
+        exp = int(time.time()) + 3600
+        parte = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip('=')
+        tok = f"{parte({'alg': 'HS256', 'typ': 'JWT'})}.{parte({'sub': row[0], 'email': row[1], 'role': 'authenticated', 'exp': exp})}.{parte({'x': 1})}"
+        return self._send(200, {'access_token': tok, 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': exp, 'refresh_token': 'teste',
+                                'user': {'id': row[0], 'aud': 'authenticated', 'role': 'authenticated', 'email': row[1], 'user_metadata': row[2] or {}, 'app_metadata': {}}})
+
+    def auth_user(self, novo=None):
         c = claims_from(self.headers)
         if not c or not c.get('sub'):
             return self._send(401, {'code': 401, 'msg': 'invalid JWT'})
         with psycopg.connect(DSN) as conn:
+            if novo:
+                conn.execute('update auth.users set raw_user_meta_data = raw_user_meta_data || %s::jsonb where id = %s', (json.dumps(json.loads(novo).get('data') or {}), c['sub']))
             row = conn.execute('select id::text, email, raw_user_meta_data from auth.users where id = %s', (c['sub'],)).fetchone()
         if not row:
             return self._send(401, {'code': 401, 'msg': 'user not found'})
@@ -205,7 +225,7 @@ class H(BaseHTTPRequestHandler):
             with conn.transaction():
                 with_role(conn, c)
                 row = conn.execute(f"select to_jsonb(public.{name}({', '.join(parts)}))", vals).fetchone()
-        return self._send(200, row[0])
+        return self._send(200, json.dumps(row[0], ensure_ascii=False).encode())  # texto também sai como JSON, igual ao PostgREST
 
     def table(self, method, table, params, raw):
         if not re.match(r'^[a-z_]+$', table):

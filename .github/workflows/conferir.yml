@@ -1,0 +1,42 @@
+name: Conferir
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: conferir-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run tipos
+      - run: npm run gerar
+      - run: npx playwright install --with-deps chromium
+      - run: npm run teste:navegador
+  cadastur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r ferramentas/cadastur/requisitos.txt
+      - run: python testes/cadastur/testar.py
+  servidor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: denoland/setup-deno@v2
+      - run: pip install 'psycopg[binary]==3.2.*'
+      - run: PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | tail -1) supabase/testes/rodar.sh
