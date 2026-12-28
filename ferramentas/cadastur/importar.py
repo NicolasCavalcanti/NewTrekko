@@ -18,6 +18,8 @@ import lgpd
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'dados', 'cadastur'))
 PORTAL = 'https://dados.turismo.gov.br'
+CONJUNTO = '04c5fd1e-8816-42fb-b618-73287850829b'  # Prestadores de serviços turísticos - Guia de Turismo
+ORDINAIS = {'primeiro': '1', 'segundo': '2', 'terceiro': '3', 'quarto': '4'}
 UFS = set('AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split())
 # Colunas permitidas. Qualquer outra é ignorada sem ser guardada.
 COLUNAS = {
@@ -25,7 +27,7 @@ COLUNAS = {
     'situacao': (True, ['situacao cadastral', 'situacao']),
     'uf': (True, ['uf', 'sigla uf']),
     'cidade': (True, ['municipio', 'cidade']),
-    'nome': (True, ['nome completo', 'nome fantasia', 'nome', 'razao social']),
+    'nome': (True, ['nome completo', 'nome do responsavel', 'nome fantasia', 'nome', 'razao social']),
     'validade': (True, ['validade do certificado', 'data de validade', 'validade']),
     'categorias': (True, ['categoria', 'categorias']),
     'segmentos': (False, ['segmento', 'segmentos', 'segmento turistico']),
@@ -55,6 +57,7 @@ def pedir(url):
 
 
 def trimestre(texto):
+    for palavra, n in ORDINAIS.items(): texto = re.sub(palavra, n, texto, flags=re.I)
     m = re.search(r'(?<!\d)([1-4])\s*[ºo°]?\s*(?:t|trim|trimestre)\s*(?:de\s*)?(20\d\d)(?!\d)', re.sub(r'[-_./]+', ' ', texto.lower()))
     return f'{m[1]}T{m[2]}' if m else None
 
@@ -63,16 +66,13 @@ def ordem(c): return (int(c[2:]), int(c[0])) if c else (0, 0)
 
 
 def descobrir():
-    q = urllib.parse.urlencode({'q': 'guia de turismo', 'rows': 50})
-    pacotes = json.loads(pedir(f'{PORTAL}/api/3/action/package_search?{q}'))['result']['results']
-    achados = []
-    for p in pacotes:
-        for r in p.get('resources', []):
-            nome = f"{r.get('name') or ''} {os.path.basename(r.get('url') or '')}"
-            c = trimestre(nome)
-            if c and 'guia' in norm(nome) and re.search(r'\.(csv|xlsx?)(\?|$)', r.get('url') or '', re.I): achados.append((ordem(c), c, r['url'], r.get('created') or r.get('last_modified')))
+    recursos = json.loads(pedir(f'{PORTAL}/api/3/action/package_show?id={CONJUNTO}'))['result'].get('resources', [])
+    # Os nomes seguem "Terceiro Trimestre 2026", e o arquivo é sempre "guia-de-turismo.xlsx": quem diz o trimestre é o nome.
+    # Já houve dois envios do mesmo trimestre; vale o publicado por último.
+    achados = [(ordem(c), r.get('created') or '', c, r['url']) for r in recursos
+               if (c := trimestre(f"{r.get('name') or ''}")) and re.search(r'\.(csv|xlsx?)(\?|$)', r.get('url') or '', re.I)]
     if not achados: raise Barrado('o portal não trouxe nenhuma planilha trimestral de guias. O nome dos arquivos pode ter mudado.')
-    _, c, url, em = max(achados)
+    _, em, c, url = max(achados)
     if urllib.parse.urlparse(url).hostname != urllib.parse.urlparse(PORTAL).hostname: raise Barrado('a planilha aponta para fora do portal oficial.')
     return c, url, em
 
@@ -100,7 +100,7 @@ def folhas(caminho):
 
 
 def achar_colunas(linha):
-    cab, pos = [norm(c) for c in linha], {}
+    cab, pos = [norm(str(c or '').replace('(s)', '')) for c in linha], {}
     for campo, (_, nomes) in COLUNAS.items():
         for n in nomes:
             if cab.count(n) == 1: pos[campo] = cab.index(n); break
@@ -167,7 +167,11 @@ def carregar(raiz):
     pasta = os.path.join(raiz, 'guias')
     for f in sorted(os.listdir(pasta)) if os.path.isdir(pasta) else []:
         with open(os.path.join(pasta, f), encoding='utf-8') as a:
-            for r in json.load(a): base[lgpd.so_cert(r[1])] = dict(n=r[1], nome=r[0], uf=f[:2].upper(), cidade=r[2], val=r[3], bits=r[4], mot=r[5], ver=r[6], aus=r[7] if len(r) > 7 else '')
+            for r in json.load(a):
+                k = lgpd.so_cert(r[1])
+                # A base antiga tem gente repetida, com e sem o zero inicial: fica o registro de validade mais longa
+                if k in base and base[k]['val'] >= r[3]: continue
+                base[k] = dict(n=r[1], nome=r[0], uf=f[:2].upper(), cidade=r[2], val=r[3], bits=r[4], mot=r[5], ver=r[6], aus=r[7] if len(r) > 7 else '')
     return base
 
 

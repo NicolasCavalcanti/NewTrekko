@@ -53,5 +53,24 @@ python3 ferramentas/cadastur/importar.py --desfazer          # volta à anterior
 ## Estado em 28/12/2026
 
 - Publicados: 56.188 registros. O trimestre de origem não foi registrado pela importação antiga, e o site diz isso.
-- Testado com pessoas inventadas: 34 casos, entre eles arquivo vazio, coluna faltando, repetição do mesmo arquivo, desfazer e exclusão.
-- **Ainda não rodou com a planilha real do 3T2026**, publicada em 03/12/2026. Falta acesso ao portal e o registro da Central LGPD.
+- Testado com pessoas inventadas: 36 casos, entre eles arquivo vazio, coluna faltando, repetição do mesmo arquivo, desfazer e exclusão.
+- **Falta gravar o 3T2026.** Depende só do registro da Central LGPD.
+
+### Ensaio de leitura do 3T2026
+
+Feito em 28/12/2026 com a planilha real (publicada em 03/12/2026, 6,1 MB), só na memória. Não consultou o registro de exclusão, por isso nada foi gravado; os totais finais podem cair com as exclusões.
+
+| Medida | Resultado | Limite |
+|---|---:|---:|
+| Linhas lidas (45.004 de pessoa física e 2.300 de jurídica) | 47.304 | mínimo 30.000 |
+| Número, UF ou validade inválidos | 0 | 0,5%, 0,2% e 0,5% |
+| Números repetidos, para revisão | 3 | 0,1% |
+| Encontrados na base atual | 42.120 | |
+| Deles, com algum dado atualizado | 8.257 | |
+| Mesmo número, nome sem palavra em comum | 0 | 0,2% |
+| Novos | 5.178 (9,2%) | 10% |
+| Ausentes com certificado ainda na validade | 390 (0,7%) | 10% |
+| Total da base depois | 61.365 | |
+| Segunda leitura da mesma planilha | nenhuma mudança | |
+
+O ensaio achou três defeitos que os dados inventados escondiam, já corrigidos e com teste: o portal chama os arquivos de "Terceiro Trimestre 2026", as colunas vêm como "Categoria(s)" e "Segmento(s)", e a aba de pessoa jurídica traz "Nome do Responsável". A base atual também tem um guia em dobro, com e sem o zero inicial; a carga mantém o registro de validade mais longa.

@@ -106,13 +106,20 @@ try:
     t('datas impossíveis são recusadas', importar.data('31/02/2027') is None and importar.data('1899-01-01') is None and importar.data('05/03/2027') == '2027-03-05')
 
     # ── Origem ──
-    res = lambda *n: json.dumps({'result': {'results': [{'resources': [{'name': x, 'url': f'https://dados.turismo.gov.br/a/{x}.xlsx'} for x in n]}]}}).encode()
-    with mock.patch.object(importar, 'pedir', return_value=res('guia-de-turismo-4-trimestre-2025', 'guia-de-turismo-3-trimestre-2026', 'agencia-4-trimestre-2026', 'guia-de-turismo-2-trimestre-2026')): t('escolhe o trimestre mais novo de guias', importar.descobrir()[0] == '3T2026')
-    with mock.patch.object(importar, 'pedir', return_value=res('guia-de-turismo-3-trimestre-2026').replace(b'dados.turismo.gov.br/a', b'outro.site/a')):
+    # Nomes e cabeçalhos copiados do portal em 28/12/2026, na planilha do 3º trimestre
+    res = lambda *n: json.dumps({'result': {'resources': [{'name': x, 'created': f'2026-12-{i + 1:02d}', 'url': f'https://dados.turismo.gov.br/a{i}/guia-de-turismo.xlsx'} for i, x in enumerate(n)]}}).encode()
+    com = lambda b: mock.patch.object(importar, 'pedir', return_value=b)
+    with com(res('2015', 'Terceiro Trimestre 2026', 'Quarto Trimestre de 2025', 'Primeiro trimestre de 2024', 'Segundo Trimestre 2026')): t('escolhe o trimestre mais novo', importar.descobrir()[0] == '3T2026')
+    with com(res('Quarto Trimestre 2024', 'Quarto Trimestre de 2024')): t('trimestre reenviado: vale o último', '/a1/' in importar.descobrir()[1])
+    with com(res('Terceiro Trimestre 2026').replace(b'dados.turismo.gov.br/a', b'outro.site/a')):
         try: importar.descobrir(); x = False
         except SystemExit as e: x = 'fora do portal' in str(e)
     t('endereço fora do portal é recusado', x)
-    with mock.patch.object(importar, 'pedir', return_value=res('guia-de-turismo-3-trimestre-2026')): c, s = rodar(r3, '--baixar'); t('sem trimestre novo, avisa e sai', c == 3 and 'Sem novidade' in s, s)
+    pf = ['Atividade Turística', 'Situação Cadastral', 'UF', 'Município', 'Nome Completo', 'Telefone Comercial', 'E-mail Comercial', 'Website', 'Número do Certificado', 'Validade do Certificado', 'Idiomas', 'Município de Atuação', 'Categoria(s)', 'Segmento(s)', 'Guia Motorista']
+    pj = ['Atividade Turística', 'Situação Cadastral', 'Situação da Atividade', 'Situação Trâmite', 'UF', 'Município', 'Nome do Responsável', 'E-mail Institucional', *pf[5:]]
+    faltam = [k for cab in (pf, pj) for k, (o, _) in importar.COLUNAS.items() if k not in importar.achar_colunas(cab)]
+    t('cabeçalhos reais das abas PF e PJ são reconhecidos', not faltam and importar.achar_colunas(pf)['cidade'] == 3 and importar.achar_colunas(pj)['nome'] == 6, faltam)
+    with com(res('Terceiro Trimestre 2026')): c, s = rodar(r3, '--baixar'); t('sem trimestre novo, avisa e sai', c == 3 and 'Sem novidade' in s, s)
     t('nenhuma planilha fica para trás', not [x for x in os.listdir(tempfile.gettempdir()) if x.startswith('cadastur-')])
 finally: shutil.rmtree(tmp, ignore_errors=True)
 print(f'\n{total - falhas} de {total} passaram'); sys.exit(bool(falhas))
