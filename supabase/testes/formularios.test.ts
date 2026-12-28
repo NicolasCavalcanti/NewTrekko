@@ -51,6 +51,10 @@ Deno.test({ name: 'formularios', sanitizeOps: false, sanitizeResources: false, a
   await t.step('corpo grande, JSON quebrado e tipo desconhecido', async () => { igual((await enviar('x'.repeat(41000))).status, 413); igual((await enviar('{')).status, 400); igual((await enviar({ tipo: 'inventado', campos: {} })).status, 400); });
   await t.step('Resend fora do ar: a mensagem fica gravada e a pessoa vê sucesso', async () => { const n = emails.length; resposta = 500; igual((await enviar(contato())).status, 200); await ate(() => emails.length > n); resposta = 200; });
   await t.step('saúde não expõe dados pessoais', async () => { const j = await (await tratar(new Request('http://x/formularios/saude'))).json(); igual(Object.keys(j).sort(), ['avisosDesistidos', 'avisosPendentes', 'ligado', 'mensagens', 'ok', 'resend', 'ultimaMensagem', 'ultimas24h', 'ultimoAviso']); });
+  await t.step('preço escrito à mão vale na página o mesmo que no Pix', async () => {
+    const { valorDoPreco } = await import('../../src/lib/formato.ts'), { casos } = JSON.parse(await Deno.readTextFile(new URL('./precos.json', import.meta.url)));
+    for (const [texto, valor] of casos) igual(valorDoPreco(texto), valor ?? 0, texto);
+  });
   await new Promise((r) => setTimeout(r, 300));
   await srv.shutdown();
 } });

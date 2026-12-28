@@ -26,5 +26,12 @@ export function ancora(t: string): string {
 export function minutosDeLeitura(texto: string): number {
   return Math.max(1, Math.round(texto.split(/\s+/).length / 210));
 }
+/** Preço digitado à mão. Mesma regra de billing.price_value, no banco: o que a página mostra é o que o Pix cobra. */
+export function valorDoPreco(p: string | null): number {
+  let t = (p ?? '').replace(/[^\d.,]/g, '');
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  return Math.round(Number(t) * 100) / 100 || 0;
+}
 export const juntar = (itens: string[]) =>
   itens.length < 2 ? (itens[0] ?? '') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`;
