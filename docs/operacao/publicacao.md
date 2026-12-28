@@ -15,7 +15,7 @@ Quem decide: Produto (Nico). Quem executa: quem tem acesso de escrita ao GitHub.
 
 - [ ] Prévia lida no celular e no computador
 - [ ] Cópia do banco e comparação de `forms` e da função ([passos](banco-e-funcoes.md))
-- [ ] Migrações 008 e 009 aplicadas e primeiro administrador criado
+- [x] Migrações 008 e 009 aplicadas e primeiro administrador criado
 - [ ] Segredos `LGPD_REGISTRO` e `LGPD_CHAVE` no GitHub
 - [ ] Ambiente `producao` em Settings, Environments, com aprovação de uma pessoa
 - [ ] Pull request 214 aprovado e juntado na `main` com "Squash and merge"
