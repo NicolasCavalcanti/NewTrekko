@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { defineConfig } from 'astro/config';
 
 const homologacao = process.env.TREKKO_AMBIENTE === 'homologacao';
@@ -12,7 +13,20 @@ if (homologacao && proprio?.url === producao.url) throw new Error('A homologaç�
 const simulado = homologacao && !proprio;
 const banco = simulado ? { url: '', chave: '' } : proprio ?? producao;
 
+// Arquivo lido por Netlify e Cloudflare Pages: lá os endereços aposentados viram 301. O GitHub Pages ignora e usa as páginas de passagem.
+// O "!" só existe na Netlify (homologação), onde a página de passagem teria prioridade sobre a regra.
+const redirecionamentos = {
+  name: 'redirecionamentos',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      const { regras } = JSON.parse(fs.readFileSync(new URL('./dados/redirecionamentos.json', import.meta.url), 'utf8'));
+      fs.writeFileSync(new URL('_redirects', dir), regras.map((r) => `${r.de} ${r.para} 301${homologacao ? '!' : ''}\n`).join(''));
+    },
+  },
+};
+
 export default defineConfig({
+  integrations: [redirecionamentos],
   site: 'https://www.trekko.com.br',
   // "preserve" mantém os endereços que já existem: /trilhas e /blog são arquivos
   // (trilhas.html, blog.html) e as demais páginas são pastas com index.html.

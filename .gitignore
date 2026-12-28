@@ -19,3 +19,4 @@ dados/cadastur/.manifesto-anterior.json
 __pycache__/
 dist-*/
 .netlify/
+*.whl
