@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import FiltroTrilhas from '../componentes/FiltroTrilhas.astro';
+---
+<Base tipo="erro" caminho="/404" titulo="Página não encontrada" descricao="O endereço não existe ou mudou. Procure uma trilha, um guia ou um artigo no Trekko.">
+  <script is:inline slot="cabeca">
+    /* Endereços do site antigo que dependem de número ou parâmetro */
+    (function(){var p=location.pathname,q=location.search,h=location.hash,m;
+      if(/(^|[#&])type=recovery(&|$)/.test(h))return location.replace('/redefinir-senha/'+h);
+      if(m=p.match(/^\/guia\/(\d+)\/?$/))return location.replace('/guia/?n='+m[1]);
+      if(m=p.match(/^\/expedicao\/(\d+)\/?$/))return location.replace('/expedicao/?id='+m[1]+(q?'&'+q.slice(1):'')+h);
+      if(p==='/blog/'||p==='/trilhas/')return location.replace(p.slice(0,-1)+q+h);
+      if(/\.html$/.test(p)&&p!=='/404.html')location.replace(p.replace(/(index)?\.html$/,'')+q+h)})();
+  </script>
+  <div class="caixa secao">
+    <div class="prosa coluna"><h1>Não achamos esta página</h1><p>O endereço pode ter mudado ou ter sido digitado errado. Procure a trilha por aqui, ou siga para a <a href="/guias/">busca de guias</a> ou o <a href="/blog">blog</a>.</p></div>
+    <div style="margin-top:2rem"><FiltroTrilhas id="busca-erro" classe="filtro--areia" /></div>
+    <p style="margin-top:1.5rem">Chegou aqui por um link do próprio Trekko? <a href="/contato/">Avise a equipe</a>.</p>
+  </div>
+</Base>

@@ -1,0 +1,40 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Migalhas from '../../../componentes/Migalhas.astro';
+import Perguntas from '../../../componentes/Perguntas.astro';
+import Produtos from '../../../componentes/Produtos.astro';
+import { equipamentos, produtos, type EquipamentoT } from '../../../lib/conteudo';
+import { renderizar } from '../../../lib/markdown';
+import { dataPorExtenso } from '../../../lib/formato';
+import { absoluto, SITE } from '../../../lib/site';
+export const getStaticPaths = () => equipamentos.map((e) => ({ params: { caminho: e.caminho.replace(/^\/equipamentos\/|\/$/g, '') }, props: { e } }));
+const { e } = Astro.props as { e: EquipamentoT };
+const doc = renderizar(e.corpo);
+const chave = e.caminho.replace(/^\/equipamentos\/|\/$/g, '');
+const lista = e.tipo === 'categoria' ? (produtos.porCategoria[chave] ?? []) : [];
+const temAfiliado = lista.length > 0 || doc.html.includes('rel="sponsored');
+const saude = /socorros/.test(chave);
+const jaAvisa = /afiliad/i.test(e.corpo.slice(0, 700));
+const secoes = doc.secoes.filter((s) => s.nivel === 2);
+---
+<Base tipo="equipamento" secao="equipamentos" caminho={e.caminho} titulo={e.seo.titulo} descricao={e.seo.descricao} ogTipo="article"
+  dados={[{ '@type': 'Article', headline: e.titulo, description: e.seo.descricao, inLanguage: 'pt-BR', ...(e.atualizado && { dateModified: e.atualizado }), author: { '@type': 'Organization', name: 'Equipe Trekko', url: absoluto('/politica-editorial/') }, publisher: { '@id': `${SITE.url}/#organization` }, mainEntityOfPage: absoluto(e.caminho) }]}>
+  <div class="caixa">
+    <Migalhas itens={[{ nome: 'Equipamentos', url: '/equipamentos/' }, { nome: e.titulo, url: e.caminho }]} />
+    <header class="cabeca coluna"><h1>{e.titulo}</h1><p class="cabeca__chamada">{e.chamada}</p>
+      <p class="meta"><span>Por <a href="/politica-editorial/">Equipe Trekko</a></span>{e.atualizado && <span>Atualizado em {dataPorExtenso(e.atualizado)}</span>}{e.tipo !== 'metodo' && <a href="/equipamentos/como-escolhemos/">Como escolhemos</a>}</p></header>
+    {temAfiliado && !jaAvisa && <div class="aviso aviso--info coluna" style="margin-bottom:2rem"><p>Os botões de compra são links de afiliado. Como Associado Amazon, o Trekko ganha com compras qualificadas, sem custo a mais para você. Não testamos os modelos em campo. <a href="/divulgacao-de-afiliados/">Saiba mais</a>.</p></div>}
+    {saude && <div class="aviso coluna" style="margin-bottom:2rem"><p><strong>Informação geral, sem revisão de profissional de saúde.</strong> Não substitui curso nem atendimento. Em emergência, ligue 192 (SAMU) ou 193 (Bombeiros).</p></div>}
+    <div class="duas">
+      <div>
+        <div class="prosa coluna" set:html={doc.html} />
+        {lista.length > 0 && <Produtos produtos={lista} revisado={produtos.revisado} />}
+        <div class="coluna"><Perguntas perguntas={e.perguntas} /></div>
+      </div>
+      <aside class="lateral">
+        {secoes.length > 2 && <nav class="bloco indice" aria-label="Nesta página"><h2>Nesta página</h2><ol>{secoes.map((s) => <li><a href={`#${s.id}`}>{s.titulo}</a></li>)}{lista.length > 0 && <li><a href="#modelos">Modelos para comparar</a></li>}</ol></nav>}
+        {e.relacionados.length > 0 && <div class="bloco"><h2>Leia também</h2><ul>{e.relacionados.map((r) => <li><a href={r.url}>{r.titulo}</a></li>)}</ul></div>}
+      </aside>
+    </div>
+  </div>
+</Base>

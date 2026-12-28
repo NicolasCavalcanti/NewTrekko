@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { trilhas } from '../../lib/conteudo';
+const lista = JSON.stringify(trilhas.map((t) => ({ id: t.id, nome: t.nome, uf: t.uf, url: t.url }))).replace(/</g, '\\u003c');
+---
+<Base tipo="conta" secao="conta" caminho="/perfil/" titulo="Minha conta" descricao="Entre na sua conta do Trekko para salvar trilhas, reservar expedições e, se você é guia, publicar saídas.">
+  <div class="caixa app">
+    <div id="app"><p class="carregando" role="status">Carregando…</p></div>
+    <noscript><p>Esta parte do site precisa de JavaScript, porque usa a sua conta. As <a href="/trilhas">trilhas</a>, os <a href="/blog">artigos</a> e as páginas de <a href="/contato/">contato</a> funcionam sem ele.</p></noscript>
+  </div>
+  <script type="application/json" id="trilhas-lista" set:html={lista} />
+  <script>import '../../app/perfil.tsx';</script>
+</Base>

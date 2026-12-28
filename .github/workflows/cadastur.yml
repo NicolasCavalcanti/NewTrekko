@@ -1,0 +1,59 @@
+# Toda segunda, 6h de Brasília, confere se saiu planilha nova do Cadastur. Achando, abre um pull request com a base nova.
+# Nada vai ao ar por aqui: depois de aprovar o pull request, rode "Publicar".
+name: Cadastur
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+    inputs:
+      excecao:
+        description: 'Aceitar uma regra estourada, no formato regra=motivo'
+        required: false
+      so_supressao:
+        description: 'Só retirar quem entrou no registro de exclusão'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: cadastur
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r ferramentas/cadastur/requisitos.txt
+      - run: python testes/cadastur/testar.py
+      - name: Importar
+        id: carga
+        env:
+          REGISTRO: ${{ secrets.LGPD_REGISTRO }}
+          CHAVE: ${{ secrets.LGPD_CHAVE }}
+          EXCECAO: ${{ inputs.excecao }}
+          SO_SUPRESSAO: ${{ inputs.so_supressao }}
+        run: |
+          d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+          printf '%s' "$REGISTRO" > "$d/r"; printf '%s' "$CHAVE" > "$d/c"
+          args=(--gravar --resumo "$RUNNER_TEMP/resumo.md")
+          if [ "$SO_SUPRESSAO" = true ]; then args+=(--so-supressao); else args+=(--baixar); fi
+          [ -n "$EXCECAO" ] && args+=(--excecao "$EXCECAO")
+          set +e
+          LGPD_REGISTRO="$d/r" LGPD_CHAVE="$d/c" python ferramentas/cadastur/importar.py "${args[@]}"; c=$?
+          set -e
+          [ -f "$RUNNER_TEMP/resumo.md" ] && cat "$RUNNER_TEMP/resumo.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ $c = 3 ]; then echo 'Sem novidade.' >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          touch "$RUNNER_TEMP/resumo.md"
+          [ $c = 0 ] && echo 'mudou=sim' >> "$GITHUB_OUTPUT"
+          exit $c
+      - name: Abrir pull request
+        if: steps.carga.outputs.mudou == 'sim'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          b="dados/cadastur-$(date +%Y%m%d-%H%M)"
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$b"; git add dados/cadastur; git commit -qm 'Atualiza a base do Cadastur'; git push -u origin "$b"
+          gh pr create --title 'Atualiza a base do Cadastur' --body-file "$RUNNER_TEMP/resumo.md" --base main --head "$b"

@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import FiltroTrilhas from '../componentes/FiltroTrilhas.astro';
+import CartaoTrilha from '../componentes/CartaoTrilha.astro';
+import CartaoArtigo from '../componentes/CartaoArtigo.astro';
+import Epocas from '../componentes/Epocas.astro';
+import Imagem from '../componentes/Imagem.astro';
+import { SITE } from '../lib/site';
+import { foto, creditoHtml } from '../lib/fotos';
+import { trilhas, artigos, estadosComTrilha, trilhaPorSlug } from '../lib/conteudo';
+import { UFS } from '../lib/formato';
+
+const capa = foto('travessia-serra-fina-2');
+const destaques = ['travessia-vale-do-pati', 'trilha-cotovelo-vertice-itaimbezinho-cambara-do-sul-rs', 'morro-dois-irmaos', 'travessia-lencois-maranhenses', 'vale-da-lua-e-cachoeiras'].map((s) => trilhaPorSlug(s)!);
+const norte = ['RR', 'AM', 'PA', 'AC', 'AP', 'RO', 'TO', 'BA', 'CE', 'MA', 'PE', 'PB', 'RN', 'AL', 'SE', 'PI', 'GO', 'MT', 'MS', 'DF'];
+const g1 = trilhas.filter((t) => norte.includes(t.uf)), g2 = trilhas.filter((t) => !norte.includes(t.uf));
+const primeiros = ['como-comecar-trekking-iniciante', 'o-que-levar-trilha-um-dia', 'guia-cadastur-como-encontrar'].map((s) => artigos.find((a) => a.slug === s)).filter((a) => !!a);
+---
+<Base tipo="home" secao="inicio" caminho="/" titulo="Trekko: trilhas do Brasil com distância, época e guias"
+  descricao={`Escolha entre ${trilhas.length} trilhas em ${estadosComTrilha.length} estados: distância, desnível, água, melhor época, regras de acesso e fontes. Busque guias com registro no CADASTUR.`}
+  dados={[{ '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: `${SITE.url}/`, name: 'Trekko', inLanguage: 'pt-BR', publisher: { '@id': `${SITE.url}/#organization` } }]}>
+  <script is:inline slot="cabeca">
+    /* Links antigos de e-mail de confirmação e de recuperação de senha chegam aqui */
+    (function(){var h=location.hash,q=location.search;
+      if(/(^|[#&])type=recovery(&|$)/.test(h))return location.replace('/redefinir-senha/'+h);
+      if(/(^|[#&])(access_token|error_code)=/.test(h)||/[?&](entrar|cadastrar)=1/.test(q)||/[?&]code=/.test(q))location.replace('/perfil/'+q+h)})();
+  </script>
+  <section class="capa">
+    <Imagem foto={capa} sizes="100vw" prioridade decorativa class="capa__foto" />
+    <div class="caixa"><div class="capa__texto">
+      <h1>O jeito mais simples de viver o trekking no Brasil</h1>
+      <p>São {trilhas.length} trilhas em {estadosComTrilha.length} estados, com distância, desnível, pontos de água, acampamento e a época certa para ir.</p>
+    </div></div>
+    <p class="capa__credito" set:html={creditoHtml(capa)} />
+  </section>
+  <div class="caixa filtro-capa"><FiltroTrilhas id="busca-capa" classe="filtro--solto" /></div>
+
+  <section class="secao"><div class="caixa">
+    <div class="secao__topo"><h2>Comece por estas cinco</h2><a href="/trilhas">Ver as {trilhas.length} trilhas</a></div>
+    <ul class="mosaico">{destaques.map((t, i) => <CartaoTrilha trilha={t} sizes={i ? '(max-width: 560px) 100vw, 280px' : '(max-width: 900px) 100vw, 480px'} />)}</ul>
+  </div></section>
+
+  <section class="secao secao--areia"><div class="caixa">
+    <div class="secao__topo"><div><h2>Quando ir a cada trilha</h2><p style="margin-top:.5rem">Chuva, frio e nível dos rios mudam tudo. As barras mostram os meses indicados na ficha, e a coluna marcada é o mês atual.</p></div></div>
+    <div class="epocas"><Epocas trilhas={g1} legenda="Norte, Nordeste e Centro-Oeste" /><Epocas trilhas={g2} legenda="Sudeste e Sul" /></div>
+  </div></section>
+
+  <section class="secao"><div class="caixa">
+    <h2>Escolha pelo que você quer</h2>
+    <ul class="atalhos" style="margin-top:1rem">
+      <li><a href="/trilhas/para-iniciantes/">Para iniciantes</a></li><li><a href="/trilhas/com-cachoeira/">Com cachoeira</a></li>
+      <li><a href="/trilhas/moderado/">Moderadas</a></li><li><a href="/trilhas/dificil/">Difíceis</a></li>
+      <li><a href="/trilhas/com-guia/">Com guia obrigatório</a></li><li><a href="/trilhas/cerrado/">No Cerrado</a></li>
+      <li><a href="/trilhas/bahia/">{UFS.BA}</a></li><li><a href="/trilhas/mg/">{UFS.MG}</a></li>
+      <li><a href="/trilhas/rio-de-janeiro/">{UFS.RJ}</a></li><li><a href="/trilhas/rio-grande-do-sul/">{UFS.RS}</a></li>
+    </ul>
+  </div></section>
+
+  <section class="secao secao--areia"><div class="caixa duas">
+    <div class="prosa">
+      <h2>Precisa de um guia?</h2>
+      <p>A busca do Trekko usa a base pública do CADASTUR, o cadastro do Ministério do Turismo. Você filtra por estado e cidade, vê a validade do registro e confere no portal oficial antes de contratar.</p>
+      <p>Em algumas áreas o guia é obrigatório. A ficha de cada trilha diz quando, com a fonte.</p>
+      <p class="acoes"><a class="botao" href="/guias/">Buscar guias</a><a class="botao botao--vazado" href="/guias/ativar-perfil/">Sou guia</a></p>
+    </div>
+    <div class="prosa"><h2 style="font-size:var(--t-4)">Antes de sair</h2><p>Avise alguém, leve lanterna e saiba a hora de voltar. O resto está em <a href="/seguranca-em-trilhas/">segurança em trilhas</a>.</p></div>
+  </div></section>
+
+  <section class="secao"><div class="caixa">
+    <div class="secao__topo"><h2>Para preparar a primeira trilha</h2><a href="/blog">Ver o blog</a></div>
+    <ul class="grade grade--3">{primeiros.map((a) => <CartaoArtigo artigo={a} />)}</ul>
+  </div></section>
+  <script>import '../scripts/trilhas.ts';</script>
+</Base>

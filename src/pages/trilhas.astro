@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Migalhas from '../componentes/Migalhas.astro';
+import FiltroTrilhas from '../componentes/FiltroTrilhas.astro';
+import CartaoTrilha from '../componentes/CartaoTrilha.astro';
+import { trilhas, estadosComTrilha, destinos } from '../lib/conteudo';
+import { absoluto } from '../lib/site';
+---
+<Base tipo="catalogo" secao="trilhas" caminho="/trilhas" titulo="Trilhas no Brasil: compare por estado, nível e mês"
+  descricao={`${trilhas.length} trilhas em ${estadosComTrilha.length} estados, com distância, desnível, duração e melhor época. Filtre por estado, nível e mês da viagem.`}
+  dados={[{ '@type': 'CollectionPage', name: 'Trilhas no Brasil', url: absoluto('/trilhas'), inLanguage: 'pt-BR', mainEntity: { '@type': 'ItemList', numberOfItems: trilhas.length, itemListElement: trilhas.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.nome, url: absoluto(t.url) })) } }]}>
+  <div class="caixa">
+    <Migalhas itens={[{ nome: 'Trilhas', url: '/trilhas' }]} />
+    <div class="cabeca"><h1>Trilhas no Brasil</h1><p class="cabeca__chamada">{trilhas.length} trilhas em {estadosComTrilha.length} estados, do passeio de uma hora à expedição de uma semana. Filtre e abra a ficha para ver água, acampamento, acesso e regras.</p></div>
+    <FiltroTrilhas classe="filtro--areia" botao="Filtrar" completo />
+    <div class="filtro__estado"><p id="conta-trilhas" role="status">{trilhas.length} trilhas</p><button type="button" id="limpar-trilhas" class="botao botao--texto" hidden>Limpar filtros</button></div>
+    <ul class="grade" id="lista-trilhas">{trilhas.map((t) => <CartaoTrilha trilha={t} titulo="h2" filtravel />)}</ul>
+    <section class="secao"><h2>Trilhas por tema e região</h2><ul class="atalhos" style="margin-top:1rem">{destinos.map((d) => <li><a href={d.caminho}>{d.titulo.replace(/^Trilhas (?=para|com|no|na|em|mod|dif)/, '').replace(/ no Brasil$/, '').replace(/^./, (c) => c.toUpperCase())}</a></li>)}</ul></section>
+  </div>
+  <script>import '../scripts/trilhas.ts';</script>
+</Base>

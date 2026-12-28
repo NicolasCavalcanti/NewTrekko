@@ -1,0 +1,45 @@
+@font-face { font-family: 'Sora'; font-style: normal; font-display: swap; font-weight: 100 800; src: url('@fontsource-variable/sora/files/sora-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations'); }
+/* Medidas próximas às da Sora para o texto não pular quando a fonte carrega. */
+@font-face { font-family: 'Sora Reserva'; src: local('Arial'); size-adjust: 111%; ascent-override: 87%; descent-override: 26%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter Reserva'; src: local('Arial'); size-adjust: 107%; ascent-override: 90%; descent-override: 22.5%; line-gap-override: 0%; }
+
+:root {
+  /* Marca */
+  --floresta: #2d6a4f;
+  --mata: #1b4332;
+  --petroleo: #1e3a5f;
+  --areia: #e7d9c0;
+  --areia-clara: #f8f4eb;
+  --terra: #7c4b2a;
+  /* Apoio */
+  --texto: #26312b;
+  --texto-suave: #55625b;
+  --borda: #d9d6cc;
+  --fundo: #ffffff;
+  --verde-claro: #e6f0ea;
+  --erro: #9b1c1c;
+  --erro-fundo: #fdf0ef;
+  --alerta-fundo: #fbf3df;
+  --alerta-borda: #b7791f;
+  /* Nível da trilha: cor nunca vem sem a palavra */
+  --nivel-easy: #276749;
+  --nivel-moderate: #8a5a00;
+  --nivel-hard: #a23b12;
+  --nivel-expert: #7b1e3a;
+  /* Tipos */
+  --fonte-titulo: 'Sora', 'Sora Reserva', system-ui, sans-serif;
+  --fonte-texto: 'Inter', 'Inter Reserva', system-ui, sans-serif;
+  --t-1: 0.875rem;
+  --t-2: 1rem;
+  --t-3: 1.125rem;
+  --t-4: 1.375rem;
+  --t-5: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
+  --t-6: clamp(1.875rem, 1.3rem + 2.4vw, 2.75rem);
+  /* Ritmo */
+  --e-1: 0.5rem; --e-2: 0.75rem; --e-3: 1rem; --e-4: 1.5rem; --e-5: 2.25rem; --e-6: 3.5rem; --e-7: 5rem;
+  --raio: 10px;
+  --coluna: 720px;
+  --largura: 1160px;
+  --sombra: 0 10px 30px rgb(27 67 50 / 12%);
+}

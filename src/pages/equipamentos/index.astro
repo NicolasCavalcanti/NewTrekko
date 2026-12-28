@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Migalhas from '../../componentes/Migalhas.astro';
+import Imagem from '../../componentes/Imagem.astro';
+import CartaoArtigo from '../../componentes/CartaoArtigo.astro';
+import { equipamentos, pagina, artigos } from '../../lib/conteudo';
+import { renderizar } from '../../lib/markdown';
+const p = pagina('/equipamentos/');
+const cats: [string, string, string, string][] = [
+  ['mochilas', 'Mochilas', 'mochileiros', 'Volume certo para o tempo de trilha, ajuste nas costas e o que pesa no ombro.'],
+  ['botas-e-tenis', 'Botas e tênis', 'tenis-de-trilha', 'Quando o tênis basta, quando a bota compensa e como provar antes de comprar.'],
+  ['lanternas', 'Lanternas', 'travessia-serra-fina-2', 'Lúmens, autonomia e resistência à água para voltar no escuro sem susto.'],
+  ['bastoes-de-caminhada', 'Bastões de caminhada', 'travessia-petropolis-teresopolis-2', 'Um ou dois, alumínio ou carbono, e como regular a altura.'],
+  ['hidratacao', 'Hidratação', 'garrafa-de-agua', 'Garrafa, reservatório e filtro: como levar água e tratar a do caminho.'],
+  ['camping', 'Camping', 'barracas', 'Barraca, saco de dormir e isolante para uma noite seca e quente.'],
+  ['seguranca', 'Segurança', 'bussola-mapa', 'Navegação, sinalização e comunicação para quando o celular não ajuda.'],
+  ['primeiros-socorros', 'Primeiros socorros', 'kit-aberto', 'O que colocar no kit e por que cada item importa.'],
+  ['pets-outdoor', 'Cachorro na trilha', 'cachorro-ao-lado', 'Peitoral, água, patas e as regras de cada parque.'],
+];
+const guias = equipamentos.filter((e) => e.tipo === 'guia' || e.tipo === 'comparativo');
+const doBlog = artigos.filter((a) => a.categoria === 'equipamentos').slice(0, 6);
+---
+<Base tipo="equipamento-indice" secao="equipamentos" caminho="/equipamentos/" titulo={p.seo.titulo} descricao={p.seo.descricao}>
+  <div class="caixa">
+    <Migalhas itens={[{ nome: 'Equipamentos', url: p.caminho }]} />
+    <header class="cabeca"><h1>{p.titulo}</h1><p class="cabeca__chamada">{p.chamada}</p></header>
+    <div class="aviso aviso--info" style="margin-bottom:2rem"><p>Esta seção tem links de afiliado. Como Associado Amazon, o Trekko ganha com compras qualificadas, sem custo a mais para você. <a href="/divulgacao-de-afiliados/">Saiba como funciona</a>.</p></div>
+    <ul class="grade grade--3">{cats.map(([s, n, f, t]) => <li class="cartao"><div class="cartao__foto"><Imagem foto={f} sizes="(max-width: 600px) 100vw, 360px" decorativa /></div><h2><a href={`/equipamentos/${s}/`}>{n}</a></h2><p class="cartao__resumo">{t}</p></li>)}</ul>
+    <section id="guias" style="margin-top:3.5rem" class="coluna prosa"><h2>Guias e comparativos</h2><ul>{guias.map((g) => <li><a href={g.caminho}>{g.titulo}</a><br /><span class="suave">{g.chamada}</span></li>)}</ul></section>
+    <div class="coluna prosa" style="margin-top:3rem" set:html={renderizar(p.corpo).html} />
+    <section style="margin-top:3.5rem"><div class="secao__topo"><h2>Do blog</h2><a href="/blog/equipamentos/">Ver todos</a></div><ul class="grade grade--3">{doBlog.map((a) => <CartaoArtigo artigo={a} />)}</ul></section>
+  </div>
+</Base>

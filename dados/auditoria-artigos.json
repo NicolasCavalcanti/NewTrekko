@@ -1,0 +1,363 @@
+{
+ "revisado": "2026-12-28",
+ "nota": "Decisão editorial por artigo. O build exige uma entrada por artigo publicado. Os marcados com \"saude\" mostram o aviso de informação geral e ficam sem anúncio até haver revisão de profissional identificado.",
+ "decisoes": [
+  "manter",
+  "atualizar",
+  "consolidar",
+  "reescrever",
+  "retirar"
+ ],
+ "artigos": {
+  "10-itens-essenciais-mochila-trekking": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "animais-peconhentos-trilhas-brasileiras": {
+   "decisao": "atualizar",
+   "feito": "Corrigidos o nome da armadeira e o passo a passo; fonte oficial citada.",
+   "responsavel": "Editorial (Nico)",
+   "saude": true,
+   "pendente": "Revisão por profissional de saúde identificado."
+  },
+  "animais-perigosos-trilhas-brasil": {
+   "decisao": "atualizar",
+   "feito": "Contato com Lonomia agora manda ao serviço de saúde; número sem fonte retirado.",
+   "responsavel": "Editorial (Nico)",
+   "saude": true,
+   "pendente": "Revisão por profissional de saúde identificado."
+  },
+  "barraca-trekking-como-escolher": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "bota-ou-tenis-trilha": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "canion-itaimbezinho-guia-completo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "chapada-dos-veadeiros-cerrado-sagrado": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "codigo-lnt-deixar-nenhum-rastro": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "como-comecar-trekking-iniciante": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "como-escolher-tenis-trilha": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)",
+   "consolidarEm": "bota-ou-tenis-trilha",
+   "consolidacao": "proposta: assunto muito próximo; o endereço só muda com redirecionamento e depois de olhar as buscas dos dois no Search Console."
+  },
+  "como-escolher-trilha-segura-brasil": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "como-planejar-trilha-grupo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "como-se-tornar-guia-trekking-cadastur": {
+   "decisao": "atualizar",
+   "feito": "Saíram faixas de diária e crescimento de mercado sem fonte.",
+   "responsavel": "Editorial (Nico)"
+  },
+  "como-usar-bussola-trilha": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "corcovado-floresta-tijuca-trilhas": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "filtro-agua-purificacao-trilha": {
+   "decisao": "atualizar",
+   "feito": "Eficácia de cloro e dióxido de cloro corrigida conforme CDC; percentuais de fabricante retirados.",
+   "responsavel": "Editorial (Nico)",
+   "saude": true,
+   "pendente": "Revisão por profissional de saúde identificado."
+  },
+  "guia-cadastur-como-encontrar": {
+   "decisao": "atualizar",
+   "feito": "Saíram faixas de preço e proporção de pessoas por guia sem fonte.",
+   "responsavel": "Editorial (Nico)"
+  },
+  "hidratacao-trilha-quantos-litros": {
+   "decisao": "atualizar",
+   "feito": "Saiu \"beba independente da sede\"; alerta de sódio baixo; eficácia do cloro corrigida.",
+   "responsavel": "Editorial (Nico)",
+   "saude": true,
+   "pendente": "Revisão por profissional de saúde identificado."
+  },
+  "hipotermia-trilha-prevencao-tratamento": {
+   "decisao": "atualizar",
+   "feito": "Saiu a orientação de exercício; aquecimento do tronco e reanimação conforme CDC.",
+   "responsavel": "Editorial (Nico)",
+   "saude": true,
+   "pendente": "Revisão por profissional de saúde identificado."
+  },
+  "ilha-do-mel-trilhas-parana": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "kit-primeiros-socorros-trilha": {
+   "decisao": "atualizar",
+   "feito": "Alinhado ao artigo de picadas; remédios só com orientação.",
+   "responsavel": "Editorial (Nico)",
+   "saude": true,
+   "pendente": "Revisão por profissional de saúde identificado."
+  },
+  "melhor-epoca-trilhas-brasil": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "melhores-parques-nacionais-trekking-brasil": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "melhores-trilhas-minas-gerais": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "melhores-trilhas-parana": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "melhores-trilhas-rs-canyons": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "melhores-trilhas-serra-da-mantiqueira": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "mochila-ideal-trilhas-1-2-3-dias": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "monte-roraima-guia-completo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "o-que-e-trekking-diferenca-caminhada": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "o-que-fazer-se-perder-em-trilha": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "o-que-levar-mochila-trilha-lista-completa": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "o-que-levar-trilha-um-dia": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "orientacao-sem-gps-trilha": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)",
+   "consolidarEm": "como-usar-bussola-trilha",
+   "consolidacao": "proposta: assunto muito próximo; o endereço só muda com redirecionamento e depois de olhar as buscas dos dois no Search Console."
+  },
+  "pedra-do-bau-guia-completo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "pico-da-bandeira-guia-completo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "planejamento-primeira-trilha-longa": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "planejamento-trilha-longo-curso-passo-a-passo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "por-que-contratar-guia-cadastur": {
+   "decisao": "atualizar",
+   "feito": "Saíram faixas de preço sem fonte.",
+   "responsavel": "Editorial (Nico)",
+   "consolidarEm": "guia-cadastur-como-encontrar",
+   "consolidacao": "proposta: assunto muito próximo; o endereço só muda com redirecionamento e depois de olhar as buscas dos dois no Search Console."
+  },
+  "preparo-fisico-trekking": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "previsao-tempo-trilha-como-usar": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "primeiros-socorros-em-trilhas": {
+   "decisao": "atualizar",
+   "feito": "Saiu a afirmação de que os guias têm treinamento; conduta de insolação corrigida.",
+   "responsavel": "Editorial (Nico)",
+   "saude": true,
+   "pendente": "Revisão por profissional de saúde identificado."
+  },
+  "quando-obrigatorio-guia-trilhas-brasil": {
+   "decisao": "atualizar",
+   "feito": "Saíram a promessa de \"total segurança\" e a afirmação genérica sobre seguro.",
+   "responsavel": "Editorial (Nico)"
+  },
+  "quanto-custa-contratar-guia-trekking-brasil": {
+   "decisao": "reescrever",
+   "feito": "Saiu a tabela de preços sem fonte; entrou o método para comparar orçamentos.",
+   "responsavel": "Editorial (Nico)"
+  },
+  "seguranca-trilha-regras": {
+   "decisao": "atualizar",
+   "feito": "Conduta de insolação e hipotermia corrigida.",
+   "responsavel": "Editorial (Nico)",
+   "saude": true,
+   "pendente": "Revisão por profissional de saúde identificado."
+  },
+  "sistema-camadas-roupa-trekking": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "torcao-tornozelo-trilha-tratamento": {
+   "decisao": "atualizar",
+   "feito": "Saiu a sugestão de seguir andando com lesão moderada.",
+   "responsavel": "Editorial (Nico)",
+   "saude": true,
+   "pendente": "Revisão por profissional de saúde identificado."
+  },
+  "travessia-petropolis-teresopolis-guia-completo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "travessia-serra-fina-mantiqueira": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trekking-com-cachorro-guia-completo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trekking-criancas-guia-completo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trilha-com-cachorro-regras": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)",
+   "consolidarEm": "trekking-com-cachorro-guia-completo",
+   "consolidacao": "proposta: assunto muito próximo; o endereço só muda com redirecionamento e depois de olhar as buscas dos dois no Search Console."
+  },
+  "trilha-da-costa-verde-rj": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trilha-guiada-vs-trilha-solo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trilhas-amazonas-floresta-amazonica": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trilhas-chapada-araripe-ceara": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trilhas-chapada-diamantina": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trilhas-espirito-santo-guia-completo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trilhas-faceis-rio-de-janeiro": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trilhas-faceis-sao-paulo": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trilhas-goias-alto-paraiso": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)",
+   "consolidarEm": "chapada-dos-veadeiros-cerrado-sagrado",
+   "consolidacao": "proposta: assunto muito próximo; o endereço só muda com redirecionamento e depois de olhar as buscas dos dois no Search Console."
+  },
+  "trilhas-inverno-como-se-preparar": {
+   "decisao": "atualizar",
+   "feito": "Conduta de hipotermia alinhada ao artigo principal.",
+   "responsavel": "Editorial (Nico)",
+   "saude": true,
+   "pendente": "Revisão por profissional de saúde identificado."
+  },
+  "trilhas-nordeste-brasil": {
+   "decisao": "atualizar",
+   "feito": "Saiu \"sol garantido\".",
+   "responsavel": "Editorial (Nico)"
+  },
+  "trilhas-santa-catarina": {
+   "decisao": "manter",
+   "feito": "Conferido na revisão factual de 08/12/2026 e na varredura de 28/12/2026 (números, promessas e superlativos sem fonte).",
+   "responsavel": "Editorial (Nico)"
+  }
+ }
+}

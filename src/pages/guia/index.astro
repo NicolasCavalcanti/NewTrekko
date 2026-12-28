@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Migalhas from '../../componentes/Migalhas.astro';
+import { base } from '../../lib/guias';
+import { dataPorExtenso } from '../../lib/formato';
+---
+<Base tipo="perfil-importado" secao="guias" caminho="/guia/" titulo="Registro de guia de turismo" descricao="Dados do registro de guia de turismo na cópia da base pública do CADASTUR usada pelo Trekko.">
+  <div class="caixa">
+    <Migalhas itens={[{ nome: 'Guias', url: '/guias/' }, { nome: 'Registro', url: '/guia/' }]} />
+    <div class="cabeca"><h1 id="guia-nome">Registro de guia</h1><p id="guia-aviso" role="status" class="cabeca__chamada">Carregando o registro…</p></div>
+    <div id="guia-dados" hidden></div>
+    <p class="pequeno suave" style="margin-top:2rem">Dados da base pública do CADASTUR (Ministério do Turismo), publicados no Trekko em {dataPorExtenso(base.publicadoEm)}{base.competencia && `, referentes ao ${base.competencia}`}.</p>
+    <noscript><p>Esta página precisa de JavaScript. Consulte o registro no <a href="https://cadastur.turismo.gov.br/">portal do CADASTUR</a>.</p></noscript>
+  </div>
+  <script>import '../../scripts/guia.ts';</script>
+</Base>

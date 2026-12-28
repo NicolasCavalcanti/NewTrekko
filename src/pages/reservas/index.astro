@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base tipo="conta" secao="conta" caminho="/reservas/" titulo="Minhas reservas" descricao="Reservas de expedições feitas na sua conta do Trekko.">
+  <div class="caixa app">
+    <div id="app"><p class="carregando" role="status">Carregando…</p></div>
+    <noscript><p>Esta parte do site precisa de JavaScript, porque usa a sua conta. As <a href="/trilhas">trilhas</a>, os <a href="/blog">artigos</a> e as páginas de <a href="/contato/">contato</a> funcionam sem ele.</p></noscript>
+  </div>
+  <script>import '../../app/reservas.tsx';</script>
+</Base>

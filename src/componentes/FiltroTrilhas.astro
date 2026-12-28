@@ -1,0 +1,16 @@
+---
+import { estadosComTrilha } from '../lib/conteudo';
+import { UFS, NIVEIS, MESES, maiuscula } from '../lib/formato';
+interface Props { botao?: string; classe?: string; id?: string; completo?: boolean }
+const { botao = 'Ver trilhas', classe = '', id = 'filtro-trilhas', completo = false } = Astro.props;
+---
+<form id={id} class={`filtro ${classe}`} action="/trilhas" method="get" role="search" aria-label="Filtrar trilhas">
+  <div class="campo"><label for={`${id}-uf`}>Estado</label>
+    <select id={`${id}-uf`} name="uf"><option value="">Qualquer estado</option>{estadosComTrilha.map((u) => <option value={u}>{UFS[u]}</option>)}</select></div>
+  <div class="campo"><label for={`${id}-nivel`}>Nível</label>
+    <select id={`${id}-nivel`} name="nivel"><option value="">Qualquer nível</option>{Object.entries(NIVEIS).map(([k, v]) => <option value={k}>{v}</option>)}</select></div>
+  <div class="campo"><label for={`${id}-mes`}>Mês da viagem</label>
+    <select id={`${id}-mes`} name="mes"><option value="">Qualquer mês</option>{MESES.map((m, i) => <option value={i + 1}>{maiuscula(m)}</option>)}</select></div>
+  {completo && <div class="campo"><label for={`${id}-q`}>Nome ou lugar</label><input id={`${id}-q`} name="q" type="search" maxlength="60" autocomplete="off" /></div>}
+  <button class="botao" type="submit">{botao}</button>
+</form>

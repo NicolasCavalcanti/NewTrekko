@@ -1,0 +1,8 @@
+---
+import { foto as buscar, arquivo, srcset, maior, type Foto } from '../lib/fotos';
+interface Props { foto: string | Foto; sizes: string; prioridade?: boolean; decorativa?: boolean; class?: string }
+const { sizes, prioridade = false, decorativa = false, class: classe } = Astro.props;
+const f = typeof Astro.props.foto === 'string' ? buscar(Astro.props.foto) : Astro.props.foto;
+---
+<img class={classe} src={arquivo(f, maior(f))} srcset={srcset(f)} sizes={sizes} width={f.largura} height={f.altura}
+  alt={decorativa ? '' : f.legenda} loading={prioridade ? 'eager' : 'lazy'} fetchpriority={prioridade ? 'high' : undefined} decoding="async" />

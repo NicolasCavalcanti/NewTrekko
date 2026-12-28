@@ -1,0 +1,174 @@
+{
+ "revisado": "2026-12-08",
+ "aviso": "Cadastro editorial feito pelo administrador. Nenhum processo automático inclui produtos aqui.",
+ "porCategoria": {
+  "bastoes-de-caminhada": [
+   {
+    "nome": "Black Diamond Trail Back",
+    "selo": "Destaque editorial",
+    "texto": "Par de bastões de alumínio com trava FlickLock, empunhadura de espuma EVA com extensão e cestas de neve extras.",
+    "url": "https://www.amazon.com.br/dp/B0DMBSZ2X6?tag=trekko-20"
+   },
+   {
+    "nome": "LEKI Legacy FX TA",
+    "selo": "Dobrável",
+    "texto": "Bastões de alumínio dobráveis, com ajuste de 110 a 130 cm — fecham pequenos para ir na mala ou presos à mochila.",
+    "url": "https://www.amazon.com.br/dp/B0DFQ1NNZM?tag=trekko-20"
+   },
+   {
+    "nome": "LEKI Khumbu Lite",
+    "selo": "Telescópico",
+    "texto": "Alumínio, telescópico, com travas externas SpeedLock para mudar a altura na subida e na descida.",
+    "url": "https://www.amazon.com.br/s?k=LEKI+Khumbu+Lite&tag=trekko-20"
+   },
+   {
+    "nome": "Cascade Mountain Tech (carbono)",
+    "selo": "Carbono",
+    "texto": "Par de bastões de fibra de carbono com travas de ajuste rápido.",
+    "url": "https://www.amazon.com.br/s?k=Cascade+Mountain+Tech+bast%C3%B5es+fibra+de+carbono&tag=trekko-20"
+   }
+  ],
+  "botas-e-tenis": [
+   {
+    "nome": "Salomon X Ultra 4 GTX",
+    "selo": "Destaque editorial",
+    "texto": "Membrana impermeável Gore-Tex, chassi que dá estabilidade em terreno irregular e solado Contagrip; existe em cano baixo e em cano médio.",
+    "url": "https://www.amazon.com.br/s?k=Salomon+X+Ultra+4+GTX&tag=trekko-20"
+   },
+   {
+    "nome": "Merrell Moab 3 Mid Waterproof",
+    "selo": "Destaque editorial",
+    "texto": "Bota de cano médio impermeável, com solado Vibram TC5+ e palmilha removível — versátil para trilhas de um ou de vários dias.",
+    "url": "https://www.amazon.com.br/dp/B0D4YT37YM?tag=trekko-20"
+   },
+   {
+    "nome": "KEEN Targhee III Mid Waterproof",
+    "selo": "Pés largos",
+    "texto": "Bota de couro com membrana KEEN.DRY e biqueira protegida; a forma é mais larga na frente, o que costuma servir melhor a quem tem pé largo.",
+    "url": "https://www.amazon.com.br/s?k=KEEN+Targhee+III+Mid+Waterproof&tag=trekko-20"
+   },
+   {
+    "nome": "HOKA Speedgoat 6",
+    "selo": "Tênis de trilha",
+    "texto": "Tênis de trail running com bastante amortecimento e solado Vibram Megagrip; tem versão GTX, impermeável. Para quem prefere tênis a bota.",
+    "url": "https://www.amazon.com.br/s?k=HOKA+Speedgoat+6&tag=trekko-20"
+   }
+  ],
+  "comparativos/melhores-kits-primeiros-socorros-trilha": [
+   {
+    "nome": "Apito Fox 40 Classic",
+    "selo": "",
+    "texto": "Apito de plástico sem bolinha interna, por isso continua funcionando molhado; o fabricante informa 115 dB. Leve preso à alça da mochila, e não no fundo dela: séries de três apitos são o pedido de socorro mais conhecido.",
+    "url": "https://www.amazon.com.br/dp/B087J97VW1?tag=trekko-20"
+   },
+   {
+    "nome": "Manta térmica de emergência",
+    "selo": "",
+    "texto": "Folha fina aluminizada que ajuda a conservar o calor do corpo — útil em chuva fria, vento forte ou quando alguém se machuca e precisa esperar parado. Pesa pouco, cabe no bolso e, na maioria dos modelos, é de uso único.",
+    "url": "https://www.amazon.com.br/s?k=manta+t%C3%A9rmica+emerg%C3%AAncia+aluminizada&tag=trekko-20"
+   },
+   {
+    "nome": "Necessaire de primeiros socorros (vazia)",
+    "selo": "",
+    "texto": "Estojo vermelho, fácil de achar no fundo da mochila, para guardar o kit montado por você. Prefira modelos com divisórias internas e zíper resistente.",
+    "url": "https://www.amazon.com.br/s?k=necessaire+primeiros+socorros+vazia&tag=trekko-20"
+   }
+  ],
+  "hidratacao": [
+   {
+    "nome": "CamelBak eddy+ 946 ml",
+    "selo": "Destaque editorial",
+    "texto": "Garrafa de quase 1 litro em Tritan Renew, com canudo e válvula de mordida; não vaza quando fechada.",
+    "url": "https://www.amazon.com.br/dp/B09PLNTL9B?tag=trekko-20"
+   },
+   {
+    "nome": "Nalgene Wide Mouth 1 L",
+    "selo": "Clássica",
+    "texto": "Garrafa rígida de 1 litro em Tritan, sem BPA, com boca larga — fácil de encher e de limpar.",
+    "url": "https://www.amazon.com.br/dp/B01H5YPBU2?tag=trekko-20"
+   },
+   {
+    "nome": "Katadyn BeFree 1,0 L",
+    "selo": "Com filtro",
+    "texto": "Garrafa flexível com filtro de 0,1 mícron que retém bactérias e protozoários e se limpa sacudindo. Não elimina vírus nem produtos químicos.",
+    "url": "https://www.amazon.com.br/dp/B087V84LXR?tag=trekko-20"
+   },
+   {
+    "nome": "Platypus Platy 2 L",
+    "selo": "Reserva dobrável",
+    "texto": "Garrafa flexível de 2 litros que enrola quando vazia — reserva de água que quase não ocupa espaço.",
+    "url": "https://www.amazon.com.br/s?k=Platypus+Platy+2L&tag=trekko-20"
+   }
+  ],
+  "lanternas": [
+   {
+    "nome": "Petzl Actik Core",
+    "selo": "Destaque editorial",
+    "texto": "625 lúmens, bateria recarregável CORE incluída e opção de usar 3 pilhas AAA; tem luz vermelha, que não ofusca quem está no grupo.",
+    "url": "https://www.amazon.com.br/dp/B0FHKS8HLS?tag=trekko-20"
+   },
+   {
+    "nome": "Black Diamond Spot 400-R",
+    "selo": "Recarregável",
+    "texto": "400 lúmens, bateria interna recarregável por USB e corpo à prova d'água — boa para trilhas com chuva.",
+    "url": "https://www.amazon.com.br/s?k=Black+Diamond+Spot+400-R&tag=trekko-20"
+   },
+   {
+    "nome": "Petzl Tikka Core",
+    "selo": "Híbrida",
+    "texto": "450 lúmens, com bateria recarregável CORE incluída; também funciona com 3 pilhas AAA.",
+    "url": "https://www.amazon.com.br/dp/B0FDLZFG8K?tag=trekko-20"
+   },
+   {
+    "nome": "Petzl Tikka",
+    "selo": "A pilha",
+    "texto": "350 lúmens, com 3 pilhas AAA incluídas; aceita a bateria recarregável CORE, vendida à parte.",
+    "url": "https://www.amazon.com.br/dp/B09ZNFV8S1?tag=trekko-20"
+   },
+   {
+    "nome": "Nitecore NU25 UL",
+    "selo": "Ultraleve",
+    "texto": "400 lúmens, recarregável por USB-C e com faixa elástica fina — para quem conta cada grama na mochila.",
+    "url": "https://www.amazon.com.br/s?k=Nitecore+NU25+UL&tag=trekko-20"
+   }
+  ],
+  "mochilas": [
+   {
+    "nome": "Deuter Futura Pro 40",
+    "selo": "Destaque editorial",
+    "texto": "40 litros, costas ventiladas Aircomfort e capa de chuva integrada — para travessias de 2 a 4 dias com equipamento leve.",
+    "url": "https://www.amazon.com.br/dp/B0DGT8MZG2?tag=trekko-20"
+   },
+   {
+    "nome": "Osprey Stratos 36",
+    "selo": "Destaque editorial",
+    "texto": "36 litros, costas em tela suspensa AirSpeed, que deixam o ar passar, e capa de chuva integrada — para bate-voltas longos e travessias curtas.",
+    "url": "https://www.amazon.com.br/dp/B09JXK4YSD?tag=trekko-20"
+   },
+   {
+    "nome": "Salomon Trailblazer 30",
+    "selo": "Leve e simples",
+    "texto": "30 litros de desenho simples e leve — para trilhas de um dia em que sobra espaço para agasalho e comida.",
+    "url": "https://www.amazon.com.br/dp/B0D7P1NPC3?tag=trekko-20"
+   },
+   {
+    "nome": "Osprey Daylite Plus 20",
+    "selo": "Bate-volta",
+    "texto": "20 litros, costas de espuma coberta por tela e lugar para reservatório de água; serve na trilha e no dia a dia.",
+    "url": "https://www.amazon.com.br/s?k=Osprey+Daylite+Plus+20&tag=trekko-20"
+   },
+   {
+    "nome": "Deuter Speed Lite 23 SL",
+    "selo": "Corte feminino",
+    "texto": "23 litros, com alças e costas no corte SL, desenhado para o corpo feminino; aceita reservatório de água e tem presilhas para bastões.",
+    "url": "https://www.amazon.com.br/dp/B0B8GZ7JGV?tag=trekko-20"
+   },
+   {
+    "nome": "Nautika Intruder 60L",
+    "selo": "Cargueira de entrada",
+    "texto": "Cargueira de 60 litros da marca brasileira Nautika — para quem vai começar a acampar em trilhas antes de investir numa mochila técnica.",
+    "url": "https://www.amazon.com.br/dp/B082VXSXPT?tag=trekko-20"
+   }
+  ]
+ }
+}

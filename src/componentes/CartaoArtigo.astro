@@ -1,0 +1,11 @@
+---
+import Imagem from './Imagem.astro';
+import type { ArtigoT } from '../lib/conteudo';
+interface Props { artigo: ArtigoT; titulo?: 'h2' | 'h3' }
+const { artigo: a, titulo: H = 'h3' } = Astro.props;
+---
+<li class="cartao">
+  {a.foto && <div class="cartao__foto"><Imagem foto={a.foto} sizes="(max-width: 600px) 100vw, 360px" decorativa /></div>}
+  <H><a href={a.url}>{a.titulo}</a></H>
+  <p class="cartao__resumo">{a.resumo}</p>
+</li>

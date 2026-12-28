@@ -1,0 +1,13 @@
+# Homologação. A produção continua no GitHub Pages (.github/workflows/publicar.yml).
+# O projeto é privado: só abre para quem entra com a conta Netlify da equipe.
+[build]
+  command = "npm run build:homologacao"
+  publish = "dist"
+[build.environment]
+  NODE_VERSION = "22"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
