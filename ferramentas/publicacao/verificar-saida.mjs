@@ -17,6 +17,7 @@ for (const f of todos.filter((x) => x.endsWith('.html'))) {
   paginas.set(f, { h, tipo: pega(h, /data-tipo="([^"]+)"/), ids: new Set([...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])), robots: pega(h, /<meta name="robots" content="([^"]+)"/) ?? '' });
 }
 const mapa = fs.readFileSync(path.join(raiz, 'sitemap.xml'), 'utf8'), noMapa = new Set([...mapa.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(ORIGEM, '')));
+const dono = pega(fs.readFileSync(path.join(raiz, 'ads.txt'), 'utf8'), /^google\.com, (pub-\d+), DIRECT/m);
 const vistos = { titulo: new Map(), descricao: new Map() };
 let links = 0, imagens = 0;
 
@@ -31,6 +32,8 @@ for (const [f, p] of paginas) {
   const regra = { ...politica.tipos[p.tipo], ...politica.excecoes[url] }, indexa = !/noindex/.test(p.robots);
   if (indexa !== (regra.indexar && !homologacao)) erro(f, `robots "${p.robots}" não segue a política`);
   if (/adsbygoogle\.js/.test(h) !== (regra.anunciar && !homologacao)) erro(f, 'código de anúncio não segue a política');
+  // Diz ao AdSense de quem é o site sem carregar anúncio: o código só entra em ficha e artigo, e o Google confere o início
+  if (pega(h, /<meta name="google-adsense-account" content="ca-([^"]+)"/) !== (homologacao ? undefined : dono)) erro(f, 'identificação do AdSense ausente, sobrando ou diferente do ads.txt');
   if (p.tipo !== 'erro' && canonico !== ORIGEM + url) erro(f, `canônico ${canonico}`);
   if (indexa !== noMapa.has(url) && !homologacao) erro(f, indexa ? 'indexável fora do sitemap' : 'noindex dentro do sitemap');
   const titulo = texto(pega(h, /<title>([^<]*)<\/title>/)), descricao = texto(pega(h, /<meta name="description" content="([^"]*)"/));
