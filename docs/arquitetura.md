@@ -9,7 +9,7 @@
 | Domínio e CDN | www.trekko.com.br, DNS e proxy na Cloudflare. JS e CSS ficam 4 horas em cache; HTML não fica |
 | Banco | Supabase, projeto `nyvfwvydcwmbafzxfozk`: contas, expedições, reservas, pagamentos e formulários |
 | Pagamentos | Função `pagamentos` com Asaas (PIX), no ar desde 10/12/2026 |
-| Formulários | Função `formularios`, no ar desde 10/12/2026. **O código-fonte dela e as migrações 006 e 007 não estavam no GitHub** |
+| Formulários | Função `formularios`, no ar desde 10/12/2026. Código e migrações trazidos da produção em 28/12/2026 |
 
 Fontes reconciliadas:
 

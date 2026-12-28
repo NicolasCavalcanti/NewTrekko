@@ -32,12 +32,7 @@ create policy "Guides can insert own expeditions"
   on expeditions for insert
   with check (auth.uid()::text = guide_id);
 
--- Guides can update their own expeditions
-drop policy if exists "Guides can update own expeditions" on expeditions;
-create policy "Guides can update own expeditions"
-  on expeditions for update
-  using (auth.uid()::text = guide_id)
-  with check (auth.uid()::text = guide_id);
+-- A regra de alteração da 001 não existe em produção; ela entra pela 009
 
 -- Guides can delete their own expeditions
 drop policy if exists "Guides can delete own expeditions" on expeditions;

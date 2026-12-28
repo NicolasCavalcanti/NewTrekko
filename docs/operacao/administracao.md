@@ -1,6 +1,6 @@
 # Administração
 
-Endereço: `/administracao/`. Depende da migração `008_administracao.sql`, que **ainda não foi aplicada em produção**.
+Endereço: `/administracao/`. Depende da migração `008_administracao.sql`, aplicada em produção em 28/12/2026. A tela só aparece quando o site novo for publicado.
 
 ## Primeiro acesso
 
