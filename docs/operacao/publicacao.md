@@ -6,26 +6,33 @@ Quem decide: Produto (Nico). Quem executa: quem tem acesso de escrita ao GitHub.
 
 | Liberação | Condição | Estado em 28/12/2026 |
 |---|---|---|
-| Homologação funcional | jornadas testadas e lidas por uma pessoa na prévia | testes prontos; falta a leitura |
+| Homologação funcional | jornadas testadas e lidas por uma pessoa na prévia | aprovada pelo Produto em 28/12 |
 | Prontidão de publicação | lista abaixo completa | aberta |
 | Conteúdo, indexação e anúncio | `politica-paginas.json` aprovado | proposta pronta |
 | Nova revisão do AdSense | conta regularizada e site novo no ar e conferido | aberta |
 
 ## Antes do primeiro corte
 
-- [ ] Prévia lida no celular e no computador
-- [ ] Cópia do banco e comparação de `forms` e da função ([passos](banco-e-funcoes.md))
+- [x] Prévia aprovada pelo Produto
+- [x] Comparação de `forms` e das funções com a produção ([passos](banco-e-funcoes.md))
+- [ ] Cópia do banco: o plano gratuito do Supabase não faz sozinho
 - [x] Migrações 008 e 009 aplicadas e primeiro administrador criado
-- [ ] Segredos `LGPD_REGISTRO` e `LGPD_CHAVE` no GitHub
+- [x] Segredos `LGPD_REGISTRO` e `LGPD_CHAVE` no GitHub, testados na carga do 3T2026
 - [ ] Ambiente `producao` em Settings, Environments, com aprovação de uma pessoa
-- [ ] Pull request 214 aprovado e juntado na `main` com "Squash and merge"
-- [ ] Commit que está no ar anotado: `be3c1fad2197cd410a625ff7cd691dcddaccf24b`
+- [x] Pull requests 214 e 215 juntados na `main`
+- [x] Ensaio do fluxo **Publicar** sem erro, na ida e na volta
+- [x] Commit que está no ar anotado: `be3c1fad2197cd410a625ff7cd691dcddaccf24b`
 
 Escolha uma manhã de terça a quinta, sem expedição no dia.
 
 ## Publicar
 
-GitHub, Actions, **Publicar**, Run workflow, escreva `PUBLICAR`. O fluxo monta, confere, procura pessoas excluídas e troca a `gh-pages`. O endereço para voltar aparece no resumo.
+GitHub, Actions, **Publicar**, Run workflow.
+
+1. Escreva `ENSAIAR`. O fluxo monta, confere, procura pessoas excluídas e mostra o que mudaria. Nada é trocado.
+2. Escreva `PUBLICAR`. Faz o mesmo, troca a `gh-pages`, pede a montagem ao GitHub Pages e espera terminar. O commit para voltar aparece no resumo.
+
+O pedido de montagem é necessário: [segundo o GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), um push feito por fluxo não aciona o Pages. Se só essa parte falhar, o site anterior continua no ar; rode `PUBLICAR` de novo.
 
 A Cloudflare guarda JS e CSS por 4 horas; os nomes novos têm código próprio, então não é preciso limpar o cache.
 
@@ -65,7 +72,14 @@ Em um repositório local com a `gh-pages` real, mesma sequência de troca do flu
 | Voltar a `be3c1fad` | 2 s, árvore idêntica à original (`dcf31db0`) |
 | Restaurar base de guias com alguém excluído depois | a pessoa não volta (`testes/cadastur/testar.py`) |
 
-Não ensaiado: o fluxo dentro do GitHub Actions, que só funciona depois que estiver na `main`, e a restauração do banco de produção.
+Depois, com `ENSAIAR` dentro do GitHub Actions e o registro de exclusão real:
+
+| Passo | Resultado |
+|---|---|
+| [Versão nova](https://github.com/NicolasCavalcanti/NewTrekko/actions/runs/52366064057) | 200 páginas sem problema, ninguém excluído, 995 arquivos mudariam |
+| [Volta a `be3c1fad`](https://github.com/NicolasCavalcanti/NewTrekko/actions/runs/52366076397) | ninguém excluído na versão antiga: a volta está liberada |
+
+Não ensaiado: o pedido de montagem ao GitHub Pages, que só acontece na troca de verdade, e a restauração do banco de produção.
 
 ## Redirecionamentos
 

@@ -6,7 +6,7 @@ Fonte: [dados abertos do Ministério do Turismo](https://dados.turismo.gov.br/),
 
 O fluxo **Cadastur** roda toda segunda, 6h de Brasília, e também à mão (GitHub, Actions, Cadastur, Run workflow). Sem planilha nova, termina em "Sem novidade". Com planilha nova, abre um pull request com o resumo. Só vai ao ar depois de aprovar e rodar **Publicar**.
 
-Para ligar: segredos `LGPD_REGISTRO` e `LGPD_CHAVE` no repositório, exportados da Central LGPD, e a opção "Allow GitHub Actions to create and approve pull requests". Um pull request aberto pelo robô não dispara o **Conferir** sozinho: feche e reabra pela interface, ou rode os testes antes de aprovar.
+Para ligar: segredos `LGPD_REGISTRO` e `LGPD_CHAVE` no repositório, exportados da Central LGPD, e a opção "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General). Sem essa opção a base nova fica pronta em uma branch `dados/cadastur-…`, o fluxo termina com erro e o resumo traz o link para abrir o pull request à mão. Um pull request aberto pelo robô não dispara o **Conferir** sozinho: feche e reabra pela interface, ou rode os testes antes de aprovar.
 
 | Etapa | Regra |
 |---|---|
@@ -52,9 +52,9 @@ python3 ferramentas/cadastur/importar.py --desfazer          # volta à anterior
 
 ## Estado em 28/12/2026
 
-- Publicados: 56.188 registros. O trimestre de origem não foi registrado pela importação antiga, e o site diz isso.
+- Antes da carga: 56.188 registros. O trimestre de origem não foi registrado pela importação antiga, e o site diz isso.
 - Testado com pessoas inventadas: 36 casos, entre eles arquivo vazio, coluna faltando, repetição do mesmo arquivo, desfazer e exclusão.
-- **Falta gravar o 3T2026.** Depende só do registro da Central LGPD.
+- 3T2026 gravado pelo fluxo em 28/12, com o registro da Central LGPD: 61.361 registros, 5.174 novos, 4 fora por pedido de exclusão ([pull request 216](https://github.com/NicolasCavalcanti/NewTrekko/pull/216)).
 
 ### Ensaio de leitura do 3T2026
 

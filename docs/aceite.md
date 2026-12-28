@@ -6,12 +6,12 @@ Situação em 28/12/2026. **Atende**: provado em ambiente isolado. **Parcial**: 
 |---|---|---|---|
 | AC-01 | Todo endereço e função tem destino | Atende | [200 endereços](inventario/enderecos.csv), nenhum sem destino; [funções](inventario/funcional.md) |
 | AC-02 | Build reproduzível | Atende | clone limpo, `npm ci && npm run build`, saída idêntica à da pasta de trabalho |
-| AC-03 | Jornadas em celular e computador | Parcial | 33 testes do site público, 23 de jornadas e 11 com banco local. **Falta** uma pessoa percorrer a prévia |
+| AC-03 | Jornadas em celular e computador | Atende | 33 testes do site público, 23 de jornadas e 11 com banco local. Prévia aprovada pelo Produto em 28/12 |
 | AC-04 | Link direto, recarga e navegação iguais | Atende | HTML pronto no servidor em todo modelo; teste sem JavaScript |
-| AC-05 | Importação de lote real íntegra | Parcial | [ensaio com o 3T2026 real](operacao/cadastur.md#ensaio-de-leitura-do-3t2026): 47.304 linhas, dentro de todos os limites medidos. **Falta** gravar, com o registro LGPD |
+| AC-05 | Importação de lote real íntegra | Atende | [carga do 3T2026](https://github.com/NicolasCavalcanti/NewTrekko/pull/216): 47.304 linhas, 5.174 guias novos, nenhum perdido, todas as regras dentro do limite |
 | AC-06 | Repetir o lote não duplica nem destrói | Atende | segunda leitura do 3T2026 real não mudou nada; gravação repetida testada com dados inventados |
 | AC-07 | Arquivo ruim não derruba a base | Atende | vazio, corrompido, coluna faltando e variação anormal: base anterior intacta |
-| AC-08 | Excluído não volta | Atende | carga, desfazer, regeneração e publicação testadas com registro de teste. A conferência com o registro real roda na publicação |
+| AC-08 | Excluído não volta | Atende | carga, desfazer, regeneração e publicação testadas com registro de teste. Com o registro real, a carga do 3T2026 deixou 4 pessoas de fora |
 | AC-09 | Contato restrito não vaza | Atende | build barra e-mail e telefone nos dados de guias; `perfil_publico` só devolve o autorizado |
 | AC-10 | Indexação e anúncio independentes | Atende | `dados/politica-paginas.json`, conferida em cada página pelo build |
 | AC-11 | Sitemap, canônico, robots e status coerentes | Atende | varredura das 200 páginas; 142 no sitemap. Linha de base conferida no site atual em 28/12: 156 endereços em 200, canônico e robots iguais aos do inventário. Repetir após a troca |
@@ -28,9 +28,6 @@ Situação em 28/12/2026. **Atende**: provado em ambiente isolado. **Parcial**: 
 | Prioridade | Pendência | Responsável | Depende de |
 |---|---|---|---|
 | P0 | Cópia do banco antes do corte | Operação (Nico) | conexão do Supabase |
-| P0 | Segredos LGPD no GitHub | Dados (Nico) | Central LGPD |
-| P0 | Gravar o 3T2026 | Dados | segredos LGPD |
-| P1 | Ler a [prévia](https://trekko-homologacao.netlify.app) e aprovar o pull request | Produto (Nico) | login da Netlify |
 | P1 | Chave do Resend | Operação (Nico) | conta no Resend e DNS |
 | P1 | Decidir a hospedagem | Produto (Nico) | [arquitetura](arquitetura.md) |
 | P1 | Definir profissional que revisa saúde | Conteúdo (Nico) | contratação ou parceria |
