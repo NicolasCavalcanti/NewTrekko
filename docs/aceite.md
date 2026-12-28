@@ -29,7 +29,6 @@ Situação em 28/12/2026. **Atende**: provado em ambiente isolado. **Parcial**: 
 |---|---|---|---|
 | P0 | Cópia do banco antes do corte | Operação (Nico) | conexão do Supabase |
 | P1 | Chave do Resend | Operação (Nico) | conta no Resend e DNS |
-| P1 | Decidir a hospedagem | Produto (Nico) | [arquitetura](arquitetura.md) |
 | P1 | Definir profissional que revisa saúde | Conteúdo (Nico) | contratação ou parceria |
 | P1 | Verificação em duas etapas nas contas de operação | Operação (Nico) | |
 | P2 | Consolidar 5 pares de artigos parecidos | Conteúdo | buscas de cada um no Search Console |

@@ -66,6 +66,8 @@ Medidas e cores em `src/estilos/tokens.css`; componentes em `src/estilos/compone
 
 Medido em laboratório (celular simulado, 4G lento, processador 4 vezes mais lento, sem anúncios), em 28/12/2026: maior elemento visível entre 0,70 e 2,29 s, deslocamento de layout 0 e bloqueio entre 46 e 115 ms. Limites no teste `testes/navegador/desempenho.mjs`. **Não há dado de campo** desta versão: LCP, INP e CLS reais só depois da publicação.
 
-## Decisão em aberto: hospedagem
+## Decisão: hospedagem
 
-Os [limites do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) dizem que o serviço não é destinado a hospedar negócio online ou comércio eletrônico. Ele também não faz redirecionamento 301 nem permite cabeçalhos próprios. O Trekko vende reservas, então vale planejar a saída. O build já produz `_redirects`, aceito por Cloudflare Pages e Netlify. A troca de hospedagem é decisão de produto e não foi feita.
+O site continua no GitHub Pages (decisão do produto, 28/12/2026). Não prepare a troca sem um pedido novo.
+
+Os [limites do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) dizem que o serviço não é destinado a hospedar negócio online ou comércio eletrônico. Ele também não faz redirecionamento 301 nem permite cabeçalhos próprios. Se a troca for pedida um dia, o build já produz `_redirects`, aceito por Cloudflare Pages e Netlify.
