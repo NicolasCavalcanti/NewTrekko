@@ -1,6 +1,7 @@
 """Testes da migração 004 no Postgres local, imitando o PostgREST (papel + request.jwt.claims por chamada).
 Uso: python3 tests/test_sql.py   (o banco 'trekko' precisa estar com 00–03 + 004 aplicados)"""
 import json
+import os
 import sys
 import uuid
 import datetime as dt
@@ -190,6 +191,13 @@ check('expedição gratuita não gera PIX', checkout(BIA, free)['code'] == 'free
 check('vagas além do máximo por compra', checkout(BIA, paid, 11)['code'] == 'spots')
 cheap = new_exp('2', title='Barata')
 check('valor abaixo do mínimo do PIX', checkout(BIA, cheap)['code'] == 'min')
+# O preço é texto livre: os mesmos casos são conferidos no site, em formularios.test.ts
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'precos.json'), encoding='utf-8') as f:
+    precos = json.load(f)['casos']
+lidos = [(t, v, q1('select billing.price_value(%s)', t)) for t, v in precos]
+check('preço escrito à mão vale o que a página mostra', all((None if l is None else float(l)) == v for _, v, l in lidos), lidos)
+r = call('authenticated', BIA, 'pay_checkout_info', p_expedition_id=new_exp('1.350', title='Com ponto'))
+check('"1.350" vai para o checkout como mil trezentos e cinquenta', float(r['unitPrice']) == 1350, r)
 r = checkout(BIA, paid, 5)
 check('sem vagas suficientes: mensagem com as vagas que restam', r['code'] == 'full' and '4' in r['error'], r)
 past = new_exp('50', days=-3, title='Passada')

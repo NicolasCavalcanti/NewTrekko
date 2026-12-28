@@ -5,6 +5,7 @@
  */
 import type { ChavePix, DadosExpedicao, Expedicao, Reserva, Servicos, Usuario } from './tipos';
 import { CHAVE_SESSAO } from '../../scripts/sessao';
+import { valorDoPreco } from '../../lib/formato';
 
 const DB = 'trekko-homologacao-dados';
 interface Conta extends Usuario { senha: string; chave: ChavePix | null }
@@ -41,7 +42,6 @@ function abrirSessao(c: Conta) {
   localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ user: { id: c.id, user_metadata: { name: c.nome, favorites: c.favoritos } } }));
   return publica(c);
 }
-const valor = (p: string | null) => (p ? Number(p.replace(/\./g, '').replace(',', '.')) || 0 : 0);
 const diasAte = (iso: string) => Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
 const menos = (iso: string, n: number) => { const x = new Date(iso); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10); };
 const exp = (id: number) => { const e = d.exps.find((x) => x.id === id); if (!e) throw new Error('Expedição não encontrada.'); return e; };
@@ -109,14 +109,14 @@ export const servicosSimulados: Servicos = {
   pagamentos: {
     async info(id) {
       await espera(); vencer(); const e = exp(id), c = eu(), i = d.insc.find((x) => x.exp === id && x.user === c.id && ['pending_payment', 'paid', 'confirmed'].includes(x.status));
-      return { ok: true, enabled: true, unitPrice: valor(e.preco), available: e.vagas, tripDate: e.inicio.slice(0, 10), refundDeadline: menos(e.inicio, 7), refundFullDays: 7, withdrawal: { enabled: true, days: 7, minHours: 48 }, holdMinutes: 30, maxSpots: 10, isGuide: e.guiaId === c.id, needCpf: true, docLast4: null, customerName: c.nome, enrollment: i ? { id: i.id, status: i.status, spots: i.vagas } : null };
+      return { ok: true, enabled: true, unitPrice: valorDoPreco(e.preco), available: e.vagas, tripDate: e.inicio.slice(0, 10), refundDeadline: menos(e.inicio, 7), refundFullDays: 7, withdrawal: { enabled: true, days: 7, minHours: 48 }, holdMinutes: 30, maxSpots: 10, isGuide: e.guiaId === c.id, needCpf: true, docLast4: null, customerName: c.nome, enrollment: i ? { id: i.id, status: i.status, spots: i.vagas } : null };
     },
     async gerarPix(n) {
       await espera(); vencer(); const e = exp(n.expedicaoId), c = eu();
       let i = d.insc.find((x) => x.exp === e.id && x.user === c.id && x.status === 'pending_payment');
       if (!i) {
         if (e.vagas < n.vagas) throw new Error('Vagas insuficientes.');
-        i = { id: d.seq++, exp: e.id, user: c.id, nome: c.nome, vagas: n.vagas, valor: valor(e.preco) * n.vagas, status: 'pending_payment', criada: new Date().toISOString(), expira: new Date(Date.now() + 30 * 6e4).toISOString() };
+        i = { id: d.seq++, exp: e.id, user: c.id, nome: c.nome, vagas: n.vagas, valor: valorDoPreco(e.preco) * n.vagas, status: 'pending_payment', criada: new Date().toISOString(), expira: new Date(Date.now() + 30 * 6e4).toISOString() };
         e.vagas -= n.vagas; d.insc.push(i); gravar();
       }
       return { enrollmentId: i.id, amount: i.valor, spots: i.vagas, holdExpiresAt: i.expira!, pixPayload: 'CODIGO-DE-TESTE-NAO-E-UM-PIX', pixImage: null };

@@ -14,7 +14,7 @@ Situação em 28/12/2026. **Atende**: provado em ambiente isolado. **Parcial**: 
 | AC-08 | Excluído não volta | Atende | carga, desfazer, regeneração e publicação testadas com registro de teste. Com o registro real, a carga do 3T2026 deixou 4 pessoas de fora |
 | AC-09 | Contato restrito não vaza | Atende | build barra e-mail e telefone nos dados de guias; `perfil_publico` só devolve o autorizado |
 | AC-10 | Indexação e anúncio independentes | Atende | `dados/politica-paginas.json`, conferida em cada página pelo build |
-| AC-11 | Sitemap, canônico, robots e status coerentes | Atende | varredura das 200 páginas; 142 no sitemap. Linha de base conferida no site atual em 28/12: 156 endereços em 200, canônico e robots iguais aos do inventário. Repetir após a troca |
+| AC-11 | Sitemap, canônico, robots e status coerentes | Atende | varredura das 200 páginas; 142 no sitemap. Linha de base conferida no site atual em 28/12: 156 endereços em 200, canônico e robots iguais aos do inventário. Repetida depois da troca: 200 páginas iguais ao que foi montado |
 | AC-12 | Conteúdo revisado | Parcial | 64 artigos com decisão registrada. **Falta** revisão de profissional de saúde em 10 deles (publicados com aviso e sem anúncio) |
 | AC-13 | Contadores batem com os dados | Atende | contadores saem da mesma lista; build compara guias com o manifesto |
 | AC-14 | Consentimento funciona | Atende | antes, recusa, aceite, escolha e mudança testados. **Conferir** exigência de CMP certificada se houver público da Europa |

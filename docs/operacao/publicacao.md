@@ -6,8 +6,9 @@ Quem decide: Produto (Nico). Quem executa: quem tem acesso de escrita ao GitHub.
 
 | Liberação | Condição | Estado em 28/12/2026 |
 |---|---|---|
+| Site novo no ar | publicação conferida | **feito em 28/12/2026**, commit `18ff7fd0` da `gh-pages` |
 | Homologação funcional | jornadas testadas e lidas por uma pessoa na prévia | aprovada pelo Produto em 28/12 |
-| Prontidão de publicação | lista abaixo completa | aberta |
+| Prontidão de publicação | lista abaixo completa | aprovada pelo Produto em 28/12, sem a cópia do banco |
 | Conteúdo, indexação e anúncio | `politica-paginas.json` aprovado | proposta pronta |
 | Nova revisão do AdSense | conta regularizada e site novo no ar e conferido | aberta |
 
@@ -79,7 +80,24 @@ Depois, com `ENSAIAR` dentro do GitHub Actions e o registro de exclusão real:
 | [Versão nova](https://github.com/NicolasCavalcanti/NewTrekko/actions/runs/52366064057) | 200 páginas sem problema, ninguém excluído, 995 arquivos mudariam |
 | [Volta a `be3c1fad`](https://github.com/NicolasCavalcanti/NewTrekko/actions/runs/52366076397) | ninguém excluído na versão antiga: a volta está liberada |
 
-Não ensaiado: o pedido de montagem ao GitHub Pages, que só acontece na troca de verdade, e a restauração do banco de produção.
+Não ensaiado: a restauração do banco de produção.
+
+## Primeira publicação, 28/12/2026
+
+[Execução](https://github.com/NicolasCavalcanti/NewTrekko/actions/runs/52367154090) em 1 minuto e meio. Para voltar ao site antigo: `voltar_para = be3c1fad2197cd410a625ff7cd691dcddaccf24b`.
+
+| Conferido no ar | Resultado |
+|---|---|
+| 200 páginas: status, título, canônico, robots e H1 | iguais ao que foi montado |
+| 555 arquivos | todos abrem |
+| Endereço inexistente | 404 |
+| Busca de guias, expedição com preço, senha errada, administração sem login | funcionam com o banco de produção |
+| Sem escolha e com recusa no aviso de cookies | nenhuma chamada ao Analytics |
+| `/robots.txt` | a Cloudflare ainda entregava o antigo, guardado por 4 horas |
+
+Falta uma pessoa entrar com conta real, abrir `/reservas/` e `/administracao/` e mandar uma mensagem de contato.
+
+O envio de senha nova depende do Supabase: Authentication, URL Configuration, com `https://www.trekko.com.br` em Site URL e `https://www.trekko.com.br/**` em Redirect URLs. Em 28/12 o link levava para `localhost:3000`, também no site antigo.
 
 ## Redirecionamentos
 

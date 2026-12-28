@@ -1,0 +1,4 @@
+{
+  "nota": "Preço escrito à mão pelo guia e quanto ele vale. Conferido nos dois lados: billing.price_value (o que o Pix cobra) e valorDoPreco (o que a página mostra). null no banco é 0 na página.",
+  "casos": [["1.350", 1350], ["R$ 1.350", 1350], ["1.350,50", 1350.5], ["1350", 1350], ["1350,00", 1350], ["12.500", 12500], ["1.234.567", 1234567], ["150", 150], ["150,00", 150], ["150.00", 150], ["99.9", 99.9], ["R$ 80 por pessoa", 80], ["", null], ["a combinar", null]]
+}

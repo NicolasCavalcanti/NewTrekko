@@ -2,7 +2,7 @@ import { render, type ComponentChildren, type InputHTMLAttributes, type JSX, typ
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 export const dinheiro = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-export const valorDoPreco = (p: string | null) => (p ? Number(p.replace(/[^\d.,]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.')) || 0 : 0);
+export { valorDoPreco } from '../lib/formato';
 export const dataHora = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 /** Aceita data pura ("2027-01-10") sem escorregar um dia por causa do fuso. */
 export const dia = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00-03:00` : iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' });
