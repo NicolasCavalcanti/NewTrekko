@@ -67,6 +67,7 @@ const rodape = [
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={fonteTitulo} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={fonteTexto} as="font" type="font/woff2" crossorigin />
+    {!HOMOLOGACAO && <meta name="google-adsense-account" content={MEDICAO.adsense} />}
     <script is:inline set:html={inicial}></script>
     {d.anunciar && <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${MEDICAO.adsense}`} crossorigin="anonymous"></script>}
     <script is:inline type="application/ld+json" set:html={JSON.stringify(grafo).replace(/</g, '\\u003c')}></script>

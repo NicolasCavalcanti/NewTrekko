@@ -26,6 +26,8 @@ Todo artigo publicado tem uma entrada em `dados/auditoria-artigos.json` com deci
 - Não escreva relato de campo, teste de equipamento, depoimento ou credencial que não existiu.
 - A assinatura "Equipe Trekko" é da empresa. Use nome de pessoa só quando ela escreveu ou revisou.
 
+**AdSense.** Toda página leva a etiqueta `google-adsense-account`, que diz ao Google de quem é o site e não carrega anúncio. O código de anúncio só entra em ficha de trilha e artigo, conforme `dados/politica-paginas.json`. O build confere os dois contra o `ads.txt`.
+
 **Saúde e primeiros socorros.** Dez artigos têm `saude: true`: mostram o aviso "sem revisão de profissional de saúde" e ficam sem anúncio. Depois de uma revisão de verdade, por pessoa com registro profissional: identifique a pessoa e a data no artigo, retire a marca `saude` e a exceção em `dados/politica-paginas.json`.
 
 ## Checklist de revisão
