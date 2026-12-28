@@ -51,6 +51,10 @@ class Registro:
         self.s = {d['id']: d['data'] for d in docs}
         if self.codigo('conferencia', 'trekko') not in self.s: raise ErroLGPD('esta chave não corresponde a este registro (marca de conferência ausente).')
 
+    def resumo(self):
+        """Só a quantidade. Serve para saber se o segredo do GitHub está atrás da Central."""
+        return f'Registro de exclusão com {len(self.s) - 1} código(s).'
+
     def codigo(self, tipo, valor): return hmac.new(self._k, f'{tipo}:{valor}'.encode(), hashlib.sha256).hexdigest()[:32]
     def cert(self, x): return self.codigo('cert', so_cert(x))
     def email(self, x): return self.codigo('email', so_email(x))
@@ -80,6 +84,7 @@ def main():
     if o.comando == 'codigos':
         print(json.dumps({**({'cert': reg.cert(o.cert)} if so_cert(o.cert) else {}), **({'email': reg.email(o.email)} if so_email(o.email) else {})})); return
     if not o.site: a.error('--site é obrigatório')
+    print(reg.resumo())
     r = achados_no_site(reg, o.site); print('nenhum excluído nos arquivos do site' if not r else 'EXCLUÍDOS NO SITE: ' + json.dumps(r)); sys.exit(1 if r else 0)
 
 

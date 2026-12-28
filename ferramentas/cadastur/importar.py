@@ -3,7 +3,7 @@
 
     importar.py --baixar [--gravar]                      descobre a planilha mais nova no portal e importa
     importar.py --planilha X.xlsx --competencia 3T2026   importa um arquivo já baixado (.csv, .xls ou .xlsx)
-    importar.py --so-supressao --gravar                  só retira quem entrou no registro de exclusão
+    importar.py --so-supressao --gravar                  só retira quem entrou no registro de exclusão (até 5 por vez, ou --max)
     importar.py --desfazer                               volta para a versão anterior, já sem os excluídos
 
 Sem --gravar, faz tudo menos trocar os arquivos e mostra as contas. Códigos de saída: 0 certo, 3 sem novidade, 1 barrado.
@@ -273,12 +273,13 @@ def desfazer(raiz, reg):
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('--baixar', action='store_true'); a.add_argument('--planilha'); a.add_argument('--competencia')
-    a.add_argument('--so-supressao', action='store_true'); a.add_argument('--desfazer', action='store_true'); a.add_argument('--gravar', action='store_true')
+    a.add_argument('--so-supressao', action='store_true'); a.add_argument('--max', type=int, default=5, help='com --so-supressao, para se for sair mais gente que isto de uma vez'); a.add_argument('--desfazer', action='store_true'); a.add_argument('--gravar', action='store_true')
     a.add_argument('--excecao', action='append', default=[], metavar='REGRA=MOTIVO', help='aceita uma regra estourada, com o motivo registrado')
     a.add_argument('--registro'); a.add_argument('--chave'); a.add_argument('--completo', action='store_true'); a.add_argument('--raiz', default=RAIZ); a.add_argument('--resumo', help='grava o resumo em Markdown neste arquivo')
     o = a.parse_args()
     if sum(map(bool, (o.baixar, o.planilha, o.so_supressao, o.desfazer))) != 1: a.error('escolha uma opção: --baixar, --planilha, --so-supressao ou --desfazer')
     reg = lgpd.Registro(o.registro, o.chave, o.completo)  # para aqui se o registro não estiver disponível
+    print(reg.resumo())
     if o.desfazer: return desfazer(o.raiz, reg)
     hoje = dt.date.today().isoformat()
     with open(os.path.join(o.raiz, 'manifesto.json'), encoding='utf-8') as f: man = json.load(f)
@@ -289,10 +290,15 @@ def main():
     base = carregar(o.raiz)
 
     if o.so_supressao:
-        n = suprimir(reg, base); arqs = arquivos(base)
+        antes = len(base); n = suprimir(reg, base); arqs = arquivos(base)
         print(f'{n} registro(s) a retirar por pedido de exclusão.')
         if not n: sys.exit(3)
-        if o.gravar: trocar(o.raiz, arqs, {**man, 'registros': len(base), 'porEstado': por_estado(arqs), 'sha256': sha(''.join(arqs.values()).encode()), 'publicadoEm': hoje}); print('Gravado.')
+        if n > o.max: raise Barrado(f'sairiam {n} registros de uma vez (limite {o.max}). Confira o registro de exclusão. Se estiver certo, rode com --max {n}.')
+        if o.gravar:
+            trocar(o.raiz, arqs, {**man, 'registros': len(base), 'porEstado': por_estado(arqs), 'sha256': sha(''.join(arqs.values()).encode()), 'publicadoEm': hoje})
+            # Relê o que foi gravado: só os excluídos podem ter saído
+            if carregar(o.raiz) != base or lgpd.achados_no_site(reg, o.raiz): raise Barrado('a base gravada não é a esperada. Rode com --desfazer.')
+            print(f'Gravado: {antes} -> {len(base)} registros.')
         return
 
     tmp = tempfile.mkdtemp(prefix='cadastur-')

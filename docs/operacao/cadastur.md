@@ -53,7 +53,7 @@ python3 ferramentas/cadastur/importar.py --desfazer          # volta à anterior
 ## Estado em 28/12/2026
 
 - Antes da carga: 56.188 registros. O trimestre de origem não foi registrado pela importação antiga, e o site diz isso.
-- Testado com pessoas inventadas: 36 casos, entre eles arquivo vazio, coluna faltando, repetição do mesmo arquivo, desfazer e exclusão.
+- Testado com pessoas inventadas: 40 casos, entre eles arquivo vazio, coluna faltando, repetição do mesmo arquivo, desfazer e exclusão.
 - 3T2026 gravado pelo fluxo em 28/12, com o registro da Central LGPD: 61.361 registros, 5.174 novos, 4 fora por pedido de exclusão ([pull request 216](https://github.com/NicolasCavalcanti/NewTrekko/pull/216)).
 
 ### Ensaio de leitura do 3T2026
