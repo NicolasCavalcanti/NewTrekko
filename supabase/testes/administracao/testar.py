@@ -62,19 +62,30 @@ def enviar(email='ana@exemplo.com', ip='1.1.1.1', tipo='contato', campos=None):
     return rpc('service_role', None, 'svc_form_submit', p_tipo=tipo, p_nome='Ana Teste', p_email=email, p_assunto='Assunto', p_campos=campos or {'mensagem': 'oi'}, p_pagina='/contato/', p_ip=ip, p_agente='teste')
 a, b = enviar(), enviar()
 ok('mensagem gravada', a['ok'])
-ok('clique duplo não duplica', b.get('repetida') and a['id'] == b['id'], b)
+ok('clique duplo não duplica', b.get('duplicate') and a['id'] == b['id'], b)
 ok('IP não é guardado em claro', sql("select count(*) from forms.mensagens where ip_hash like '%%1.1.1.1%%'") == 0)
 for i in range(4): enviar(campos={'mensagem': f'n{i}'})
 ok('sexto envio na hora é barrado', enviar(campos={'mensagem': 'n9'}).get('code') == 'limite')
-ok('e-mail inválido é recusado', enviar(email='semarroba', ip='2.2.2.2')['code'] == 'invalido')
-f1, f2 = (rpc('service_role', None, 'svc_form_notices_claim', p_limite=3) for _ in range(2))
+ok('e-mail inválido é recusado', enviar(email='semarroba', ip='2.2.2.2')['code'] == 'email')
+f1, f2 = (rpc('service_role', None, 'svc_form_notices_claim', p_limit=3)['items'] for _ in range(2))
 ok('fila de avisos não repete', len(f1) == 3 and not {x['id'] for x in f1} & {x['id'] for x in f2}, (f1, f2))
-rpc('service_role', None, 'svc_form_notice_result', p_id=f1[0]['id'], p_ok=False, p_resend_id=None, p_erro='rede', p_definitivo=False)
-ok('falha de rede mantém a chave', sql('select aviso_chave::text from forms.mensagens where id = %s', f1[0]['id']) == f1[0]['chave'])
-rpc('service_role', None, 'svc_form_notice_result', p_id=f1[0]['id'], p_ok=False, p_resend_id=None, p_erro='422', p_definitivo=True)
-ok('recusa definitiva troca a chave', sql('select aviso_chave::text from forms.mensagens where id = %s', f1[0]['id']) != f1[0]['chave'])
+chave = lambda x: sql('select aviso_chave from forms.mensagens where id = %s', x['id'])
+rpc('service_role', None, 'svc_form_notice_result', p_id=f1[0]['id'], p_ok=False, p_email_id=None, p_error='rede', p_certo=False)
+ok('falha de rede mantém a chave', chave(f1[0]) == f1[0]['aviso_chave'])
+rpc('service_role', None, 'svc_form_notice_result', p_id=f1[1]['id'], p_ok=False, p_email_id=None, p_error='422', p_certo=True)
+ok('recusa definitiva pede chave nova', chave(f1[1]) is None)
 rpc('authenticated', ATEND, 'adm_mensagem_marcar', p_id=a['id'], p_status='respondida')
 ok('atendimento responde e a ação fica registrada', sql("select count(*) from adm.registro where acao = 'mensagem' and user_id = %s", ATEND) == 1)
+
+# ── Expedição alterada pelo guia (009) ──
+exp = sql("insert into public.expeditions (guide_id, trail_id, title, start_date, capacity, available_spots) values (%s, 1, 'Antes', now() + interval '30 days', 5, 5) returning id", COMUM)
+def alterar(uid):
+    with con.transaction():
+        con.execute('set local role authenticated')
+        con.execute("select set_config('request.jwt.claims', %s, true)", (json.dumps({'role': 'authenticated', 'sub': uid}),))
+        return con.execute("update public.expeditions set title = 'Depois' where id = %s", (exp,)).rowcount
+ok('outra conta não altera a expedição', alterar(FIN) == 0)
+ok('o guia altera a própria expedição', alterar(COMUM) == 1 and sql('select title from public.expeditions where id = %s', exp) == 'Depois')
 
 # ── Perfil do guia ──
 ped = enviar('guia@exemplo.com', '3.3.3.3', 'ativar_perfil', {'cadastur_numero': '012.345.678-90', 'estado': 'MG', 'cidade': 'Alto Caparaó', 'descricao': 'Bio', 'trilhas': 'Bandeira', 'whatsapp': '33999990000', 'especialidades': ['Trekking'], 'site': 'javascript:alert(1)'})['id']

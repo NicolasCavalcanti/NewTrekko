@@ -1,4 +1,4 @@
--- 007 · Rotina que reenvia os avisos dos formulários (a cada 15 minutos). RECONSTRUÇÃO: ver o aviso da 006.
+-- 007 · Rotina que reenvia os avisos dos formulários (a cada 15 minutos). Igual à agenda que está em produção desde 10/12/2026.
 -- Um ambiente de homologação precisa trocar o endereço abaixo pelo do próprio projeto.
 create extension if not exists pg_cron;
 create extension if not exists pg_net;

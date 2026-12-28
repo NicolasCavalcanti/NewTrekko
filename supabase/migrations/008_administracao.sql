@@ -106,7 +106,7 @@ create or replace function public.adm_mensagem_marcar(p_id bigint, p_status text
 begin
   perform adm.exige('atendimento');
   if p_status not in ('nova', 'respondida', 'arquivada', 'spam') then raise exception 'Situação inválida.'; end if;
-  update forms.mensagens set status = p_status, atualizada_em = now() where id = p_id;
+  update forms.mensagens set status = p_status where id = p_id;
   if not found then raise exception 'Mensagem não encontrada.'; end if;
   perform adm.anotar('mensagem', p_id::text, jsonb_build_object('status', p_status));
   return jsonb_build_object('ok', true);

@@ -27,12 +27,11 @@ Situação em 28/12/2026. **Atende**: provado em ambiente isolado. **Parcial**: 
 
 | Prioridade | Pendência | Responsável | Depende de |
 |---|---|---|---|
-| P0 | Comparar 006 e a função `formularios` com produção | Engenharia | acesso ao painel do Supabase |
 | P0 | Cópia do banco antes do corte | Operação (Nico) | conexão do Supabase |
 | P0 | Segredos LGPD no GitHub | Dados (Nico) | Central LGPD |
 | P0 | Gravar o 3T2026 | Dados | segredos LGPD |
 | P1 | Ler a [prévia](https://trekko-homologacao.netlify.app) e aprovar o pull request | Produto (Nico) | login da Netlify |
-| P1 | Aplicar 008 e criar administrador | Operação (Nico) | comparação da 006 |
+| P0 | Aplicar 008 e 009 e criar administrador | Operação (Nico) | aprovação |
 | P1 | Chave do Resend | Operação (Nico) | conta no Resend e DNS |
 | P1 | Decidir a hospedagem | Produto (Nico) | [arquitetura](arquitetura.md) |
 | P1 | Definir profissional que revisa saúde | Conteúdo (Nico) | contratação ou parceria |

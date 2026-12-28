@@ -11,5 +11,5 @@ fi
 como "$bin/pg_ctl" -D "$dir/dados" status >/dev/null 2>&1 || como "$bin/pg_ctl" -D "$dir/dados" -w -l "$dir/log" -o "-p 54329 -k $dir -c listen_addresses=127.0.0.1 -c fsync=off" start >/dev/null
 sql() { psql -h "$dir" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
 sql -d postgres -c 'drop database if exists trekko with (force)' -c "create database trekko encoding 'UTF8' locale 'C.UTF-8' template template0" 2>/dev/null
-for f in "$aqui"/pagamentos/local/0*.sql "$aqui"/../migrations/004_*.sql "$aqui"/../migrations/006_*.sql "$aqui"/../migrations/008_*.sql; do sql -d trekko -f "$f" >/dev/null; done
+for f in "$aqui"/pagamentos/local/0*.sql "$aqui"/../migrations/004_*.sql "$aqui"/../migrations/006_*.sql "$aqui"/../migrations/008_*.sql "$aqui"/../migrations/009_*.sql; do sql -d trekko -f "$f" >/dev/null; done
 echo "Banco de teste pronto em $dir (porta 54329)."
