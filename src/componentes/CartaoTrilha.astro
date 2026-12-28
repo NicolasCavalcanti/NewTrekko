@@ -1,0 +1,15 @@
+---
+import Imagem from './Imagem.astro';
+import { NIVEIS } from '../lib/formato';
+import { naPlaca, type TrilhaT } from '../lib/conteudo';
+interface Props { trilha: TrilhaT; titulo?: 'h2' | 'h3'; texto?: string | null; sizes?: string; filtravel?: boolean }
+const { trilha: t, titulo: H = 'h3', texto, sizes = '(max-width: 600px) 100vw, 280px', filtravel = false } = Astro.props;
+const fatos = [naPlaca(t, 'Distância'), naPlaca(t, 'Duração')].filter(Boolean).map((x) => x!.charAt(0).toLowerCase() + x!.slice(1));
+---
+<li class="cartao" {...(filtravel ? { 'data-uf': t.uf, 'data-nivel': t.nivel, 'data-meses': t.meses.join(','), 'data-guia': t.dados.guiaObrigatorio ? '1' : '0' } : {})}>
+  <div class="cartao__foto"><Imagem foto={t.foto!} sizes={sizes} decorativa /></div>
+  <H><a href={t.url} data-evento="trail_click" data-evento-item={t.slug}>{t.nome}</a></H>
+  <p class="cartao__local">{t.lugar}</p>
+  <p class="cartao__dados"><span class={`nivel nivel--${t.nivel}`}>{NIVEIS[t.nivel]}</span>{fatos.length > 0 && `, ${fatos.join(', ')}`}{t.dados.guiaObrigatorio && ', com guia obrigatório'}</p>
+  <p class="cartao__resumo">{texto ?? t.resumo}</p>
+</li>

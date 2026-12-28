@@ -1,0 +1,15 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Migalhas from '../../../componentes/Migalhas.astro';
+import Perguntas from '../../../componentes/Perguntas.astro';
+import { pagina } from '../../../lib/conteudo';
+import { renderizar } from '../../../lib/markdown';
+const p = pagina('/guias/ativar-perfil/');
+---
+<Base tipo="institucional" secao="guias" caminho={p.caminho} titulo={p.seo.titulo} descricao={p.seo.descricao}>
+  <div class="caixa">
+    <Migalhas itens={[{ nome: 'Guias', url: '/guias/' }, { nome: 'Ativar perfil', url: p.caminho }]} />
+    <header class="cabeca coluna"><h1>{p.titulo}</h1><p class="cabeca__chamada">{p.chamada}</p><p><a class="botao" href="#formulario">Ir para o formulário</a></p></header>
+    <div class="coluna"><div class="prosa" set:html={renderizar(p.corpo).html} /><Perguntas perguntas={p.perguntas} /></div>
+  </div>
+</Base>

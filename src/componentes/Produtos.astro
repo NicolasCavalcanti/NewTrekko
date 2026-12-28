@@ -1,0 +1,11 @@
+---
+import type { Produto } from '../lib/conteudo';
+import { dataPorExtenso } from '../lib/formato';
+interface Props { produtos: Produto[]; revisado: string }
+const { produtos, revisado } = Astro.props;
+---
+<section id="modelos" style="margin-top:3rem">
+  <h2>Modelos para comparar</h2>
+  <p class="suave" style="margin:.5rem 0 1.25rem;max-width:44rem">Escolhidos pela ficha técnica do fabricante e por relatos de uso publicados. Lista conferida em {/^\d{4}-\d{2}/.test(revisado) ? dataPorExtenso(revisado) : revisado}. Sem preço aqui, porque ele muda a toda hora.</p>
+  <ul class="produtos">{produtos.map((p) => <li class="produto"><h3>{p.nome}</h3><p>{p.texto}</p><a class="botao" href={p.url} rel="sponsored nofollow noopener" target="_blank" data-evento="affiliate_click" data-evento-item={p.nome}>Ver na Amazon<span class="so-leitor">: {p.nome}</span></a><span class="produto__rotulo">Link de afiliado</span></li>)}</ul>
+</section>

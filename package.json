@@ -1,0 +1,32 @@
+{
+  "name": "trekko-site",
+  "private": true,
+  "type": "module",
+  "version": "2.0.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node ferramentas/publicacao/verificar-saida.mjs",
+    "build:homologacao": "TREKKO_AMBIENTE=homologacao npm run build",
+    "servir": "node ferramentas/publicacao/servir.mjs dist 4321",
+    "tipos": "tsc --noEmit",
+    "test": "node --test 'testes/unidade/*.test.mjs'"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/sora": "^6.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "astro": "^7.5.3",
+    "js-yaml": "^5.6.2",
+    "marked": "^18.4.4",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}

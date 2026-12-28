@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import Migalhas from '../../componentes/Migalhas.astro';
+import Perguntas from '../../componentes/Perguntas.astro';
+import { paginas, trilhas, artigos, estadosComTrilha, type PaginaT } from '../../lib/conteudo';
+import { renderizar } from '../../lib/markdown';
+export const getStaticPaths = () => paginas.filter((p) => !['/equipamentos/', '/guias/', '/guias/ativar-perfil/'].includes(p.caminho)).map((p) => ({ params: { pagina: p.caminho.replace(/\//g, '') }, props: { p } }));
+const { p } = Astro.props as { p: PaginaT };
+const valores: Record<string, string> = { trilhas: String(trilhas.length), artigos: String(artigos.length), estados: String(estadosComTrilha.length) };
+const doc = renderizar(p.corpo.replace(/\{\{(\w+)\}\}/g, (m, k: string) => valores[k] ?? m));
+const longa = doc.secoes.filter((s) => s.nivel === 2);
+const seguranca = p.caminho === '/seguranca-em-trilhas/';
+---
+<Base tipo={seguranca ? 'seguranca' : 'institucional'} secao={p.caminho === '/sobre/' ? 'sobre' : undefined} caminho={p.caminho} titulo={p.seo.titulo} descricao={p.seo.descricao}>
+  <div class="caixa">
+    <Migalhas itens={[{ nome: p.titulo, url: p.caminho }]} />
+    <header class="cabeca coluna"><h1>{p.titulo}</h1>{p.chamada && !/^Última atualização/.test(p.chamada) && <p class="cabeca__chamada">{p.chamada}</p>}</header>
+    <div class="duas">
+      <div class="coluna"><div class="prosa" set:html={doc.html} /><Perguntas perguntas={p.perguntas} /></div>
+      {longa.length > 5 && <aside class="lateral"><nav class="bloco indice" aria-label="Nesta página"><h2>Nesta página</h2><ol>{longa.map((s) => <li><a href={`#${s.id}`}>{s.titulo}</a></li>)}</ol></nav></aside>}
+    </div>
+  </div>
+</Base>

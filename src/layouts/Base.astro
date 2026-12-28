@@ -1,0 +1,148 @@
+---
+import '../estilos/base.css';
+import '../estilos/componentes.css';
+import inicial from '../scripts/consentimento-inicial.js?raw';
+import fonteTitulo from '@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url';
+import fonteTexto from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import { SITE, MEDICAO, HOMOLOGACAO, absoluto } from '../lib/site';
+import { decisao, type TipoPagina } from '../lib/politica';
+import { foto, type Foto } from '../lib/fotos';
+
+interface Props {
+  tipo: TipoPagina;
+  titulo: string;
+  descricao: string;
+  /** Caminho canônico, já com a barra final quando a página usa uma. */
+  caminho: string;
+  secao?: 'inicio' | 'trilhas' | 'guias' | 'blog' | 'equipamentos' | 'sobre' | 'conta';
+  imagem?: Foto | string | null;
+  dados?: Record<string, unknown>[];
+  ogTipo?: 'website' | 'article';
+  preco?: never;
+}
+const { tipo, titulo, descricao, caminho, secao, imagem, dados = [], ogTipo = 'website' } = Astro.props;
+const d = decisao(tipo, caminho);
+const canonico = absoluto(caminho);
+const f = typeof imagem === 'string' ? foto(imagem) : imagem;
+const og = absoluto(f ? `/images/fotos/${f.id}-og.jpg` : SITE.imagemPadrao);
+const tituloFinal = /Trekko/.test(titulo) ? titulo : `${titulo} | Trekko`;
+const org = {
+  '@type': 'Organization', '@id': `${SITE.url}/#organization`, name: SITE.nome, url: `${SITE.url}/`, logo: absoluto('/android-chrome-512x512.png'),
+  email: SITE.email, taxID: SITE.cnpj, sameAs: SITE.redes.map((r) => r.url),
+};
+const grafo = { '@context': 'https://schema.org', '@graph': [org, ...dados] };
+const menu = [
+  { id: 'trilhas', rotulo: 'Trilhas', url: '/trilhas' }, { id: 'guias', rotulo: 'Guias', url: '/guias/' },
+  { id: 'blog', rotulo: 'Blog', url: '/blog' }, { id: 'equipamentos', rotulo: 'Equipamentos', url: '/equipamentos/' },
+  { id: 'sobre', rotulo: 'Sobre', url: '/sobre/' },
+];
+const rodape = [
+  { titulo: 'Explorar', itens: [['Todas as trilhas', '/trilhas'], ['Para iniciantes', '/trilhas/para-iniciantes/'], ['Com cachoeira', '/trilhas/com-cachoeira/'], ['Com guia obrigatório', '/trilhas/com-guia/'], ['Blog', '/blog'], ['Equipamentos', '/equipamentos/'], ['Segurança em trilhas', '/seguranca-em-trilhas/']] },
+  { titulo: 'Guias', itens: [['Buscar guias', '/guias/'], ['Sou guia: ativar perfil', '/guias/ativar-perfil/'], ['Política de guias', '/politica-de-guias/']] },
+  { titulo: 'Trekko', itens: [['Sobre', '/sobre/'], ['Contato', '/contato/'], ['Política editorial', '/politica-editorial/'], ['Como escolhemos equipamentos', '/equipamentos/como-escolhemos/'], ['Divulgação de afiliados', '/divulgacao-de-afiliados/'], ['Créditos das imagens', '/creditos-das-imagens/']] },
+  { titulo: 'Privacidade e termos', itens: [['Política de privacidade', '/privacidade/'], ['Política de cookies', '/politica-de-cookies/'], ['Termos de uso', '/termos-de-uso/'], ['Aviso de responsabilidade', '/aviso-de-responsabilidade/'], ['Corrigir ou remover dados', '/remocao-ou-atualizacao-de-dados/']] },
+];
+---
+<!doctype html>
+<html lang="pt-BR" data-tipo={tipo} data-ga4={HOMOLOGACAO ? undefined : MEDICAO.ga4}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonico} />
+    <meta name="robots" content={d.indexar ? 'index, follow, max-image-preview:large' : 'noindex, follow'} />
+    <meta property="og:type" content={ogTipo} />
+    <meta property="og:site_name" content="Trekko" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonico} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1b4332" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={fonteTitulo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fonteTexto} as="font" type="font/woff2" crossorigin />
+    <script is:inline set:html={inicial}></script>
+    {d.anunciar && <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${MEDICAO.adsense}`} crossorigin="anonymous"></script>}
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(grafo).replace(/</g, '\\u003c')}></script>
+    <slot name="cabeca" />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    {HOMOLOGACAO && <div class="faixa-teste"><div class="caixa">Ambiente de teste. Contas, reservas e pagamentos aqui são simulados: nada é cobrado nem enviado. O site oficial é <a href="https://www.trekko.com.br/">www.trekko.com.br</a>.</div></div>}
+    <header class="topo">
+      <div class="caixa topo__linha">
+        <a class="topo__marca" href="/" aria-label="Trekko, página inicial"><img src="/imagens/trekko-logo.webp" width="108" height="40" alt="Trekko" /></a>
+        <nav class="topo__nav" aria-label="Principal">
+          <ul>{menu.map((m) => <li><a href={m.url} aria-current={secao === m.id ? 'page' : undefined}>{m.rotulo}</a></li>)}</ul>
+        </nav>
+        <div class="topo__conta topo__conta--larga" data-conta>
+          <a class="botao botao--texto" href="/perfil/?entrar=1">Entrar</a>
+          <a class="botao" href="/perfil/?cadastrar=1">Criar conta</a>
+        </div>
+        <details class="menu">
+          <summary>Menu</summary>
+          <div class="menu__painel">
+            <nav aria-label="Principal, celular">
+              <ul>{menu.map((m) => <li><a href={m.url} aria-current={secao === m.id ? 'page' : undefined}>{m.rotulo}</a></li>)}</ul>
+            </nav>
+            <div class="topo__conta" data-conta>
+              <a class="botao botao--vazado" href="/perfil/?entrar=1">Entrar</a>
+              <a class="botao" href="/perfil/?cadastrar=1">Criar conta</a>
+            </div>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main id="conteudo" tabindex="-1"><slot /></main>
+    <footer class="rodape">
+      <div class="caixa">
+        <div class="rodape__grade">
+          <div>
+            <img src="/imagens/trekko-selo.webp" width="72" height="72" alt="" loading="lazy" style="width:72px;height:auto" />
+            <p style="margin-top:.75rem;max-width:22rem">{SITE.descricao}</p>
+            <div class="rodape__redes">{SITE.redes.map((r) => <a href={r.url} rel="noopener" target="_blank">{r.nome}</a>)}</div>
+          </div>
+          {rodape.map((g) => (
+            <nav aria-label={g.titulo}>
+              <h2>{g.titulo}</h2>
+              <ul>
+                {g.itens.map(([r, u]) => <li><a href={u}>{r}</a></li>)}
+                {g.titulo.startsWith('Privacidade') && <li><button type="button" data-preferencias-cookies>Preferências de cookies</button></li>}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <div class="rodape__fim">
+          <span>Trekko, CNPJ {SITE.cnpj}, {SITE.cidade}</span>
+          <!--email_off--><a href={`mailto:${SITE.email}`}>{SITE.email}</a><!--/email_off-->
+        </div>
+      </div>
+    </footer>
+    <section id="cookies" class="cookies" aria-label="Preferências de cookies" tabindex="-1" hidden>
+      <div class="caixa cookies__linha">
+        <div class="cookies__texto">
+          <h2>Cookies no Trekko</h2>
+          <p>Os essenciais fazem o site funcionar. Com a sua permissão, usamos também cookies de análise (Google Analytics) e de publicidade personalizada (Google AdSense). Veja a <a href="/politica-de-cookies/">política de cookies</a>.</p>
+          <div class="cookies__opcoes" data-cookies-opcoes hidden>
+            <label><input type="checkbox" checked disabled /><span><strong>Essenciais.</strong> Guardam a sua escolha e a sua sessão. Sempre ativos.</span></label>
+            <label><input type="checkbox" name="analytics" /><span><strong>Análise.</strong> Contam visitas e páginas vistas.</span></label>
+            <label><input type="checkbox" name="ads" /><span><strong>Publicidade personalizada.</strong> Sem ela, os anúncios que aparecerem não usam o seu histórico.</span></label>
+          </div>
+        </div>
+        <div class="acoes">
+          <button type="button" class="botao botao--texto" data-cookies="opcoes">Escolher</button>
+          <button type="button" class="botao" data-cookies="salvar" hidden>Salvar escolha</button>
+          <button type="button" class="botao botao--vazado" data-cookies="recusar">Recusar</button>
+          <button type="button" class="botao botao--vazado" data-cookies="aceitar">Aceitar</button>
+        </div>
+      </div>
+    </section>
+    <script>import '../scripts/site.ts';</script>
+  </body>
+</html>

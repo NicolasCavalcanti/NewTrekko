@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Migalhas from '../componentes/Migalhas.astro';
+import CartaoArtigo from '../componentes/CartaoArtigo.astro';
+import { artigos, categorias } from '../lib/conteudo';
+import { absoluto } from '../lib/site';
+---
+<Base tipo="blog" secao="blog" caminho="/blog" titulo="Blog do Trekko: destinos, preparo e segurança em trilhas"
+  descricao={`${artigos.length} artigos para escolher a trilha, montar a mochila e voltar bem: destinos, planejamento, segurança, equipamentos e primeiros passos.`}
+  dados={[{ '@type': 'CollectionPage', name: 'Blog do Trekko', url: absoluto('/blog'), inLanguage: 'pt-BR' }]}>
+  <div class="caixa">
+    <Migalhas itens={[{ nome: 'Blog', url: '/blog' }]} />
+    <header class="cabeca"><h1>Blog do Trekko</h1><p class="cabeca__chamada">{artigos.length} artigos para escolher a trilha, montar a mochila e voltar bem.</p>
+      <ul class="atalhos">{categorias.map((c) => <li><a href={`/blog/${c.slug}/`}>{c.nome}</a></li>)}</ul></header>
+    {categorias.map((c) => { const l = artigos.filter((a) => a.categoria === c.slug); return (
+      <section style="margin-top:3rem"><div class="secao__topo"><h2>{c.nome}</h2><a href={`/blog/${c.slug}/`}>Ver os {l.length} artigos</a></div><ul class="grade grade--3">{l.slice(0, 6).map((a) => <CartaoArtigo artigo={a} />)}</ul></section>); })}
+  </div>
+</Base>

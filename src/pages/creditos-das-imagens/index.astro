@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Migalhas from '../../componentes/Migalhas.astro';
+import { todasAsFotos, creditoHtml, arquivo } from '../../lib/fotos';
+const fotos = todasAsFotos().sort((a, b) => a.legenda.localeCompare(b.legenda, 'pt-BR'));
+---
+<Base tipo="creditos" caminho="/creditos-das-imagens/" titulo="Créditos das imagens" descricao="Autoria, licença e origem de cada fotografia usada no Trekko, com link para a página original e para o texto da licença.">
+  <div class="caixa">
+    <Migalhas itens={[{ nome: 'Créditos das imagens', url: '/creditos-das-imagens/' }]} />
+    <header class="cabeca coluna"><h1>Créditos das imagens</h1><p class="cabeca__chamada">As {fotos.length} fotografias do site têm autor e licença identificados. Elas foram redimensionadas e convertidas para WebP; o recorte muda conforme a tela.</p></header>
+    <ul class="grade">{fotos.map((f) => <li><img src={arquivo(f, f.larguras[0]!)} width={f.largura} height={f.altura} alt="" loading="lazy" decoding="async" style="aspect-ratio:3/2;object-fit:cover;border-radius:8px" /><p class="credito" set:html={`${f.legenda}. ${creditoHtml(f)}.`} /></li>)}</ul>
+  </div>
+</Base>

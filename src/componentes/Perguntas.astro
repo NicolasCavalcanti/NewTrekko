@@ -1,0 +1,11 @@
+---
+import { renderizar } from '../lib/markdown';
+interface Props { perguntas: { pergunta: string; resposta: string }[]; titulo?: string }
+const { perguntas, titulo = 'Perguntas frequentes' } = Astro.props;
+---
+{perguntas.length > 0 && (
+  <section aria-labelledby="perguntas" style="margin-top:2.75rem">
+    <h2 id="perguntas" style="margin-bottom:1rem">{titulo}</h2>
+    <div class="perguntas">{perguntas.map((p) => <details><summary>{p.pergunta}</summary><div class="prosa" set:html={renderizar(p.resposta).html} /></details>)}</div>
+  </section>
+)}

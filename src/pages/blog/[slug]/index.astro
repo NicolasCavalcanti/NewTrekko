@@ -1,0 +1,61 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Migalhas from '../../../componentes/Migalhas.astro';
+import Imagem from '../../../componentes/Imagem.astro';
+import CartaoArtigo from '../../../componentes/CartaoArtigo.astro';
+import CartaoTrilha from '../../../componentes/CartaoTrilha.astro';
+import autores from '../../../../dados/autores.json';
+import { artigos, categorias, artigoPorSlug, trilhaPorSlug, type ArtigoT } from '../../../lib/conteudo';
+import { renderizar } from '../../../lib/markdown';
+import { foto, creditoHtml } from '../../../lib/fotos';
+import { dataPorExtenso, minutosDeLeitura } from '../../../lib/formato';
+import { absoluto, SITE } from '../../../lib/site';
+
+export const getStaticPaths = () => [
+  ...artigos.map((a) => ({ params: { slug: a.slug }, props: { a, c: null } })),
+  ...categorias.map((c) => ({ params: { slug: c.slug }, props: { a: null, c } })),
+];
+const { a, c } = Astro.props as { a: ArtigoT | null; c: (typeof categorias)[number] | null };
+const doc = a ? renderizar(a.corpo) : null;
+const f = a?.foto ? foto(a.foto) : null;
+const autor = a ? autores.find((x) => x.slug === a.autor)! : null;
+const cat = a ? categorias.find((x) => x.slug === a.categoria)! : null;
+const saude = !!a && /primeiros-socorros|desidrat|hipoterm|altitude|torcao|bolha|picada|cobra|saude|emergencia/.test(a.slug);
+const secoes = doc?.secoes.filter((s) => s.nivel === 2) ?? [];
+---
+{c && (
+<Base tipo="categoria-blog" secao="blog" caminho={`/blog/${c.slug}/`} titulo={c.seo.titulo.replace(' | Blog Trekko', ' no blog do Trekko')} descricao={c.seo.descricao}
+  dados={[{ '@type': 'CollectionPage', name: c.nome, url: absoluto(`/blog/${c.slug}/`), inLanguage: 'pt-BR' }]}>
+  <div class="caixa">
+    <Migalhas itens={[{ nome: 'Blog', url: '/blog' }, { nome: c.nome, url: `/blog/${c.slug}/` }]} />
+    <header class="cabeca"><h1>{c.nome}</h1><p class="cabeca__chamada">{c.corpo.trim()}</p>
+      <ul class="atalhos">{categorias.map((x) => <li><a href={`/blog/${x.slug}/`} aria-current={x.slug === c.slug ? 'page' : undefined}>{x.nome}</a></li>)}</ul></header>
+    <ul class="grade grade--3" style="margin-top:1rem">{artigos.filter((x) => x.categoria === c.slug).map((x) => <CartaoArtigo artigo={x} titulo="h2" />)}</ul>
+  </div>
+</Base>
+)}
+{a && doc && autor && cat && (
+<Base tipo="artigo" secao="blog" caminho={a.url} titulo={a.seo.titulo} descricao={a.seo.descricao} imagem={f} ogTipo="article"
+  dados={[{ '@type': 'Article', '@id': `${absoluto(a.url)}#artigo`, headline: a.titulo, description: a.resumo, inLanguage: 'pt-BR', datePublished: a.publicado, dateModified: a.atualizado ?? a.publicado, articleSection: cat.nome,
+    ...(f && { image: absoluto(`/images/fotos/${f.id}-og.jpg`) }), author: { '@type': 'Organization', name: autor.nome, url: absoluto(autor.url) }, publisher: { '@id': `${SITE.url}/#organization` }, mainEntityOfPage: absoluto(a.url) }]}>
+  <article class="caixa">
+    <Migalhas itens={[{ nome: 'Blog', url: '/blog' }, { nome: cat.nome, url: `/blog/${cat.slug}/` }, { nome: a.titulo, url: a.url }]} />
+    <header class="cabeca coluna">
+      <h1>{a.titulo}</h1>
+      {a.subtitulo && <p class="cabeca__chamada">{a.subtitulo}</p>}
+      <p class="meta"><span>Por <a href={autor.url}>{autor.nome}</a></span><span>Publicado em {dataPorExtenso(a.publicado)}</span>{a.atualizado && a.atualizado > a.publicado && <span>Atualizado em {dataPorExtenso(a.atualizado)}</span>}<span>{minutosDeLeitura(a.corpo)} min de leitura</span></p>
+    </header>
+    <div class="duas">
+      <div>
+        {f && <figure class="ficha__foto"><Imagem foto={f} sizes="(max-width: 960px) 100vw, 780px" prioridade /><figcaption class="credito" set:html={`${f.legenda}. ${creditoHtml(f)}.`} /></figure>}
+        {saude && <div class="aviso coluna" style="margin-bottom:2rem"><p><strong>Informação geral, sem revisão de profissional de saúde.</strong> Não substitui curso de primeiros socorros nem atendimento. Em emergência, ligue 192 (SAMU) ou 193 (Bombeiros).</p></div>}
+        <div class="prosa coluna" set:html={doc.html} />
+        <p class="coluna pequeno suave" style="margin-top:2.5rem">Encontrou um erro? <a href={`/contato/?assunto=outro&artigo=${a.slug}`}>Conte para a equipe</a>. Veja a <a href="/politica-editorial/">política editorial</a>.</p>
+      </div>
+      {secoes.length > 2 && <aside class="lateral" aria-label="Índice do artigo"><nav class="bloco indice"><h2>Neste artigo</h2><ol>{secoes.map((s) => <li><a href={`#${s.id}`}>{s.titulo}</a></li>)}</ol></nav></aside>}
+    </div>
+  </article>
+  {a.trilhas.length > 0 && <section class="secao secao--areia" style="margin-top:4rem"><div class="caixa"><h2 style="margin-bottom:1.5rem">{a.trilhas.length === 1 ? 'A ficha desta trilha' : 'Fichas das trilhas citadas'}</h2><ul class="grade">{a.trilhas.map((s) => <CartaoTrilha trilha={trilhaPorSlug(s)!} />)}</ul></div></section>}
+  {a.relacionados.length > 0 && <section class="secao"><div class="caixa"><h2 style="margin-bottom:1.5rem">Leia também</h2><ul class="grade grade--3">{a.relacionados.map((s) => <CartaoArtigo artigo={artigoPorSlug(s)!} />)}</ul></div></section>}
+</Base>
+)}

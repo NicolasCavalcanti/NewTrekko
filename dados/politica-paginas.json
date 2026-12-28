@@ -1,0 +1,122 @@
+{
+  "revisado": "2026-12-28",
+  "responsavel": "Produto (Nico)",
+  "nota": "Quatro decisões independentes por tipo de página: existir no site, ser publicada, entrar nos buscadores e exibir anúncio. O build lê este arquivo para gerar robots, sitemap e a carga do código de anúncio.",
+  "tipos": {
+    "home": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": false,
+      "motivo": "Porta de entrada com busca e destaques. Fica sem anúncio enquanto a conta do AdSense não for aprovada; candidata a reavaliar depois."
+    },
+    "catalogo": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": false,
+      "motivo": "Lista com filtros: página de navegação. A versão com parâmetros aponta o canônico para a lista sem filtro."
+    },
+    "ficha": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": true,
+      "motivo": "Conteúdo próprio com fontes, revisão datada e autoria."
+    },
+    "hub": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": false,
+      "motivo": "Indexado porque tem texto de planejamento próprio, e não só a lista. Sem anúncio por ser página de passagem."
+    },
+    "blog": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": false,
+      "motivo": "Índice de navegação."
+    },
+    "categoria-blog": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": false,
+      "motivo": "Índice de navegação com introdução curta."
+    },
+    "artigo": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": true,
+      "motivo": "Conteúdo próprio com autoria e datas."
+    },
+    "equipamento-indice": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": false,
+      "motivo": "Seção com links de afiliado: não soma anúncio à publicidade de produto."
+    },
+    "equipamento": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": false,
+      "motivo": "Texto próprio com links de afiliado declarados: não soma anúncio à publicidade de produto."
+    },
+    "diretorio-guias": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": false,
+      "motivo": "A página explica o cadastro, a contratação e traz números próprios por estado. Resultados de busca têm noindex e nunca há anúncio sobre dado pessoal."
+    },
+    "perfil-importado": {
+      "publicar": true,
+      "indexar": false,
+      "anunciar": false,
+      "motivo": "Dado pessoal de base pública, sem conteúdo próprio e sem confirmação do titular."
+    },
+    "institucional": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": false,
+      "motivo": "Transparência: sem anúncio."
+    },
+    "seguranca": {
+      "publicar": true,
+      "indexar": true,
+      "anunciar": false,
+      "motivo": "Orientação de segurança: sem anúncio ao lado de instrução de emergência."
+    },
+    "creditos": {
+      "publicar": true,
+      "indexar": false,
+      "anunciar": false,
+      "motivo": "Lista de licenças: útil para atribuição, sem valor de busca."
+    },
+    "conta": {
+      "publicar": true,
+      "indexar": false,
+      "anunciar": false,
+      "motivo": "Área pessoal."
+    },
+    "expedicao": {
+      "publicar": true,
+      "indexar": false,
+      "anunciar": false,
+      "motivo": "Oferta temporária, montada no navegador."
+    },
+    "administracao": {
+      "publicar": true,
+      "indexar": false,
+      "anunciar": false,
+      "motivo": "Uso interno."
+    },
+    "erro": {
+      "publicar": true,
+      "indexar": false,
+      "anunciar": false,
+      "motivo": "Página de erro."
+    },
+    "redirecionamento": {
+      "publicar": true,
+      "indexar": false,
+      "anunciar": false,
+      "motivo": "Endereço antigo."
+    }
+  },
+  "excecoes": {}
+}

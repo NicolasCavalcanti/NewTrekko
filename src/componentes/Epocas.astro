@@ -1,0 +1,12 @@
+---
+import type { TrilhaT } from '../lib/conteudo';
+import { MESES } from '../lib/formato';
+interface Props { trilhas: TrilhaT[]; legenda: string }
+const { trilhas, legenda } = Astro.props;
+---
+<table class="epoca">
+  <caption class="so-leitor">{legenda}: meses recomendados na ficha de cada trilha</caption>
+  <colgroup><col class="nome" />{MESES.map(() => <col />)}</colgroup>
+  <thead><tr><th scope="col" style="text-align:left">{legenda}</th>{MESES.map((m, i) => <th scope="col" data-mes={i + 1}><abbr title={m} style="text-decoration:none">{m.charAt(0).toUpperCase()}</abbr></th>)}</tr></thead>
+  <tbody>{trilhas.map((t) => <tr><th scope="row"><a href={t.url}>{t.nome}</a></th>{MESES.map((m, i) => <td data-mes={i + 1} class={t.meses.includes(i + 1) ? 'bom' : undefined}>{t.meses.includes(i + 1) && <span class="so-leitor">{m}</span>}</td>)}</tr>)}</tbody>
+</table>

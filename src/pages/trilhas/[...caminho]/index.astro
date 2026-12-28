@@ -1,0 +1,36 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Migalhas from '../../../componentes/Migalhas.astro';
+import Imagem from '../../../componentes/Imagem.astro';
+import CartaoTrilha from '../../../componentes/CartaoTrilha.astro';
+import Epocas from '../../../componentes/Epocas.astro';
+import Perguntas from '../../../componentes/Perguntas.astro';
+import { destinos, trilhaPorSlug, type DestinoT } from '../../../lib/conteudo';
+import { renderizar, linha } from '../../../lib/markdown';
+import { foto, creditoHtml } from '../../../lib/fotos';
+import { absoluto } from '../../../lib/site';
+
+export const getStaticPaths = () => destinos.map((d) => ({ params: { caminho: d.caminho.replace(/^\/trilhas\/|\/$/g, '') }, props: { d } }));
+const { d } = Astro.props as { d: DestinoT };
+const itens = d.trilhas.map((x) => ({ t: trilhaPorSlug(x.slug)!, texto: x.texto }));
+const doc = renderizar(d.corpo);
+const f = foto(d.foto);
+---
+<Base tipo="hub" secao="trilhas" caminho={d.caminho} titulo={d.seo.titulo} descricao={d.seo.descricao} imagem={f}
+  dados={[{ '@type': 'CollectionPage', name: d.titulo, url: absoluto(d.caminho), inLanguage: 'pt-BR', mainEntity: { '@type': 'ItemList', numberOfItems: itens.length, itemListElement: itens.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.t.nome, url: absoluto(x.t.url) })) } }]}>
+  <div class="caixa">
+    <Migalhas itens={[{ nome: 'Trilhas', url: '/trilhas' }, { nome: d.titulo, url: d.caminho }]} />
+    <header class="cabeca"><h1>{d.titulo}</h1><p class="cabeca__chamada">{d.chamada}</p></header>
+    <figure class="ficha__foto"><Imagem foto={f} sizes="(max-width: 1200px) 100vw, 1160px" prioridade /><figcaption class="credito" set:html={`${f.legenda}. ${creditoHtml(f)}.`} /></figure>
+    <h2 style="margin-bottom:1.5rem">{itens.length} {itens.length === 1 ? 'trilha' : 'trilhas'} nesta página</h2>
+    <ul class="grade grade--3">{itens.map((x) => <CartaoTrilha trilha={x.t} texto={x.texto} />)}</ul>
+    {itens.length > 2 && <section style="margin-top:3.5rem;max-width:46rem"><h2 style="margin-bottom:1rem">Melhor época de cada uma</h2><Epocas trilhas={itens.map((x) => x.t)} legenda="Trilha" /></section>}
+    <div class="coluna" style="margin-top:3.5rem">
+      {d.aviso && <div class="aviso" style="margin-bottom:2rem"><p set:html={`<strong>Atenção:</strong> ${linha(d.aviso.charAt(0).toLowerCase() + d.aviso.slice(1))}`} /></div>}
+      <div class="prosa" set:html={doc.html} />
+      <p class="acoes" style="margin-top:1.5rem"><a class="botao" href="/guias/">Buscar guias</a><a class="botao botao--vazado" href="/trilhas">Ver todas as trilhas</a></p>
+      <Perguntas perguntas={d.perguntas} />
+    </div>
+  </div>
+  <script>import '../../../scripts/trilhas.ts';</script>
+</Base>

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.netlify/
+.env
+.env.*
+!.env.exemplo
+__pycache__/
+*.pyc
+# Nunca versionar: base bruta do Cadastur (tem CPF e data de nascimento), registro e chave de supressão
+*.xlsx
+*.xls
+supressao*.jsonl
+chave*.jsonl
+/trabalho/
