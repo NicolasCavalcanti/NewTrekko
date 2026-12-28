@@ -6,6 +6,28 @@ const titulo = document.getElementById('guia-nome')!, aviso = document.getElemen
 const num = (new URLSearchParams(location.search).get('n') ?? '').replace(/\D/g, '').slice(0, 14);
 
 function falha(h: string, p: string) { titulo.textContent = h; aviso.replaceChildren(`${p} `, link('/guias/', 'Voltar para a busca de guias')); }
+/** Texto escrito pelo próprio guia, quando a equipe já confirmou a titularidade. Sem ele, o registro público basta. */
+interface PerfilPublico { nome: string; regiao: string | null; bio: string | null; trilhas: string | null; especialidades: string[]; whatsapp: string | null; instagram: string | null; site: string | null }
+async function ativado(n: string): Promise<PerfilPublico | null> {
+  if (__SIMULADO__) return null;
+  try {
+    const r = await fetch(`${__BANCO__.url}/rest/v1/rpc/perfil_publico`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: __BANCO__.chave }, body: JSON.stringify({ p_numero: n }), signal: AbortSignal.timeout(8000) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+function secaoPerfil(p: PerfilPublico): HTMLElement {
+  const s = el('section', 'item pilha');
+  s.append(el('h2', '', 'Nas palavras do guia'));
+  for (const [t, v] of [['Onde atua', p.regiao], ['Experiência', p.bio], ['Trilhas', p.trilhas], ['Especialidades', p.especialidades.join(', ')]] as const) if (v) { const x = el('p', '', v); x.style.whiteSpace = 'pre-line'; s.append(el('h3', '', t), x); }
+  const c = el('p', 'acoes'), zap = p.whatsapp?.replace(/\D/g, '');
+  if (zap && zap.length >= 10) c.append(link(`https://wa.me/${zap.length <= 11 ? `55${zap}` : zap}`, 'Falar no WhatsApp', 'botao'));
+  const ig = p.instagram?.replace(/^.*instagram\.com\//, '').replace(/^@/, '').replace(/[/?].*$/, '');
+  if (ig && /^[\w.]+$/.test(ig)) c.append(link(`https://www.instagram.com/${ig}/`, 'Instagram', 'botao botao--vazado'));
+  if (p.site && /^https?:\/\//.test(p.site)) c.append(link(p.site, 'Site', 'botao botao--vazado'));
+  c.querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener nofollow ugc'; });
+  if (c.childElementCount) s.append(c);
+  return s;
+}
 async function abrir() {
   if (num.length < 5) return falha('Escolha um guia', 'Este endereço está sem o número do registro.');
   let j: Record<string, Perfil>;
@@ -32,5 +54,9 @@ async function abrir() {
   const dono = el('p'); dono.style.marginTop = '1.5rem';
   dono.append('É você? ', link(`/guias/ativar-perfil/?guia=${num}`, 'Ative o seu perfil de graça'), ' ou ', link(`/remocao-ou-atualizacao-de-dados/?guia=${num}`, 'peça a correção ou a remoção dos dados'), '.');
   dados.replaceChildren(dl, p, acoes, dono); dados.hidden = false;
+  const perfil = await ativado(original || num);
+  if (!perfil) return;
+  p.textContent = 'Perfil ativado pelo próprio guia, com a titularidade do registro conferida pelo Trekko. Antes de contratar, confira a situação do registro no portal oficial.';
+  dl.lastElementChild?.remove(); dl.after(secaoPerfil(perfil));
 }
 void abrir();

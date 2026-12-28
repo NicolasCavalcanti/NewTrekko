@@ -1,8 +1,8 @@
 export interface Resposta { ok: boolean; code?: string; campos?: Record<string, string>; simulado?: boolean }
-const URL_ENVIO = 'https://nyvfwvydcwmbafzxfozk.supabase.co/functions/v1/formularios/enviar';
+const URL_ENVIO = `${__BANCO__.url}/functions/v1/formularios/enviar`;
 
 export async function enviarFormulario(tipo: string, campos: Record<string, unknown>, isca: string): Promise<Resposta> {
-  if (__HOMOLOGACAO__) return { ok: true, simulado: true };
+  if (__SIMULADO__) return { ok: true, simulado: true };
   try {
     const r = await fetch(URL_ENVIO, {
       method: 'POST',

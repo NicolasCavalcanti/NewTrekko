@@ -101,4 +101,4 @@ Consulte nosso guia de [segurança em trilhas](/blog/seguranca-trilha-regras/) e
 
 Não existe resposta certa para isso — mas existe um protocolo: nunca deixe um membro do grupo voltar sozinho. Se alguém precisar retornar antes do destino, pelo menos uma pessoa experiente acompanha de volta. O grupo decide juntos e por unanimidade, sem pressão. Uma trilha interrompida é infinitamente melhor do que um acidente solitário no retorno.
 
-Para planejar uma saída em grupo desafiadora, a [Travessia do Vale do Pati](/trilha/travessia-vale-do-pati/) é uma das trilhas mais indicadas — vários dias de caminhada e logística complexa. Para grupos iniciantes, as [trilhas de São Paulo](/trilhas#estado-sp) oferecem ótimas opções de dificuldade progressiva.
+Para planejar uma saída em grupo desafiadora, a [Travessia do Vale do Pati](/trilha/travessia-vale-do-pati/) é uma das trilhas mais indicadas — vários dias de caminhada e logística complexa. Para grupos iniciantes, as [trilhas de São Paulo](/trilhas?uf=SP) oferecem ótimas opções de dificuldade progressiva.

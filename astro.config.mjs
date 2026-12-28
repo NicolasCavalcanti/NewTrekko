@@ -1,6 +1,16 @@
 import { defineConfig } from 'astro/config';
 
 const homologacao = process.env.TREKKO_AMBIENTE === 'homologacao';
+// A chave anon é pública por natureza: só permite o que as regras de acesso do banco liberam.
+const producao = {
+  url: 'https://nyvfwvydcwmbafzxfozk.supabase.co',
+  chave: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55dmZ3dnlkY3dtYmFmenhmb3prIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1MDQ4MDQsImV4cCI6MjA5MTA4MDgwNH0.K5F9BhwMpcSU_NsrAdm7ITOBKt_kTO0wKuEp8qvigO0',
+};
+// A homologação nunca usa o banco de produção: ou recebe um banco próprio, ou roda simulada.
+const proprio = process.env.TREKKO_BANCO_URL ? { url: process.env.TREKKO_BANCO_URL.replace(/\/$/, ''), chave: process.env.TREKKO_BANCO_CHAVE ?? '' } : null;
+if (homologacao && proprio?.url === producao.url) throw new Error('A homologação não pode apontar para o banco de produção.');
+const simulado = homologacao && !proprio;
+const banco = simulado ? { url: '', chave: '' } : proprio ?? producao;
 
 export default defineConfig({
   site: 'https://www.trekko.com.br',
@@ -10,7 +20,7 @@ export default defineConfig({
   compressHTML: true,
   devToolbar: { enabled: false },
   vite: {
-    define: { __HOMOLOGACAO__: JSON.stringify(homologacao) },
+    define: { __HOMOLOGACAO__: JSON.stringify(homologacao), __SIMULADO__: JSON.stringify(simulado), __BANCO__: JSON.stringify(banco) },
     build: { assetsInlineLimit: 0 },
     esbuild: { jsx: 'automatic', jsxImportSource: 'preact' },
   },

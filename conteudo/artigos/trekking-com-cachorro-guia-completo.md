@@ -113,4 +113,4 @@ Para saber mais sobre como planejar sua saída com segurança, leia nosso guia [
 
 Trilhar com seu cão pode ser uma das experiências mais especiais da sua vida como tutor. Com preparação adequada, respeito às regras e atenção à saúde do animal, você e seu companheiro podem explorar trilhas incríveis juntos — de forma segura e responsável.
 
-Para escolher um destino adequado para trilhar com cães, veja as [trilhas de São Paulo](/trilhas#estado-sp) ou considere a [Pedra do Baú](/trilha/pedra-do-bau/), que aceita animais com guia credenciado.
+Para escolher um destino adequado para trilhar com cães, veja as [trilhas de São Paulo](/trilhas?uf=SP) ou considere a [Pedra do Baú](/trilha/pedra-do-bau/), que aceita animais com guia credenciado.

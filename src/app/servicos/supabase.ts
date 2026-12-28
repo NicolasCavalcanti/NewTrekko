@@ -1,10 +1,9 @@
 import { createClient, type User } from '@supabase/supabase-js';
+import { CHAVE_SESSAO } from '../../scripts/sessao';
 import type { DadosExpedicao, Expedicao, InfoPagamento, Pix, Servicos, Usuario } from './tipos';
 
-const URL_BANCO = 'https://nyvfwvydcwmbafzxfozk.supabase.co';
-// Chave pública (anon): só permite o que as regras de acesso do banco liberam.
-const CHAVE_PUBLICA = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55dmZ3dnlkY3dtYmFmenhmb3prIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1MDQ4MDQsImV4cCI6MjA5MTA4MDgwNH0.K5F9BhwMpcSU_NsrAdm7ITOBKt_kTO0wKuEp8qvigO0';
-export const banco = createClient(URL_BANCO, CHAVE_PUBLICA);
+const URL_BANCO = __BANCO__.url, CHAVE_PUBLICA = __BANCO__.chave;
+export const banco = createClient(URL_BANCO, CHAVE_PUBLICA, { auth: { storageKey: CHAVE_SESSAO } });
 
 const CONEXAO = 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.';
 function traduzir(m: string): string {
@@ -42,7 +41,7 @@ const expedicao = (r: Linha): Expedicao => ({
 const paraBanco = (d: DadosExpedicao) => ({
   trail_id: d.trilhaId, trail_name: d.trilha, title: d.titulo, start_date: d.inicio, end_date: d.fim, capacity: d.capacidade, price: d.preco, meeting_point: d.encontro, notes: d.notas,
 });
-async function rpc<T>(nome: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function rpc<T>(nome: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await banco.rpc(nome, args);
   if (error) falhar(error);
   if (data && typeof data === 'object' && (data.ok === false || data.success === false)) throw new Error(data.error ?? 'Não deu certo agora.');

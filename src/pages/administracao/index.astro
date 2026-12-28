@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import manifesto from '../../../dados/cadastur/manifesto.json';
+import politica from '../../../dados/politica-paginas.json';
+import { artigos, destinos, equipamentos, trilhas } from '../../lib/conteudo';
+// Só entra aqui o que já é público no site: a página é estática e qualquer pessoa pode abrir o código dela.
+const operacao = {
+  base: { registros: manifesto.registros, publicadoEm: manifesto.publicadoEm, competencia: manifesto.competencia, ultimaImportacao: manifesto.ultimaImportacao },
+  paginas: Object.entries(politica.tipos).map(([tipo, p]) => ({ tipo, publicar: p.publicar, indexar: p.indexar, anunciar: p.anunciar, motivo: p.motivo })),
+  conteudo: [
+    ...trilhas.map((t) => ({ tipo: 'Trilha', titulo: t.nome, url: t.url, data: t.revisado ?? null, arquivo: `conteudo/trilhas/${t.slug}.md` })),
+    ...artigos.map((a) => ({ tipo: 'Artigo', titulo: a.titulo, url: a.url, data: a.atualizado ?? a.publicado, arquivo: `conteudo/artigos/${a.slug}.md` })),
+    ...destinos.map((d) => ({ tipo: 'Destino', titulo: d.titulo, url: d.caminho, data: null, arquivo: `conteudo/destinos/${d.slug}.md` })),
+    ...equipamentos.map((e) => ({ tipo: 'Equipamento', titulo: e.titulo, url: e.caminho, data: e.atualizado ?? null, arquivo: `conteudo/equipamentos/${e.slug}.md` })),
+  ],
+};
+---
+<Base tipo="administracao" secao="conta" caminho="/administracao/" titulo="Administração" descricao="Área da equipe do Trekko.">
+  <div class="caixa app"><div id="app"><p class="carregando" role="status">Carregando…</p></div><noscript><p>A administração precisa de JavaScript.</p></noscript></div>
+  <script type="application/json" id="operacao" set:html={JSON.stringify(operacao).replace(/</g, '\\u003c')} />
+  <script>import '../../app/administracao.tsx';</script>
+</Base>

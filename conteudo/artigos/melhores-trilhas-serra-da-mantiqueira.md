@@ -76,4 +76,4 @@ Evite dezembro a março: chuvas intensas tornam alguns trechos perigosos e a vis
 
 A maioria das cidades de acesso à Mantiqueira tem pousadas e alguma infraestrutura de apoio ao trekking. Aiuruoca, Passa Quatro, Piquete, Itamonte e Visconde de Mauá são as principais bases.
 
-Para trilhas nos parques, verifique regras e a necessidade de agendamento nos sites dos parques. Veja as [trilhas de Minas Gerais](/trilhas/mg/) e as [trilhas de São Paulo](/trilhas#estado-sp) no Trekko, e [encontre um guia](/guias/) especializado na Mantiqueira para sua expedição.
+Para trilhas nos parques, verifique regras e a necessidade de agendamento nos sites dos parques. Veja as [trilhas de Minas Gerais](/trilhas/mg/) e as [trilhas de São Paulo](/trilhas?uf=SP) no Trekko, e [encontre um guia](/guias/) especializado na Mantiqueira para sua expedição.

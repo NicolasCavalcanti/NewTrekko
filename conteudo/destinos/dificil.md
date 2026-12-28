@@ -12,7 +12,7 @@ trilhas:
 - slug: pedra-do-bau
   texto: Formação rochosa de 1.950 m na Serra da Mantiqueira, com subida final pela via ferrata de cerca de 600 degraus de ferro, com equipamento de segurança e agendamento.
 - slug: pico-da-bandeira
-  texto: O terceiro ponto mais alto do Brasil, onde o nascer do sol acima das nuvens é uma experiência transformadora.
+  texto: O terceiro ponto mais alto do Brasil, conhecido pelo nascer do sol acima das nuvens.
 - slug: travessia-lencois-maranhenses
   texto: Travessia a pé de três a cinco dias pelas dunas e lagoas do Parque Nacional dos Lençóis Maranhenses, entre Atins e Santo Amaro, com pernoites nos oásis.
 - slug: pedra-do-sino

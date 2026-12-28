@@ -96,4 +96,4 @@ Se o cão nunca foi expostos a ambientes naturais, comece com parques urbanos co
 
 Além da inspeção de carrapatos, dê um banho completo no cão ao chegar — remove pólen, fungos, esporos e outros microrganismos que podem ser trazidos da mata. Verifique os olhos (areia, sementes) e as orelhas (acúmulo de sujeira e umidade, propício para otite). Observe o comportamento nas 48 horas seguintes: letargia, falta de apetite ou mancar podem ser sinais de problema que não apareceram imediatamente.
 
-Para estrear com seu cão em trilha, considere destinos acessíveis como a [Pedra do Baú](/trilha/pedra-do-bau/) ou trilhas de baixa dificuldade em [São Paulo](/trilhas#estado-sp), que combinam terreno variado com distâncias gerenciáveis.
+Para estrear com seu cão em trilha, considere destinos acessíveis como a [Pedra do Baú](/trilha/pedra-do-bau/) ou trilhas de baixa dificuldade em [São Paulo](/trilhas?uf=SP), que combinam terreno variado com distâncias gerenciáveis.

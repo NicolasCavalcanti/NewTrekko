@@ -8,7 +8,7 @@ chamada: 'Do Pico da Bandeira à Serra Fina, da Canastra ao Caraça: quatro regi
 foto: pico-da-bandeira
 trilhas:
 - slug: pico-da-bandeira
-  texto: O terceiro ponto mais alto do Brasil, onde o nascer do sol acima das nuvens é uma experiência transformadora.
+  texto: O terceiro ponto mais alto do Brasil, conhecido pelo nascer do sol acima das nuvens.
 - slug: travessia-serra-fina
   texto: Uma das travessias mais desafiadoras do Brasil, pelas cristas da Serra Fina até a Pedra da Mina, o ponto mais alto da Serra da Mantiqueira.
 - slug: serra-da-canastra

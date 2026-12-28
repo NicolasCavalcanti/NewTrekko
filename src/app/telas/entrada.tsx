@@ -10,7 +10,7 @@ export function Entrada({ inicial, voltar, pronto, motivo }: { inicial: Modo; vo
   return <div class="app__estreito pilha">
     <h1>{modo === 'entrar' ? 'Entrar' : modo === 'cadastrar' ? 'Criar conta' : 'Criar senha nova'}</h1>
     {motivo && modo !== 'senha' && <Aviso tipo="info"><p>{motivo}</p></Aviso>}
-    {servicos.simulado && modo === 'entrar' && <Aviso tipo="info"><p>Contas de teste: <strong>viajante@teste.trekko</strong> e <strong>guia@teste.trekko</strong>, senha <strong>trekko123</strong>.</p></Aviso>}
+    {__SIMULADO__ && modo === 'entrar' && <Aviso tipo="info"><p>Contas de teste: <strong>viajante@teste.trekko</strong> e <strong>guia@teste.trekko</strong>, senha <strong>trekko123</strong>.</p></Aviso>}
     {recado ? <Aviso><p>{recado}</p><p>{trocar('entrar', 'Voltar para entrar')}</p></Aviso>
       : modo === 'entrar' ? <Formulario key="e" botao="Entrar" extra={trocar('senha', 'Esqueci a senha')} enviar={async (d) => pronto(await servicos.conta.entrar(d.email!, d.senha!))}>
         <Campo nome="email" rotulo="E-mail" type="email" required autocomplete="email" /><Campo nome="senha" rotulo="Senha" type="password" required autocomplete="current-password" />
@@ -25,7 +25,7 @@ export function Entrada({ inicial, voltar, pronto, motivo }: { inicial: Modo; vo
         {tipo === 'guide' && <Campo nome="cadastur" rotulo="Número do CADASTUR" inputMode="numeric" maxLength={20} ajuda="Informar o número não verifica o perfil: a equipe confere depois." />}
         <p class="pequeno suave">Ao criar a conta, você aceita os <a href="/termos-de-uso/">termos de uso</a> e a <a href="/privacidade/">política de privacidade</a>.</p>
       </Formulario>
-      : <Formulario key="s" botao="Enviar link" enviar={async (d) => { await servicos.conta.pedirNovaSenha(d.email!); setRecado(`Se houver uma conta com ${d.email}, o link para criar a senha nova chega em alguns minutos.${servicos.simulado ? ' (Ambiente de teste: nenhum e-mail é enviado.)' : ''}`); }}>
+      : <Formulario key="s" botao="Enviar link" enviar={async (d) => { await servicos.conta.pedirNovaSenha(d.email!); setRecado(`Se houver uma conta com ${d.email}, o link para criar a senha nova chega em alguns minutos.${__SIMULADO__ ? ' (Ambiente de teste: nenhum e-mail é enviado.)' : ''}`); }}>
         <Campo nome="email" rotulo="E-mail da conta" type="email" required autocomplete="email" />
       </Formulario>}
     {!recado && <p>{modo === 'cadastrar' ? <>Já tem conta? {trocar('entrar', 'Entrar')}</> : <>Ainda não tem conta? {trocar('cadastrar', 'Criar conta')}</>}</p>}

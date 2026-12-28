@@ -74,6 +74,6 @@ Ao lado da Pedra do Baú, o Bauzinho e a Ana Chata completam o conjunto. O Bauzi
 
 O município tem boa infraestrutura de hospedagem com pousadas de charme na área rural e opções de camping próximas ao parque. A cidade fica perto de Campos do Jordão, no alto da Mantiqueira paulista.
 
-**Dica de roteiro:** reserve um dia para o Baú e outro para o Bauzinho e a Ana Chata. Com mais tempo, veja outras [trilhas de São Paulo](/trilhas#estado-sp).
+**Dica de roteiro:** reserve um dia para o Baú e outro para o Bauzinho e a Ana Chata. Com mais tempo, veja outras [trilhas de São Paulo](/trilhas?uf=SP).
 
 Para [preparo físico adequado](/blog/preparo-fisico-trekking/) antes de encarar a subida, e para entender como montar o [equipamento certo para trekking](/blog/10-itens-essenciais-mochila-trekking/), confira nossos guias específicos. Se planeja explorar outras montanhas do Sudeste, veja também o guia do [Pico da Bandeira](/blog/pico-da-bandeira-guia-completo/).

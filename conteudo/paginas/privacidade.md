@@ -68,7 +68,7 @@ O Trekko pode compartilhar dados com os seguintes parceiros e nas seguintes situ
 - **Google LLC (Analytics, AdSense e Google Ads):** o Google Analytics 4 recebe dados de comportamento de navegação (anonimizados) para análise de desempenho do site. O Google AdSense recebe dados de navegação para exibir e medir anúncios; os anúncios só são personalizados com o seu consentimento. Todos os serviços são regidos pela [Política de Privacidade do Google](https://policies.google.com/privacy).
 - **Fotos e fontes:** as fotos das trilhas e as letras do site ficam nos servidores do próprio Trekko. O seu navegador não precisa se conectar ao Wikimedia Commons nem ao Google Fonts para abrir as páginas. Autores e licenças das fotos: [Créditos das imagens](/creditos-das-imagens/).
 - **Parceiros de guias:** dados de contato de guias (nome, região, especialidade) são exibidos publicamente na plataforma com a finalidade de conectar trilheiros a profissionais com registro no CADASTUR.
-- **Asaas (Asaas Gestão Financeira Instituição de Pagamento S.A.):** nome, CPF e e-mail de quem paga uma reserva pelo site, para emitir a cobrança PIX (veja [Pagamentos por PIX](#pagamentos)).
+- **Asaas (Asaas Gestão Financeira Instituição de Pagamento S.A.):** nome, CPF e e-mail de quem paga uma reserva pelo site, para emitir a cobrança PIX (veja [Pagamentos por PIX](#11-pagamentos-por-pix)).
 - **Provedores de infraestrutura:** empresas que auxiliam na hospedagem, e-mail e operação técnica da plataforma, vinculados a cláusulas de confidencialidade.
 - **Obrigação legal:** quando exigido por lei, ordem judicial ou autoridade competente.
 

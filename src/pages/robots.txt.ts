@@ -6,5 +6,5 @@ import { HOMOLOGACAO, SITE } from '../lib/site';
  */
 export const GET: APIRoute = () => new Response(
   HOMOLOGACAO ? 'User-agent: *\nDisallow: /\n'
-    : `User-agent: *\nAllow: /\nDisallow: /data/\nDisallow: /administracao/\n\nUser-agent: Mediapartners-Google\nAllow: /\nDisallow: /data/\n\nSitemap: ${SITE.url}/sitemap.xml\n`,
+    : `User-agent: *\nAllow: /\nDisallow: /data/\n\nUser-agent: Mediapartners-Google\nAllow: /\nDisallow: /data/\n\nSitemap: ${SITE.url}/sitemap.xml\n`,
   { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

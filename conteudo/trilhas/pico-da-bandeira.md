@@ -16,7 +16,7 @@ meses:
 - 9
 - 10
 lugar: Alto Caparaó, Minas Gerais
-resumo: O terceiro ponto mais alto do Brasil, onde o nascer do sol acima das nuvens é uma experiência transformadora.
+resumo: O terceiro ponto mais alto do Brasil, conhecido pelo nascer do sol acima das nuvens.
 revisado: 2026-12
 responsavel: Equipe Trekko
 seo:
