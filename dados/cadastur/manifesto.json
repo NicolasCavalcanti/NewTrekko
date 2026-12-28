@@ -1,40 +1,118 @@
 {
- "versao": 1,
- "competencia": null,
- "competenciaNota": "Cópia que já estava publicada em 16/12/2026. O trimestre de origem não foi registrado na importação antiga.",
+ "versao": 2,
+ "competencia": "3T2026",
  "fonte": "Cadastur, Ministério do Turismo (dados abertos)",
  "licenca": "ODbL",
- "ultimaImportacao": null,
- "publicadoEm": "2026-12-16",
- "registros": 56188,
+ "ultimaImportacao": "2026-12-28",
+ "publicadoEm": "2026-12-28",
+ "registros": 61361,
  "porEstado": {
-  "AC": 70,
-  "AL": 2454,
-  "AM": 744,
-  "AP": 110,
-  "BA": 1605,
-  "CE": 1444,
-  "DF": 620,
-  "ES": 993,
-  "GO": 488,
-  "MA": 363,
-  "MG": 1352,
-  "MS": 514,
-  "MT": 740,
-  "PA": 572,
-  "PB": 1669,
-  "PE": 1673,
-  "PI": 264,
-  "PR": 3844,
-  "RJ": 17459,
-  "RN": 1723,
-  "RO": 48,
-  "RR": 118,
-  "RS": 3355,
-  "SC": 1301,
-  "SE": 768,
-  "SP": 11655,
-  "TO": 242
+  "AC": 73,
+  "AL": 2636,
+  "AM": 813,
+  "AP": 113,
+  "BA": 1782,
+  "CE": 1539,
+  "DF": 651,
+  "ES": 1101,
+  "GO": 539,
+  "MA": 383,
+  "MG": 1658,
+  "MS": 540,
+  "MT": 803,
+  "PA": 607,
+  "PB": 1841,
+  "PE": 1913,
+  "PI": 272,
+  "PR": 4359,
+  "RJ": 18556,
+  "RN": 1872,
+  "RO": 52,
+  "RR": 125,
+  "RS": 3747,
+  "SC": 1477,
+  "SE": 839,
+  "SP": 12772,
+  "TO": 298
  },
- "sha256": "5014136ff562b1713fa4b8cb71e761500006234fb236acb1f8f83789fef3c414"
+ "sha256": "dcd628dd558d1567784182d33c579114f554ccf4735f1b63b3014a859c17e0e9",
+ "origem": {
+  "url": "https://dados.turismo.gov.br/dataset/04c5fd1e-8816-42fb-b618-73287850829b/resource/097c1fb2-1ab6-40d7-9b39-e8d46d689ffd/download/guia-de-turismo.xlsx",
+  "sha256": "5960e70aba4372e90bf43ebf57ead0bd5218e19c2ed2024e8b542c57c5cd7110",
+  "linhas": 47304
+ },
+ "contas": {
+  "linhas": 47304,
+  "encontrados": 42120,
+  "atualizados": 8257,
+  "novos": 5178,
+  "naoLocalizados": 14064,
+  "irregulares": 0,
+  "revisaoManual": 3,
+  "suprimidos": 4,
+  "antes": 56187,
+  "depois": 61361
+ },
+ "validacao": [
+  {
+   "regra": "linhas_minimas",
+   "valor": 47304,
+   "limite": 30000,
+   "resultado": "passou"
+  },
+  {
+   "regra": "numero_invalido",
+   "valor": 0.0,
+   "limite": 0.005,
+   "resultado": "passou"
+  },
+  {
+   "regra": "numero_repetido",
+   "valor": 6e-05,
+   "limite": 0.001,
+   "resultado": "passou"
+  },
+  {
+   "regra": "uf_invalida",
+   "valor": 0.0,
+   "limite": 0.002,
+   "resultado": "passou"
+  },
+  {
+   "regra": "validade_invalida",
+   "valor": 0.0,
+   "limite": 0.005,
+   "resultado": "passou"
+  },
+  {
+   "regra": "nome_divergente",
+   "valor": 0.0,
+   "limite": 0.002,
+   "resultado": "passou"
+  },
+  {
+   "regra": "novos",
+   "valor": 0.09216,
+   "limite": 0.1,
+   "resultado": "passou"
+  },
+  {
+   "regra": "ausentes_novos",
+   "valor": 0.00694,
+   "limite": 0.1,
+   "resultado": "passou"
+  },
+  {
+   "regra": "perdidos",
+   "valor": 0,
+   "limite": 0,
+   "resultado": "passou"
+  },
+  {
+   "regra": "contatos_expostos",
+   "valor": 0,
+   "limite": 0,
+   "resultado": "passou"
+  }
+ ]
 }
