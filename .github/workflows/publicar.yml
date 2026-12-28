@@ -1,26 +1,29 @@
-# Publica o site em www.trekko.com.br (branch gh-pages). Só roda à mão e só com a frase de confirmação.
+# Publica o site em www.trekko.com.br (branch gh-pages). Só roda à mão.
+#   PUBLICAR  troca o site no ar. Só funciona na main.
+#   ENSAIAR   faz tudo, menos trocar: monta, confere e mostra o que mudaria. Funciona em qualquer branch.
 # Proteja o ambiente "producao" em Settings > Environments, com aprovação de uma pessoa.
 name: Publicar
 on:
   workflow_dispatch:
     inputs:
       confirmar:
-        description: 'Escreva PUBLICAR para trocar o site no ar'
+        description: 'PUBLICAR troca o site no ar. ENSAIAR faz tudo, menos trocar.'
         required: true
       voltar_para:
         description: 'Para reverter: commit da gh-pages que deve voltar ao ar (vazio publica a main)'
         required: false
 permissions:
   contents: write
+  pages: write
 concurrency:
   group: publicar
   cancel-in-progress: false
 jobs:
   publicar:
-    if: inputs.confirmar == 'PUBLICAR' && github.ref == 'refs/heads/main'
+    if: inputs.confirmar == 'ENSAIAR' || (inputs.confirmar == 'PUBLICAR' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
-    environment: producao
-    timeout-minutes: 15
+    environment: ${{ inputs.confirmar == 'PUBLICAR' && 'producao' || '' }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -46,8 +49,10 @@ jobs:
           d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
           printf '%s' "$REGISTRO" > "$d/r"; printf '%s' "$CHAVE" > "$d/c"
           LGPD_REGISTRO="$d/r" LGPD_CHAVE="$d/c" python3 ferramentas/cadastur/lgpd.py conferir --site dist
-      - name: Trocar o site
+      - name: Preparar a troca
+        id: troca
         run: |
+          [ -s dist/index.html ] && [ -s dist/CNAME ] || { echo '::error::Faltam a página inicial ou o CNAME. Nada foi trocado.'; exit 1; }
           git fetch origin gh-pages
           git worktree add ../no-ar origin/gh-pages --detach
           antes=$(git -C ../no-ar rev-parse HEAD)
@@ -55,7 +60,39 @@ jobs:
           cd ../no-ar
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet && { echo 'Nada mudou.'; exit 0; }
-          git commit -qm "Publica ${GITHUB_SHA::7}${{ inputs.voltar_para != '' && ' (reversão)' || '' }}"
-          git push origin HEAD:gh-pages
-          echo "Para reverter, rode este fluxo com voltar_para = \`$antes\`" >> "$GITHUB_STEP_SUMMARY"
+          if git diff --cached --quiet; then
+            echo 'O conteúdo já é o que está na gh-pages.' | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            git commit -qm "Publica ${GITHUB_SHA::7}${{ inputs.voltar_para != '' && ' (reversão)' || '' }}"
+            echo "Mudança:$(git diff --shortstat HEAD^ HEAD). Para reverter, rode este fluxo com voltar_para = \`$antes\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Ensaio, sem trocar
+        if: inputs.confirmar == 'ENSAIAR'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          # A mesma leitura que a publicação usa para saber se o site subiu
+          no_ar=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" -q '[.status, .commit] | join(" ")')
+          echo "Ensaio: nada foi trocado. No ar agora: \`$no_ar\`" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Trocar o site
+        if: inputs.confirmar == 'PUBLICAR'
+        run: git -C ../no-ar push origin HEAD:gh-pages
+      - name: Esperar o site subir
+        # A documentação do GitHub diz que o push de um fluxo não aciona o Pages, por isso o pedido explícito.
+        # Rodar PUBLICAR de novo repete só esta parte, se o conteúdo já estiver na gh-pages.
+        if: inputs.confirmar == 'PUBLICAR'
+        env: { GH_TOKEN: '${{ github.token }}', ALVO: '${{ steps.troca.outputs.commit }}' }
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || echo '::warning::O pedido de montagem foi recusado. Esperando a montagem automática.'
+          for i in $(seq 1 40); do
+            sleep 15
+            read -r estado commit < <(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" -q '[.status, .commit] | join(" ")') || continue
+            echo "$estado ${commit::8}"
+            [ "$commit" = "$ALVO" ] || continue
+            if [ "$estado" = built ]; then
+              curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null "https://$(cat dist/CNAME)/"
+              echo "No ar: \`$ALVO\`" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            [ "$estado" = errored ] && { echo '::error::O GitHub Pages não conseguiu montar o site. O anterior continua no ar.'; exit 1; }
+          done
+          echo '::error::O conteúdo está na gh-pages, mas o Pages não montou em 10 minutos. Rode PUBLICAR de novo.'; exit 1
