@@ -9,7 +9,7 @@ Projeto de produção: `nyvfwvydcwmbafzxfozk`. As migrações rodam à mão no S
 | 006, 007 | aplicadas em 10/12/2026 | refeitas a partir do banco de produção em 28/12/2026 |
 | 008 | aplicada em 28/12/2026 | administração e perfis de guia |
 | 009 | aplicada em 28/12/2026 | deixa o guia alterar a própria expedição |
-| 010 | **aguarda aprovação** | leitura do preço escrito com ponto de milhar |
+| 010 | aplicada em 28/12/2026 | preço escrito com ponto de milhar: "1.350" vale R$ 1.350,00, na página e no Pix |
 
 ### Comparação com a produção (28/12/2026)
 
