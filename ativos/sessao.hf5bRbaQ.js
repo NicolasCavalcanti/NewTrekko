@@ -1,0 +1,1 @@
+var e=`sb-${new URL(`https://nyvfwvydcwmbafzxfozk.supabase.co`).hostname.split(`.`)[0]}-auth-token`;function t(){try{let t=JSON.parse(localStorage.getItem(e)??`null`),n=t?.currentSession??t;return n?.user?n:null}catch{return null}}export{t as n,e as t};

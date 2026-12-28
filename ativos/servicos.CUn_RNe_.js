@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["ativos/supabase.BqmjcVpy.js","ativos/sessao.hf5bRbaQ.js"])))=>i.map(i=>d[i]);
+import{t}from"./preload-helper.C6Vm2uMQ.js";var e=(await t(async()=>{let{servicosSupabase:t}=await import(`./supabase.BqmjcVpy.js`);return{servicosSupabase:t}},__vite__mapDeps([0,1]))).servicosSupabase;export{e as t};

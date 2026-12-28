@@ -1,0 +1,1 @@
+var e=document.getElementById(`trilhas-lista`),t=e?JSON.parse(e.textContent??`[]`):[];export{t};

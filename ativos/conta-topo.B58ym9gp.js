@@ -1,0 +1,1 @@
+import{n as e}from"./sessao.hf5bRbaQ.js";function t(){e()&&document.querySelectorAll(`[data-conta]`).forEach(e=>{let t=document.createElement(`a`);t.className=`botao`,t.href=`/perfil/`,t.textContent=`Meu perfil`,e.replaceChildren(t)})}export{t};
