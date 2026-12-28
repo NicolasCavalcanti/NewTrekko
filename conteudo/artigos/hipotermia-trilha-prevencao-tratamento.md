@@ -6,7 +6,7 @@ situacao: publicado
 categoria: planejamento-seguranca
 autor: equipe-trekko
 publicado: '2026-06-12'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: Sinais precoces, estágios clínicos e protocolo de tratamento no campo. Tudo que você precisa saber sobre hipotermia para trilhas de altitude e inverno.
 seo:
   titulo: 'Hipotermia em trilhas: sinais e como tratar'
@@ -32,11 +32,11 @@ Hipotermia é a queda da temperatura corporal central abaixo de 35°C. O corpo h
 
 A periculosidade da hipotermia está em sua progressão: os sinais iniciais são sutis e facilmente confundidos com cansaço ou desconforto. Um trilheiro hipotérmico pode não perceber que está em perigo — e seus companheiros precisam reconhecer o problema por ele.
 
-No Brasil, casos graves ocorrem regularmente no Sul (parques do RS e SC), na Serra da Mantiqueira e no Caparaó, especialmente em trilhas de múltiplos dias com acampamento.
+No Brasil, a atenção precisa ser maior nas serras do Sul, na Mantiqueira e no Caparaó, principalmente no inverno e em trilhas de múltiplos dias com acampamento.
 
 ## Fatores de risco em trilhas brasileiras
 
-**Altitude combinada com chuva:** acima de 1.500m, a temperatura cai 2–3°C a cada 300m de subida. Uma roupa encharcada perde boa parte da capacidade de isolamento térmico.
+**Altitude combinada com chuva:** a temperatura cai, em média, cerca de 2 °C a cada 300 m de subida. Uma roupa encharcada perde boa parte da capacidade de isolamento térmico.
 
 **Vento:** o fator wind chill amplifica a sensação de frio. Com vento de 20 km/h e temperatura de 5°C, a sensação térmica cai para cerca de 1°C.
 
@@ -71,7 +71,7 @@ No Brasil, casos graves ocorrem regularmente no Sul (parques do RS e SC), na Ser
 - Respiração superficial
 - Pupilas dilatadas
 
-**Regra de ouro:** "ninguém está morto até estar quente e morto". Pessoas em hipotermia grave com sinais de morte aparente podem ser reanimadas com êxito após reaquecimento — não abandone as manobras de ressuscitação prematuramente.
+**Regra de ouro:** "ninguém está morto até estar quente e morto". Pessoas em hipotermia grave com sinais de morte aparente podem ser reanimadas com êxito após reaquecimento — se não houver respiração nem pulso, inicie a reanimação e siga aquecendo até o resgate chegar, como orienta o [CDC](https://www.cdc.gov/winter-weather/prevention/index.html).
 
 ## Tratamento no campo: o protocolo correto
 
@@ -80,15 +80,16 @@ No Brasil, casos graves ocorrem regularmente no Sul (parques do RS e SC), na Ser
 - **Remova do frio e do vento** — procure abrigo imediato (barraca, saco de vivac, vegetação densa)
 - **Troque roupa molhada por seca** — com cuidado para não expor ao vento durante a troca
 - **Isolamento térmico** — saco de dormir, manta aluminizada, camadas de roupa seca ao redor
-- **Calor externo suave** — compressas mornas nas axilas, virilha e pescoço (onde há grandes vasos sanguíneos)
+- **Calor externo suave** — compressas mornas sobre um tecido, nunca direto na pele
 - **Bebidas quentes e açucaradas** — se a pessoa está consciente e consegue engolir com segurança
-- **Atividade física leve** — se possível, exercícios suaves para gerar calor metabólico
+- **Calor no centro do corpo** — priorize peito, pescoço, cabeça e virilha; na falta de compressa, o contato pele a pele sob camadas secas funciona
 
 ### Hipotermia moderada a grave – o que NÃO fazer
 
-- **Não friccione a pele** — vasodilatação periférica pode redirecionar sangue frio para o coração
+- **Não friccione a pele** nem massageie braços e pernas
 - **Não dê bebidas alcoólicas** — o álcool causa vasodilatação e aumenta a perda de calor
-- **Não force movimentação intensa** — sangue frio das extremidades pode causar colapso cardíaco ("afterdrop")
+- **Não faça a pessoa andar nem se exercitar** — mova com delicadeza, de preferência deitada
+- **Não dê comida nem bebida** a quem está inconsciente ou muito sonolento
 - **Não aplique calor direto** (água quente, fogueira direta) em casos moderados a graves
 - **Não deixe a pessoa dormir** sozinha em hipotermia moderada
 
@@ -111,6 +112,6 @@ Além das roupas:
 
 ## Hipotermia x exaustão por calor: não confunda
 
-Em trilhas de verão ou de baixa altitude, o risco inverso existe: a hipertermia (superaquecimento). Confundir os dois quadros é um erro grave. A hipotermia ocorre em ambientes frios e a pele fica pálida e fria; a hipertermia ocorre em calor intenso com atividade física e a pele fica quente e vermelha (ou paradoxalmente fria e seca em casos graves).
+Em trilhas de verão ou de baixa altitude, o risco inverso existe: a hipertermia (superaquecimento). Confundir os dois quadros é um erro grave. A hipotermia ocorre em ambientes frios e a pele fica pálida e fria; a hipertermia ocorre em calor intenso com atividade física e a pele fica quente e vermelha (seca ou suada). Confusão mental com o corpo muito quente é emergência.
 
 Para complementar seu preparo de segurança, veja nosso guia de [kit de primeiros socorros para trilha](/blog/kit-primeiros-socorros-trilha/) e saiba como se [preparar fisicamente para o trekking](/blog/preparo-fisico-trekking/). Para trilhas de inverno especificamente, consulte o guia de [como se preparar para trilhas de inverno](/blog/trilhas-inverno-como-se-preparar/).

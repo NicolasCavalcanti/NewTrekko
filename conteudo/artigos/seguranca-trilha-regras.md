@@ -6,7 +6,7 @@ situacao: publicado
 categoria: planejamento-seguranca
 autor: equipe-trekko
 publicado: '2026-05-16'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: Dez regras que separam saídas seguras de emergências evitáveis. Para iniciantes e experientes — porque os acidentes afetam todos.
 seo:
   titulo: 10 regras de segurança para trilheiros
@@ -76,11 +76,11 @@ Se o grupo precisa se dividir por qualquer razão, ambas as partes devem ter: ma
 
 Treinar saber reconhecer os sinais de que algo está errado com você ou com alguém do grupo pode fazer a diferença entre uma situação controlada e uma emergência:
 
-**Hipotermia em início:** tremor incontrolável, confusão mental, dificuldade de coordenação motora. Pare imediatamente, abrigue a pessoa, adicione camadas secas e dê açúcar.
+**Hipotermia em início:** tremor incontrolável, confusão mental, dificuldade de coordenação motora. Pare imediatamente, abrigue a pessoa, troque a roupa molhada por camadas secas e, se ela estiver acordada e engolindo bem, dê algo doce e quente.
 
 **Desidratação severa:** dor de cabeça intensa, tontura, urina escura ou ausente, confusão mental. Hidratação lenta e contínua. Se a pessoa estiver confusa, busque resgate.
 
-**Exaustão por calor:** pele quente e seca (sem suor), pulso rápido, possível perda de consciência. Resfrie a pessoa na sombra, ventile, coloque panos úmidos.
+**Insolação:** corpo muito quente, confusão mental, pulso rápido, possível perda de consciência. É emergência: chame o resgate e, enquanto isso, leve a pessoa para a sombra e resfrie com água e vento.
 
 ## Regra 8: carregue seu telefone com bateria suficiente
 

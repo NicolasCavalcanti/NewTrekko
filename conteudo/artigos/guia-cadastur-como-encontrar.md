@@ -6,7 +6,7 @@ situacao: publicado
 categoria: guias-praticos
 autor: equipe-trekko
 publicado: '2026-05-21'
-atualizado: '2026-12-15'
+atualizado: '2026-12-28'
 resumo: Como conferir o registro, o que perguntar antes de contratar e onde procurar profissionais da região.
 seo:
   titulo: Como encontrar um guia de trekking confiável
@@ -76,17 +76,13 @@ Além da certificação, avalie:
 
 **Conhecimento específico da rota:** um guia de trekking em Minas Gerais não necessariamente conhece a Chapada Diamantina. Pergunte quantas vezes ele já conduziu grupos naquela trilha específica.
 
-**Relação grupo-guia adequada:** guias sérios limitam o tamanho dos grupos por questões de segurança. Para trilhas técnicas, a proporção recomendada é de 1 guia para cada 8 a 10 trilheiros. Desconfie de guias que aceitam grupos de 20 ou mais pessoas sem auxiliar.
+**Relação grupo-guia adequada:** guias sérios limitam o tamanho dos grupos por questões de segurança. Pergunte quantas pessoas vão por guia e se há limite definido pelo parque. Desconfie de guias que aceitam grupos de 20 ou mais pessoas sem auxiliar.
 
 **Equipamento coletivo de segurança:** o guia deve carregar kit de primeiros socorros completo, comunicador (rádio ou satélite) e equipamentos de segurança compatíveis com o nível da trilha.
 
-## Valores médios e o que está incluído
+## Preço e o que está incluído
 
-Os valores cobrados por guias de trekking variam muito por região e tipo de trilha. Como referência:
-
-- Trilhas de 1 dia em parques estaduais (SP, RJ, MG): R$ 150–300 por pessoa em grupos
-- Travessias de 2–3 dias (Serra dos Órgãos, Diamantina): R$ 400–700 por pessoa
-- Vale do Pati, quatro dias: R$ 800 a 1.500 por pessoa. Monte Roraima, pacote com logística: a partir de R$ 3.500
+Os valores variam por região, duração, tamanho do grupo e tipo de trilha. O Trekko ainda não tem orçamentos reais suficientes para publicar uma faixa confiável, então peça ao menos três propostas para o mesmo roteiro e compare o que cada uma inclui. O passo a passo está em [como comparar o preço de um guia](/blog/quanto-custa-contratar-guia-trekking-brasil/).
 
 Sempre confirme o que está incluído: o guia cobre apenas a condução, ou inclui transporte, alimentação e hospedagem? Há taxa de entrada no parque cobrada à parte?
 
@@ -96,11 +92,11 @@ Contratar um guia com registro no CADASTUR não é um luxo — é uma decisão q
 
 Além da verificação do cadastro, fique atento a estes sinais de alerta:
 
-**Preço muito abaixo do mercado:** guias sérios têm custos reais de operação. Um guia que cobra metade do preço de mercado provavelmente está economizando em algum ponto: formação, seguro ou equipamento de segurança.
+**Preço muito abaixo das outras propostas:** pergunte o que ficou de fora. Pode faltar seguro, equipamento, auxiliar ou alguma taxa.
 
 **Recusa em mostrar o número do CADASTUR:** quem tem registro mostra o número sem problema.
 
-**Grupos muito grandes sem auxiliar:** para trilhas moderadas a difíceis, a proporção segura é de 1 guia para cada 8 a 10 pessoas. Grupos maiores sem auxiliar de guia são sinais de descuido com a segurança.
+**Grupos muito grandes sem auxiliar:** quanto mais difícil a trilha, menor deve ser o grupo por guia. Se a resposta sobre o tamanho do grupo for vaga, desconfie.
 
 **Sem kit de primeiros socorros ou comunicador:** pergunte antes de contratar o que o guia leva de equipamento de segurança. Um profissional sério vai ter resposta imediata para essa pergunta.
 

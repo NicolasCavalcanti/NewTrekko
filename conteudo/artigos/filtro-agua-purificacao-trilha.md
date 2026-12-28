@@ -6,7 +6,7 @@ situacao: publicado
 categoria: equipamentos
 autor: equipe-trekko
 publicado: '2026-08-28'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: Água contaminada pode arruinar uma trilha. Conheça o comparativo completo entre Sawyer, LifeStraw, pastilhas purificadoras e UV — e saiba qual usar em cada situação.
 seo:
   titulo: 'Filtros de água para trilhas: comparativo completo'
@@ -31,7 +31,7 @@ A água visualmente limpa de rios de montanha pode conter:
 
 - **Bactérias:** E. coli, Salmonella, Leptospira (frequente em rios com gado nas margens)
 - **Vírus:** Hepatite A, Norovirus, Rotavirus
-- **Protozoários:** Giardia lamblia, Cryptosporidium (resistentes à fervura curta e ao cloro)
+- **Protozoários:** Giardia lamblia, Cryptosporidium (resistem ao cloro comum; a fervura elimina os dois)
 - **Contaminantes químicos:** agrotóxicos de lavouras próximas, metais pesados
 
 O risco varia conforme a área: água de nascente acima de qualquer atividade humana é mais segura do que água de rio que passa por áreas rurais ou peri-urbanas. Mas "mais segura" não é "segura" — nenhuma fonte natural é garantidamente livre de patógenos sem tratamento.
@@ -44,8 +44,8 @@ O risco varia conforme a área: água de nascente acima de qualquer atividade hu
 
 **Eficácia:**
 
-- Bactérias:  Eliminação certificada 99,9999%
-- Protozoários (Giardia, Crypto):  Eliminação certificada
+- Bactérias:  remove, conforme o laudo do fabricante
+- Protozoários (Giardia, Crypto): remove, conforme o laudo do fabricante
 - Vírus:  Não elimina (poros grandes demais para vírus)
 
 **Peso:** Sawyer Mini = 56g | Sawyer Squeeze = 84g
@@ -76,8 +76,8 @@ O risco varia conforme a área: água de nascente acima de qualquer atividade hu
 
 **Tipos principais:**
 
-- **Hipoclorito de sódio (cloro):** eficaz contra bactérias e vírus, mas **não elimina Cryptosporidium**. Sabor de cloro perceptível.
-- **Dióxido de cloro (Micropur, Katadyn):** eficaz contra bactérias, vírus E Cryptosporidium. Sabor quase imperceptível. Tempo de espera: 30 min–4h dependendo da temperatura da água.
+- **Hipoclorito de sódio (cloro):** eficaz contra bactérias e vírus, mas funciona mal contra protozoários, em especial o **Cryptosporidium**. Sabor de cloro perceptível.
+- **Dióxido de cloro (Micropur, Katadyn):** eficaz contra bactérias, vírus e Giardia, e **só em parte contra Cryptosporidium**, segundo o [CDC](https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html). Filtrar antes é o caminho mais seguro. O tempo de espera está na embalagem e pode chegar a horas em água fria.
 
 **Peso:** negligível (10 pastilhas pesam ~5g)
 
@@ -91,9 +91,7 @@ O risco varia conforme a área: água de nascente acima de qualquer atividade hu
 
 **Eficácia:**
 
-- Bactérias:  99,9%
-- Vírus:  99,9%
-- Protozoários:  (incluindo Cryptosporidium)
+- Age contra bactérias, vírus e protozoários, inclusive Cryptosporidium, desde que a água esteja transparente
 
 **Peso:** ~100–150g com pilhas
 
@@ -108,7 +106,7 @@ O risco varia conforme a área: água de nascente acima de qualquer atividade hu
 **Eficácia:**
 
 - Bactérias, vírus e protozoários:  Eliminação completa em água fervente (1 minuto de fervura plena; 3 minutos acima de 2.000m)
-- Contaminantes químicos:
+- Contaminantes químicos: não remove
 
 **Custo:** zero (além do fogão e combustível)
 

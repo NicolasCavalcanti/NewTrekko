@@ -1,16 +1,16 @@
 ---
 id: 53
 titulo: Quanto custa contratar um guia de trekking no Brasil?
-subtitulo: Tabela de preços por região, tipo de trilha e o que está incluído em cada modalidade
+subtitulo: O que forma o preço, o que costuma estar incluído e como comparar orçamentos
 situacao: publicado
 categoria: guias-praticos
 autor: equipe-trekko
 publicado: '2026-06-13'
-atualizado: '2026-12-15'
-resumo: 'Tabela de preços atualizada para contratar guia de trekking no Brasil: por região, duração, o que está incluído e como contratar com segurança.'
+atualizado: '2026-12-28'
+resumo: 'O que forma o preço de um guia de trekking no Brasil, o que costuma estar incluído, como comparar orçamentos e como contratar com segurança.'
 seo:
   titulo: Quanto custa um guia de trekking no Brasil?
-  descricao: 'Tabela de preços 2026 para guias de trekking no Brasil: por região, tipo de trilha, o que está incluído e como contratar com segurança.'
+  descricao: 'Entenda o que forma o preço de um guia de trekking, o que pedir no orçamento e como comparar propostas antes de contratar.'
 tags:
 - guia
 - preco
@@ -31,27 +31,25 @@ O valor cobrado por um guia de trekking varia conforme:
 
 **Duração da trilha:** trilhas de 1 dia têm custo fixo por diária. Travessias de múltiplos dias multiplicam o valor base e geralmente incluem logística adicional.
 
-**Tamanho do grupo:** guias cobram por diária, não por pessoa. Quanto maior o grupo, menor o custo individual. Grupos de 4 a 8 pessoas oferecem o melhor custo por pessoa.
+**Tamanho do grupo:** muitos guias cobram por diária, e nesse caso o custo por pessoa cai quando o grupo cresce. Outros cobram por pessoa. Pergunte qual é o modelo e qual o limite de pessoas por guia.
 
-**Região e nível de remoticidade:** regiões remotas (Amazônia, Roraima, Nordeste profundo) têm custos maiores por conta de transporte e logística. Parques do Sudeste próximos a centros urbanos são mais baratos.
+**Região e nível de remoticidade:** regiões remotas (Amazônia, Roraima, Nordeste profundo) têm custos maiores por conta de transporte e logística. Quanto mais fácil o acesso, menor essa parte da conta.
 
 **O que está incluído:** transporte, alimentação, hospedagem e taxas de entrada podem ou não fazer parte do pacote. Sempre peça a especificação por escrito.
 
-**Credenciamento do profissional:** guia CADASTUR com longa experiência e especialização (alta montanha, cavernas, rapel) cobra mais do que condutor local básico — e frequentemente entrega mais.
+**Credenciamento do profissional:** guia CADASTUR com longa experiência e especialização (alta montanha, cavernas, rapel) tende a cobrar mais. Um condutor local pode conhecer melhor aquela trilha, então compare pela necessidade do roteiro.
 
-## Faixas de preço aproximadas
+## Como chegar ao preço da sua trilha
 
-| Modalidade | Custo por Pessoa (grupo de 5-8) |
-| --- | --- |
-| Trilha de 1 dia — Sudeste | R$ 120–250 |
-| Trilha de 1 dia — Nordeste/Centro-Oeste | R$ 100–200 |
-| Travessia 2–3 dias (sem logística) | R$ 300–600 |
-| Travessia 2–3 dias (com alimentação) | R$ 500–900 |
-| Expedição 4–7 dias | R$ 1.200–2.800 |
-| Monte Roraima (pacote completo 7 dias) | R$ 3.500–5.500 |
-| Vale do Pati — Chapada Diamantina (4 dias) | R$ 800–1.500 |
+O Trekko não publica tabela de preços porque ainda não tem uma base de orçamentos reais que sustente números por região. O caminho confiável é montar a conta com propostas:
 
-Os valores são aproximados, variam muito por região e temporada e servem só como ponto de partida; peça sempre um orçamento por escrito. Guias para pessoas sozinhas ou duplas tendem a sair proporcionalmente mais caros.
+1. Peça orçamento a pelo menos três guias, com a mesma data, o mesmo roteiro e o mesmo número de pessoas
+2. Pergunte se o valor é por diária, por pessoa ou pelo pacote
+3. Separe o que é condução do que é transporte, alimentação, pernoite, ingresso e seguro
+4. Some o que ficou de fora e divida pelo grupo: esse é o número que dá para comparar
+5. Confirme o que acontece com o valor se chover, se o parque fechar ou se alguém desistir
+
+Quem vai sozinho ou em dupla costuma pagar mais por pessoa, porque a diária é dividida por menos gente.
 
 ## O que normalmente está incluído
 
@@ -77,4 +75,4 @@ Muitas agências oferecem guias compartilhados: você se junta a um grupo já fo
 
 Para trilheiros iniciantes que ainda estão descobrindo o que gostam, a modalidade compartilhada é uma boa forma de ter segurança com custo controlado. Para trilheiros com plano definido e grupo próprio, o guia privativo entrega mais valor.
 
-Encontre [guias de trekking verificados no Trekko](/guias/) e [descubra trilhas](/trilhas) para planejar sua próxima aventura com o acompanhamento certo.
+Encontre [guias com registro no Cadastur](/guias/) e [descubra trilhas](/trilhas) para planejar sua próxima aventura com o acompanhamento certo.

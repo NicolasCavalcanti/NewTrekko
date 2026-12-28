@@ -6,7 +6,7 @@ situacao: publicado
 categoria: planejamento-seguranca
 autor: equipe-trekko
 publicado: '2026-05-18'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: A desidratação é silenciosa e perigosa. Saiba quanto levar, como calcular o consumo real e como tratar água de rios e cachoeiras no campo.
 seo:
   titulo: 'Hidratação em trilhas: quantos litros levar'
@@ -35,15 +35,15 @@ Este guia cobre os três aspectos que mais importam para a hidratação em campo
 
 A resposta simples — "2 litros por dia" — não serve para trilhas. Ela foi formulada para adultos sedentários em temperatura ambiente. Em atividade física moderada a intensa, sob sol e com carga nas costas, a necessidade de hidratação é muito maior.
 
-**Regra prática para trilhas:**
+**Ponto de partida para planejar quanto levar:**
 
 - Trilha leve (plana, temperatura amena): 500 ml por hora de caminhada
 - Trilha moderada (subidas, temperatura até 25°C): 600–700 ml por hora
-- Trilha intensa (subidas longas, temperatura acima de 28°C): 800–1.000 ml por hora
+- Trilha intensa (subidas longas, temperatura acima de 28°C): cerca de 800 ml por hora
 
-Para uma trilha de 6 horas com subidas em dia quente, isso significa entre 4,8 e 6 litros. Leve sempre mais do que o mínimo calculado.
+Para uma trilha de 6 horas com subidas em dia quente, isso dá perto de 5 litros. É muito peso, então veja antes onde há ponto de água para reabastecer. O número serve para planejar a carga, e não como meta de consumo: a necessidade muda de pessoa para pessoa.
 
-**O erro mais comum:** beber apenas quando sente sede. A sede é um sinal tardio de desidratação — quando você sente sede, já perdeu entre 1% e 2% do peso corporal em fluidos. Uma perda de 2% já compromete o desempenho físico e cognitivo de forma mensurável. Beba proativamente, de 150 a 200 ml a cada 20–30 minutos, independente de estar com sede.
+**O erro mais comum:** beber apenas quando sente sede. A sede é um sinal tardio de desidratação — quando você sente sede, já perdeu entre 1% e 2% do peso corporal em fluidos. Uma perda de 2% já compromete o desempenho físico e cognitivo de forma mensurável. Beba em goles pequenos e frequentes ao longo da caminhada. O exagero também é perigoso: beber muito mais água do que se perde pode baixar o sódio do sangue, como explicamos adiante.
 
 ## Como monitorar sua hidratação no campo
 
@@ -71,8 +71,8 @@ Em trilhas de 1 dia em parques nacionais bem estruturados, geralmente não é ne
 **Pastilhas de purificação (hipoclorito ou dióxido de cloro):**
 
 - Vantagem: leves, baratas, fáceis de usar
-- Tempo de espera: 30–60 minutos depois de adicionar
-- Eficazes contra bactérias e vírus, menos eficazes contra protozoários como Giardia
+- Tempo de espera: o que estiver na embalagem, que varia com o produto e a temperatura da água
+- As duas agem contra bactérias e vírus. O hipoclorito funciona mal contra Giardia e Cryptosporidium; o dióxido de cloro mata Giardia e age só em parte contra Cryptosporidium, segundo o [CDC](https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html)
 - Custo: baixo
 
 **Filtros de membrana (tipo LifeStraw ou Sawyer Squeeze):**

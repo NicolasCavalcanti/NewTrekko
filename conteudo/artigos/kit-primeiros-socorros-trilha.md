@@ -6,7 +6,7 @@ situacao: publicado
 categoria: planejamento-seguranca
 autor: equipe-trekko
 publicado: '2026-05-08'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: Um kit de primeiros socorros bem montado pode ser a diferença entre uma emergência controlada e uma catástrofe. Veja o que não pode faltar.
 seo:
   titulo: 'Kit de primeiros socorros na trilha: guia completo'
@@ -42,7 +42,7 @@ Antes de listar os itens, um princípio fundamental: kit de primeiros socorros s
 
 **Curativo adesivo variado (10 a 15 unidades):** para ferimentos pequenos e bolhas. Inclua curativos menores e maiores.
 
-**Fita de compressão ou hemostático (opcional, mas valioso):** para cortes profundos com sangramento intenso. Produtos como o QuikClot são usados em campo por paramédicos e valem o investimento para trilhas remotas.
+**Bandagem de compressão (opcional):** para cortes profundos com sangramento intenso. Torniquete e gaze hemostática exigem treinamento: só leve se você souber usar.
 
 ### Antissépticos e limpeza de feridas
 
@@ -54,7 +54,7 @@ Antes de listar os itens, um princípio fundamental: kit de primeiros socorros s
 
 ### Dor, inflamação e reações alérgicas
 
-**Ibuprofeno ou dipirona (comprimidos):** para dor muscular, dor de cabeça (frequentemente sinal de desidratação), entorses e febre.
+**Analgésico que você já usa:** combine antes com um médico ou farmacêutico. Anti-inflamatório não é boa ideia para quem está desidratado ou tem problema renal ou gástrico.
 
 **Anti-histamínico (loratadina ou cetirizina):** para reações alérgicas leves a picadas de insetos ou plantas.
 
@@ -90,7 +90,7 @@ Escreva na tampa ou em um cartão dentro do kit: nome de cada medicamento, dose 
 
 ## Tamanho do kit por tipo de trilha
 
-**Trilha de 1 dia simples (até 8 km, área frequentada):** Kit compacto — curativos, gaze, esparadrapo, soro fisiológico, ibuprofeno, anti-histamínico, pinça, luvas. Cabe em bolsa de 200ml e pesa menos de 200g.
+**Trilha de 1 dia simples (até 8 km, área frequentada):** Kit compacto — curativos, gaze, esparadrapo, soro fisiológico, analgésico, anti-histamínico, pinça, luvas. Cabe em bolsa de 200ml e pesa menos de 200g.
 
 **Trilha de 1 dia desafiadora (desnível, área remota):** Kit intermediário — tudo acima + atadura de crepe, manta aluminizada, sal de reidratação, antidiarreico, fita silver tape.
 
@@ -100,9 +100,9 @@ Escreva na tampa ou em um cartão dentro do kit: nome de cada medicamento, dose 
 
 **Entorse de tornozelo:** aplique gelo se disponível, envolva com bandagem elástica em compressão moderada (não apertada), eleve o pé durante o descanso. Se a pessoa não consegue apoiar peso no tornozelo, suspeite de fratura e organize evacuação.
 
-**Corte profundo com sangramento:** compressão direta com gaze por pelo menos 10 minutos sem tirar para ver. Se o sangue atravessar a gaze, adicione mais gaze por cima sem remover a de baixo. Se o sangramento não parar após 15 a 20 minutos, evacue.
+**Corte profundo com sangramento:** compressão direta com gaze por pelo menos 10 minutos sem tirar para ver. Se o sangue atravessar a gaze, adicione mais gaze por cima sem remover a de baixo. Se o sangramento for intenso ou não ceder com a pressão, chame o resgate sem esperar.
 
-**Picada de cobra:** imobilize o membro, mantenha abaixo do nível do coração, remova anéis e pulseiras, não faça torniquete nem tente sugar o veneno. Busque atendimento médico o mais rápido possível.
+**Picada de cobra:** deixe a pessoa em repouso e o membro parado, remova anéis e pulseiras, não faça torniquete nem tente sugar o veneno. Busque atendimento médico o mais rápido possível.
 
 Para complementar o kit com conhecimento de campo, leia nosso guia sobre [animais perigosos nas trilhas brasileiras](/blog/animais-perigosos-trilhas-brasil/) e as [regras de segurança que todo trilheiro precisa conhecer](/blog/seguranca-trilha-regras/).
 

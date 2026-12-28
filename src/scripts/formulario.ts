@@ -72,7 +72,8 @@ export function iniciarFormularios() {
     const msg = f.elements.namedItem('mensagem');
     if (origem && f.dataset.formulario === 'contato' && msg instanceof HTMLTextAreaElement && !msg.value) msg.value = `Página: ${q.has('trilha') ? '/trilha/' : '/blog/'}${origem}/\n\n`;
 
-    f.addEventListener('focusout', (e) => {
+    // No input, e não ao sair do campo: se o erro sumisse durante o clique em Enviar, o botão subiria e o clique se perderia
+    f.addEventListener('input', (e) => {
       const c = (e.target as HTMLElement).closest<HTMLElement>('[data-campo]');
       if (c?.querySelector('[aria-invalid]')) {
         const r = [...c.querySelectorAll<HTMLInputElement>('input,select,textarea')].find((x) => !x.validity.valid);

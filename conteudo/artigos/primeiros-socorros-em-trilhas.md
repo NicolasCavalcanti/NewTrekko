@@ -6,7 +6,7 @@ situacao: publicado
 categoria: planejamento-seguranca
 autor: equipe-trekko
 publicado: '2026-06-09'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: 'Guia prático de primeiros socorros para trilhas: kit essencial, como tratar torções, cortes, hipotermia, picada de cobra e desidratação.'
 seo:
   titulo: 'Primeiros socorros em trilhas: o essencial'
@@ -83,7 +83,7 @@ Tratamento:
 
 - Afaste a pessoa do vento e da umidade
 - Tire roupas molhadas e substitua por secas
-- Embrulhe na manta aluminizada (lado dourado para dentro)
+- Embrulhe na manta aluminizada por cima de camadas secas, cobrindo a cabeça e deixando o rosto livre
 - Se ela conseguir deglutir, dê líquido morno doce
 - Evacuação imediata se houver sinais de estágio grave
 
@@ -103,7 +103,7 @@ Leia mais sobre prevenção e identificação dos [animais peçonhentos mais com
 
 Desidratação leve (boca seca, urina escura, fraqueza): aumente a ingestão de água e sombra. Se disponível, reidratante oral.
 
-Insolação severa (temperatura corporal muito alta, pele quente e seca, confusão mental): emergência. Resfrie a pessoa com pano úmido na cabeça, pescoço e axilas e evacuação urgente.
+Insolação severa (temperatura corporal muito alta, pele quente e seca, confusão mental): emergência. Chame o resgate, leve a pessoa para a sombra, tire o excesso de roupa e resfrie o corpo todo com água e vento. Não dê líquido se ela estiver confusa ou inconsciente.
 
 ## O limite do que você pode fazer
 
@@ -111,6 +111,4 @@ Primeiros socorros em trilha é manejo de emergência até o socorro chegar — 
 
 O número do Corpo de Bombeiros é **193**. O SAMU é **192**. Salve os contatos do parque onde você vai visitar antes de entrar na trilha.
 
-Para trilhas mais seguras, [descubra rotas no Trekko](/trilhas) e [conte com um guia profissional](/guias/) que já tem treinamento em primeiros socorros de montanha.
-
-[Descubra trilhas bem estruturadas no Trekko](/trilhas) e [encontre um guia](/guias/) com treinamento em primeiros socorros.
+Para trilhas mais seguras, [descubra rotas no Trekko](/trilhas) e [procure um guia com registro no Cadastur](/guias/). Pergunte se a pessoa tem curso de primeiros socorros em dia: o registro, sozinho, não informa isso.

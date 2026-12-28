@@ -6,7 +6,7 @@ situacao: publicado
 categoria: planejamento-seguranca
 autor: equipe-trekko
 publicado: '2026-08-21'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: Torção de tornozelo é a lesão mais comum em trilhas. Aprenda a classificar a gravidade, aplicar o protocolo PRICE e decidir quando é hora de evacuar.
 seo:
   titulo: 'Torção de tornozelo em trilha: tratamento e retorno'
@@ -33,7 +33,7 @@ O mecanismo cria um espectro de lesões, do simples estiramento à ruptura compl
 
 ## Classificando a gravidade no campo
 
-A classificação correta no campo determina o tratamento e a decisão de evacuar.
+A separação abaixo ajuda a decidir se dá para seguir. O diagnóstico, inclusive para descartar fratura, é do serviço de saúde.
 
 ### Grau 1 — estiramento leve
 
@@ -67,7 +67,7 @@ A classificação correta no campo determina o tratamento e a decisão de evacua
 
 ## O protocolo PRICE: os primeiros 48 horas
 
-O protocolo PRICE é o padrão internacional de tratamento inicial para lesões musculoesqueléticas:
+PRICE é uma sigla muito usada para lembrar os primeiros cuidados com entorses:
 
 **P — Proteção (Protection)**
 
@@ -79,7 +79,7 @@ Reduza a carga na articulação. Grau 1: evite esforço intenso por 24–48h. Gr
 
 **I — Gelo (Ice)**
 
-Aplique frio por 15–20 minutos, 3–4 vezes por dia nas primeiras 48 horas. Em trilhas, use água fria de rio se não houver gelo. O frio reduz inflamação e dor. Não aplique diretamente na pele — use tecido ou vaselina protetora.
+Aplique frio por 15–20 minutos, 3–4 vezes por dia nas primeiras 48 horas. Em trilhas, use água fria de rio se não houver gelo. O frio reduz inflamação e dor. Não aplique diretamente na pele — use um tecido entre o gelo e a pele.
 
 **C — Compressão (Compression)**
 
@@ -99,7 +99,7 @@ Esta é a decisão mais importante no campo:
 - Deformidade visível da articulação (luxação ou fratura grave)
 - Impossibilidade completa de apoiar qualquer peso (grau 3 provável)
 - Dormência persistente no pé e nos dedos
-- Comprometimento vascular (pé frio, roxo escuro, pulso poplíteo ausente)
+- Comprometimento vascular (pé frio, pálido ou arroxeado)
 - Impossibilidade de avançar pela trilha com segurança
 
 **Pode continuar com cautela (grau 1):**
@@ -108,11 +108,11 @@ Esta é a decisão mais importante no campo:
 - Inchaço leve ou ausente
 - Sem instabilidade na articulação
 
-**Para torções de grau 2:** avalie a distância até a saída. Se estiver próximo (< 2km), manter o movimento lento com bastão pode ser viável. Se estiver no meio de uma travessia longa, evacue.
+**Para torções de grau 2:** avalie a distância até a saída. não siga o roteiro. Saia pelo caminho mais curto, com apoio de bastões e do grupo, e peça ajuda se a pessoa não conseguir apoiar o pé.
 
 ## Bandagem funcional no campo
 
-Se decidir continuar a trilha com uma torção leve a moderada, a bandagem funcional reduz o risco de novas lesões:
+Numa torção leve, a bandagem ajuda a estabilizar o tornozelo até a saída:
 
 1. Posicione o pé em ângulo reto (90°) com a perna
 

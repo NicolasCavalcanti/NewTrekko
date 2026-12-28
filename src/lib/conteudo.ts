@@ -9,6 +9,7 @@ import { z } from 'astro/zod';
 import { UFS } from './formato';
 import { foto } from './fotos';
 import produtosJson from '../../dados/produtos.json';
+import auditoria from '../../dados/auditoria-artigos.json';
 
 const RAIZ = path.resolve('conteudo');
 const seo = z.object({ titulo: z.string().min(5), descricao: z.string().min(40) });
@@ -102,6 +103,7 @@ for (const t of trilhas) {
   for (const a of t.artigos) if (!artigoPorSlug(a)) throw new Error(`${t.slug}: artigo inexistente ${a}`);
 }
 for (const a of artigos) {
+  if (!(a.slug in auditoria.artigos)) throw new Error(`${a.slug}: falta a decisão em dados/auditoria-artigos.json`);
   if (a.foto) foto(a.foto);
   if (!categorias.some((c) => c.slug === a.categoria)) throw new Error(`${a.slug}: categoria ${a.categoria}`);
   for (const r of a.trilhas) if (!trilhaPorSlug(r)) throw new Error(`${a.slug}: trilha inexistente ${r}`);

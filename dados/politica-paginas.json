@@ -118,5 +118,46 @@
       "motivo": "Endereço antigo."
     }
   },
-  "excecoes": {}
+  "excecoes": {
+    "/blog/animais-peconhentos-trilhas-brasileiras/": {
+      "anunciar": false,
+      "motivo": "Orientação de saúde ainda sem revisão de profissional identificado."
+    },
+    "/blog/animais-perigosos-trilhas-brasil/": {
+      "anunciar": false,
+      "motivo": "Orientação de saúde ainda sem revisão de profissional identificado."
+    },
+    "/blog/filtro-agua-purificacao-trilha/": {
+      "anunciar": false,
+      "motivo": "Orientação de saúde ainda sem revisão de profissional identificado."
+    },
+    "/blog/hidratacao-trilha-quantos-litros/": {
+      "anunciar": false,
+      "motivo": "Orientação de saúde ainda sem revisão de profissional identificado."
+    },
+    "/blog/hipotermia-trilha-prevencao-tratamento/": {
+      "anunciar": false,
+      "motivo": "Orientação de saúde ainda sem revisão de profissional identificado."
+    },
+    "/blog/kit-primeiros-socorros-trilha/": {
+      "anunciar": false,
+      "motivo": "Orientação de saúde ainda sem revisão de profissional identificado."
+    },
+    "/blog/primeiros-socorros-em-trilhas/": {
+      "anunciar": false,
+      "motivo": "Orientação de saúde ainda sem revisão de profissional identificado."
+    },
+    "/blog/seguranca-trilha-regras/": {
+      "anunciar": false,
+      "motivo": "Orientação de saúde ainda sem revisão de profissional identificado."
+    },
+    "/blog/torcao-tornozelo-trilha-tratamento/": {
+      "anunciar": false,
+      "motivo": "Orientação de saúde ainda sem revisão de profissional identificado."
+    },
+    "/blog/trilhas-inverno-como-se-preparar/": {
+      "anunciar": false,
+      "motivo": "Orientação de saúde ainda sem revisão de profissional identificado."
+    }
+  }
 }

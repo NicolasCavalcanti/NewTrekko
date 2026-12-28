@@ -6,7 +6,7 @@ situacao: publicado
 categoria: guias-praticos
 autor: equipe-trekko
 publicado: '2026-06-04'
-atualizado: '2026-12-15'
+atualizado: '2026-12-28'
 resumo: Descubra em quais parques nacionais o guia é obrigatório por lei, o que é um condutor de visitantes e as consequências de ignorar a regra.
 seo:
   titulo: Guia obrigatório em trilhas no Brasil?
@@ -77,10 +77,10 @@ Encontrar um trilheiro sem guia em área que exige pode resultar em:
 - Multa administrativa por infração à lei de crimes ambientais (Lei 9.605/98)
 - Obrigação de sair do parque imediatamente sem reembolso
 - Impedimento de futuras visitas à unidade de conservação
-- Em casos de acidente, ausência de cobertura por seguro e maior complexidade nas ações de resgate
+- Em caso de acidente, resgate mais difícil. Se você tem seguro, veja na apólice se há exclusão para quem descumpre regra do local
 
 ## Como verificar antes de ir
 
 O caminho mais seguro é contatar diretamente a sede da unidade de conservação que você pretende visitar. Todas as unidades geridas pelo ICMBio têm contatos disponíveis no site do órgão (icmbio.gov.br). Pergunte especificamente sobre a trilha que você vai fazer — a regra pode variar entre trilhas dentro do mesmo parque.
 
-Conheça as trilhas disponíveis no [Trekko](/trilhas) e [encontre guias credenciados](/guias/) para sua próxima aventura com total segurança e conformidade com as regras de cada parque.
+Conheça as trilhas disponíveis no [Trekko](/trilhas) e [encontre guias com registro no Cadastur](/guias/). Antes de fechar, confirme com o parque se o registro basta ou se é preciso o credenciamento da unidade.

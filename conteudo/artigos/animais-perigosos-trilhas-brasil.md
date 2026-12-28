@@ -6,7 +6,7 @@ situacao: publicado
 categoria: planejamento-seguranca
 autor: equipe-trekko
 publicado: '2026-05-09'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: O Brasil tem a maior biodiversidade do planeta e alguns animais que exigem atenção nas trilhas. Aprenda a identificar riscos e agir com segurança.
 seo:
   titulo: Animais perigosos nas trilhas brasileiras
@@ -26,7 +26,7 @@ relacionados:
 - primeiros-socorros-em-trilhas
 ---
 
-O Brasil é o país com a maior biodiversidade do planeta — e isso inclui alguns dos animais peçonhentos mais impressionantes do mundo. A boa notícia para trilheiros é que acidentes com animais representam uma fração mínima dos incidentes nas trilhas brasileiras, e a grande maioria é prevenível com conhecimento básico e comportamento adequado no campo.
+O Brasil é o país com a maior biodiversidade do planeta — e isso inclui alguns dos animais peçonhentos mais impressionantes do mundo. A boa notícia para trilheiros é que boa parte dos acidentes com animais pode ser evitada com conhecimento básico e comportamento adequado no campo.
 
 O maior erro que os trilheiros cometem em relação a animais perigosos é deixar o medo irracional substituir o conhecimento prático. Conhecer os animais que você pode encontrar — e saber como se comportar — é muito mais útil do que o pânico.
 
@@ -62,7 +62,7 @@ O Tityus serrulatus, escorpião-amarelo, é a espécie que causa os acidentes ma
 - Evite caminhadas noturnas sem lanternas
 - Use luvas ao mover pedras ou troncos
 
-**Em caso de picada:** dor imediata e intensa no local. Crianças e idosos devem ser levados ao pronto-socorro imediatamente. Em adultos saudáveis, a picada geralmente causa apenas dor local, mas qualquer sintema sistêmico (vômito, tremores, sudorese intensa) é sinal para buscar atendimento de urgência.
+**Em caso de picada:** a dor costuma ser imediata e intensa. Procure um serviço de saúde em qualquer caso, e com urgência máxima se a vítima for criança ou idosa ou se aparecerem vômito, tremores ou suor intenso.
 
 ## Abelhas e marimbondos: perigo real em grupos
 
@@ -75,7 +75,7 @@ Colmeias de abelhas africanizadas são um risco real em trilhas brasileiras — 
 - Não use perfumes ou desodorantes muito fortes em trilhas — abelhas se atraem por odores
 - Fique atento a buracos no chão, ocos em árvores e construções em forquilhas de galhos
 
-**Em caso de ataque:** corra em linha reta para longe da colmeia, protegendo o rosto. Não pule em água — as abelhas esperam. Em pessoas com alergia conhecida, o uso de EpiPen (epinefrina autoinjetável) pode ser questão de vida ou morte.
+**Em caso de ataque:** corra em linha reta para longe da colmeia, protegendo o rosto. Busque um lugar fechado e não pule na água. Quem levou muitas picadas precisa de atendimento, mesmo sem alergia. Em pessoas com alergia conhecida, o uso de EpiPen (epinefrina autoinjetável) pode ser questão de vida ou morte.
 
 ## Carrapatos: pequenos, perigosos e muito comuns
 
@@ -110,8 +110,8 @@ Para saber mais sobre como se preparar antes de sair, confira nosso guia de [seg
 
 ## Lagartas urticantes: o perigo esquecido
 
-As lagartas do gênero Lonomia, conhecidas como taturanas, são responsáveis por centenas de acidentes no Brasil por ano — e são subnotificadas porque muitas pessoas não associam os sintomas ao contato. O veneno da Lonomia interfere na coagulação sanguínea e pode causar hemorragia interna grave.
+As lagartas do gênero Lonomia, conhecidas como taturanas, passam despercebidas nos troncos, e nem todo mundo associa os sintomas ao contato. O veneno da Lonomia interfere na coagulação sanguínea e pode causar hemorragia interna grave.
 
-Evite tocar qualquer lagarta peluda ou com cerdas visíveis. Se houver contato, lave abundantemente com água e sabão e procure o Corpo de Bombeiros ou o Centro de Informações Toxicológicas mais próximo — há soro específico disponível em hospitais de referência em todas as regiões do Brasil.
+Evite tocar qualquer lagarta peluda ou com cerdas visíveis. Se houver contato, lave abundantemente com água e sabão e vá imediatamente ao serviço de saúde mais próximo, mesmo que só esteja ardendo. O profissional avalia se é preciso o soro específico. A [Secretaria da Saúde do Paraná](https://www.saude.pr.gov.br/Pagina/Acidentes-por-Lagartas-e-Mariposas) orienta levar a lagarta para identificação, se for possível fazer isso sem tocar nela.
 
 Antes de sair para trilhas densas como a [Travessia do Vale do Pati](/trilha/travessia-vale-do-pati/) na Chapada Diamantina, onde a fauna peçonhenta é parte do ambiente, certifique-se de revisar todos os procedimentos de segurança.

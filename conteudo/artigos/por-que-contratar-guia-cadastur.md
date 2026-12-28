@@ -6,7 +6,7 @@ situacao: publicado
 categoria: guias-praticos
 autor: equipe-trekko
 publicado: '2026-02-10'
-atualizado: '2026-12-15'
+atualizado: '2026-12-28'
 resumo: 'Conhecimento do lugar, preparo para imprevistos e renda para quem vive perto da trilha: o que muda com um guia registrado.'
 seo:
   titulo: Por que contratar um guia CADASTUR
@@ -73,11 +73,7 @@ Qualquer guia profissional sério fornece o número do CADASTUR antes de fechar 
 
 ## O que custa um guia de trekking
 
-Os valores variam muito por região, duração e tipo de trilha. Como referência:
-
-- Trilha de 1 dia em parque estadual: R$ 150–300 por pessoa em grupos de 5 a 8
-- Travessia de 2–3 dias: R$ 400–700 por pessoa
-- Vale do Pati, quatro dias: R$ 800 a 1.500 por pessoa. Monte Roraima, pacote com logística: a partir de R$ 3.500
+Os valores variam por região, duração, tamanho do grupo e tipo de trilha. O Trekko ainda não tem orçamentos reais suficientes para publicar uma faixa confiável, então peça ao menos três propostas para o mesmo roteiro e compare o que cada uma inclui. O passo a passo está em [como comparar o preço de um guia](/blog/quanto-custa-contratar-guia-trekking-brasil/).
 
 Sempre confirme o que está incluído — transporte, alimentação e taxa de entrada podem ou não fazer parte do pacote.
 

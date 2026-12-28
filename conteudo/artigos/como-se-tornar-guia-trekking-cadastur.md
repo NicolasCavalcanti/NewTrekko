@@ -6,7 +6,7 @@ situacao: publicado
 categoria: guias-praticos
 autor: equipe-trekko
 publicado: '2026-09-11'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: Quer transformar a paixão por trilhas em profissão? Saiba quais cursos fazer, como se habilitar no CADASTUR e o que esperar do mercado de trabalho de guia de trekking.
 seo:
   titulo: Como se tornar guia de trekking no Brasil
@@ -23,7 +23,7 @@ relacionados:
 - trilha-guiada-vs-trilha-solo
 ---
 
-O mercado de ecoturismo e trekking no Brasil cresceu de forma expressiva na última década. Com isso, surgiu demanda por profissionais bem formados e credenciados para conduzir trilheiros com segurança. Se você ama trilhas e quer transformar essa paixão em trabalho, este guia explica o caminho desde a formação até os primeiros clientes.
+Se você ama trilhas e quer transformar essa paixão em trabalho, este guia explica o caminho desde a formação até os primeiros clientes.
 
 ## O que faz um guia de trekking
 
@@ -85,11 +85,7 @@ O mercado de guia de trekking no Brasil é fragmentado — não há tabela salar
 - **Agência/operadora:** contratado ou terceirizado por operadoras de ecoturismo. Renda mais estável, menos autonomia.
 - **Gestão própria:** você monta sua operação de trilhas, tem plataforma ou rede de clientes. Mais trabalho, maior potencial de retorno.
 
-**Faixas aproximadas de diárias (variam muito por região e temporada):**
-
-- Condutor local (trilha de 1 dia): R$ 200–500 por diária
-- Guia especializado (montanha, travessia): R$ 400–800 por diária
-- Guia com múltiplas certificações em rota técnica: R$ 600–1.200 por diária
+**Como definir sua diária:** some deslocamento, equipamento, alimentação, seguro, impostos e os dias de preparação, e compare com o que os profissionais da sua região cobram pelo mesmo tipo de trilha. O sindicato de guias do seu estado pode ter valores de referência.
 
 Para entender melhor os custos do lado do cliente, veja o guia de [quanto custa contratar um guia de trekking no Brasil](/blog/quanto-custa-contratar-guia-trekking-brasil/).
 
@@ -119,4 +115,4 @@ Para entender melhor os custos do lado do cliente, veja o guia de [quanto custa 
 
 6. Cadastre-se nas plataformas digitais e construa presença online
 
-A profissão de guia de trekking combina a liberdade da natureza com responsabilidade técnica. Quem entra bem preparado encontra um mercado em crescimento e clientes que valorizam — e pagam bem por — profissionais qualificados.
+A profissão de guia de trekking combina a liberdade da natureza com responsabilidade técnica. Boa formação, registro em dia e conhecimento real das trilhas são o melhor começo.

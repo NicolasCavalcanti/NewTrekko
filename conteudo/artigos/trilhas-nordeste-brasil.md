@@ -30,7 +30,7 @@ relacionados:
 - trilhas-chapada-araripe-ceara
 ---
 
-O Nordeste brasileiro carrega um estigma injusto quando o assunto é trekking: a região é conhecida pelas praias e pela gastronomia, mas raramente é o primeiro destino que vem à cabeça de um trilheiro sério. Isso é um erro que as gerações de trilheiros mais jovens estão corrigindo rapidamente. A região tem destinos de trekking de nível mundial — de uma das cachoeiras mais altas do país ao maior conjunto de pinturas rupestres das Américas — e uma vantagem climática que o Sudeste não consegue replicar: sol garantido durante meses.
+O Nordeste brasileiro carrega um estigma injusto quando o assunto é trekking: a região é conhecida pelas praias e pela gastronomia, mas raramente é o primeiro destino que vem à cabeça de um trilheiro sério. Isso é um erro que as gerações de trilheiros mais jovens estão corrigindo rapidamente. A região tem destinos de trekking de nível mundial — de uma das cachoeiras mais altas do país ao maior conjunto de pinturas rupestres das Américas — e uma vantagem climática que o Sudeste não consegue replicar: meses seguidos de pouca chuva em boa parte do interior.
 
 ## Chapada Diamantina — Bahia: o coração do trekking nordestino
 

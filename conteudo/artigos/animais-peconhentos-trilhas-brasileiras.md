@@ -6,7 +6,7 @@ situacao: publicado
 categoria: planejamento-seguranca
 autor: equipe-trekko
 publicado: '2026-06-09'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: 'Cobras, aranhas, escorpiões e abelhas em trilhas brasileiras: como identificar, prevenir e agir corretamente em caso de picada.'
 seo:
   titulo: Animais peçonhentos em trilhas brasileiras
@@ -27,7 +27,7 @@ O Brasil tem a maior biodiversidade do planeta, e parte dessa biodiversidade inc
 
 ## Por que saber sobre animais peçonhentos antes da trilha
 
-O pânico é o pior companheiro em qualquer situação com animal peçonhento. Quando você sabe o que está olhando e o que fazer — ou o que não fazer — a situação que parecia catastrófica se torna manejável. A informação correta literalmente salva vidas.
+O pânico é o pior companheiro em qualquer situação com animal peçonhento. Quando você sabe o que está olhando e o que fazer — ou o que não fazer — a situação que parecia catastrófica se torna manejável. Saber de antemão para onde levar a vítima também poupa tempo, e tempo é o que mais importa nesses casos.
 
 ## Cobras: as mais temidas e as mais mal compreendidas
 
@@ -37,7 +37,7 @@ O Brasil tem mais de 400 espécies de serpentes, e só a minoria delas é peçon
 
 - **Jararacas (Bothrops spp.):** responsáveis pela grande maioria dos acidentes com serpentes no Brasil. Coloração marrom-acinzentada, cabeça triangular, hábito noturno mas ativas no período de chuvas. Encontradas em toda a Mata Atlântica e Cerrado.
 
-- **Cascavéis (Crotalus durissus):** identificáveis pelo guizo na cauda e som de chocalho. Habitat seco e aberto (Cerrado, Caatinga). Veneno neurotóxico — extremamente perigosa.
+- **Cascavéis (Crotalus durissus):** identificáveis pelo guizo na cauda e som de chocalho. Habitat seco e aberto (Cerrado, Caatinga). O acidente é menos comum que o de jararaca, mas costuma ser grave.
 
 - **Surucucu (Lachesis muta):** a maior serpente venenosa das Américas, chegando a 3,5m. Florestas úmidas, especialmente Amazônia e Mata Atlântica densa. Rara em trilhas abertas.
 
@@ -54,9 +54,9 @@ O Brasil tem mais de 400 espécies de serpentes, e só a minoria delas é peçon
 
 **Aranha-marrom (Loxosceles spp.):** responsável pelos acidentes mais graves com aranhas no Brasil. Pequena, cor marrom-violínea, prefere ambientes escuros e secos. Não constrói teia ao ar livre — o risco em trilha é ao colocar botas ou roupas guardadas sem verificar.
 
-**Aranha-de-teia-de-funil ou armadeira (Phoneutria spp.):** a mais agressiva. Pode ser encontrada em vegetação densa, entre folhas e cascas de árvore. O veneno causa dor intensa e, raramente, complicações graves.
+**Armadeira (Phoneutria spp.):** ergue as patas da frente quando se sente ameaçada, e daí vem o nome. Pode ser encontrada em vegetação densa, entre folhas e cascas de árvore. O veneno causa dor intensa e, raramente, complicações graves.
 
-**Caranguejeira (Theraphosidae):** impressionante aparência, mas veneno fraco — os pelos urticantes são mais problemáticos que a picada. Não é emergência médica.
+**Caranguejeira (Theraphosidae):** impressionante aparência, mas veneno fraco — os pelos urticantes são mais problemáticos que a picada. Procure atendimento se houver reação alérgica ou contato dos pelos com os olhos.
 
 **Prevenção com aranhas:**
 
@@ -76,11 +76,20 @@ O perigo não é o veneno em si, mas a reação alérgica (anafilaxia) em pessoa
 
 Se você tem histórico de reação alérgica a picadas de insetos, **leve sempre a adrenalina autoinjetável prescrita pelo seu médico** e informe os companheiros de trilha sobre seu histórico e o uso do dispositivo.
 
-Para o restante das pessoas: afaste-se da área sem movimentos bruscos. Não tente matar as abelhas — isso libera feromônio de alarme e atrai mais indivíduos.
+Diante de uma ou outra abelha, afaste-se com calma e não tente matá-la. Se o enxame atacar, corra para longe protegendo o rosto e só pare num lugar fechado ou bem distante. Muitas picadas de uma vez são emergência mesmo para quem não tem alergia.
 
 ## O que fazer em caso de picada ou mordida
 
-O princípio geral para qualquer acidente com animal peçonhento: 1. Mantenha a calma, deixe a vítima em repouso e o membro atingido parado 2. Lave o local com água e sabão; não corte, não chupe, não aplique torniquete nem coloque substâncias no ferimento 3. Anote a hora do acidente 4. Descreva ou fotografe o animal de longe, sem tentar capturá-lo 5. Leve a vítima ao hospital o quanto antes e ligue para o SAMU (192) ou os Bombeiros (193) — nos acidentes com serpentes, o soro é o único tratamento eficaz e é oferecido pelo SUS
+O princípio geral para qualquer acidente com animal peçonhento:
+
+1. Mantenha a calma e deixe a vítima em repouso, com o membro atingido parado
+2. Tire anéis, relógio e calçado apertado do membro atingido, porque ele pode inchar
+3. Lave o local com água e sabão, se isso não atrasar a saída
+4. Não corte, não fure, não chupe, não aplique torniquete e não coloque nenhuma substância no ferimento
+5. Anote a hora do acidente e, se der para fazer de longe, fotografe o animal
+6. Ligue para o SAMU (192) ou os Bombeiros (193) e leve a vítima ao serviço de saúde o quanto antes. Eles indicam qual hospital da região tem o soro, que é oferecido pelo SUS
+
+Fonte: Secretaria da Saúde do Paraná, páginas sobre [acidentes por animais peçonhentos](https://www.saude.pr.gov.br/Pagina/Acidentes-por-animais-peconhentos) e [acidentes por serpentes](https://www.saude.pr.gov.br/Pagina/Acidentes-por-Serpentes).
 
 Leia também nosso guia de [primeiros socorros em trilhas](/blog/primeiros-socorros-em-trilhas/) para os procedimentos completos de emergência em campo.
 

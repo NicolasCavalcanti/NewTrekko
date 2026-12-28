@@ -4,6 +4,7 @@ import Migalhas from '../../../componentes/Migalhas.astro';
 import Imagem from '../../../componentes/Imagem.astro';
 import CartaoArtigo from '../../../componentes/CartaoArtigo.astro';
 import CartaoTrilha from '../../../componentes/CartaoTrilha.astro';
+import auditoria from '../../../../dados/auditoria-artigos.json';
 import autores from '../../../../dados/autores.json';
 import { artigos, categorias, artigoPorSlug, trilhaPorSlug, type ArtigoT } from '../../../lib/conteudo';
 import { renderizar } from '../../../lib/markdown';
@@ -20,7 +21,7 @@ const doc = a ? renderizar(a.corpo) : null;
 const f = a?.foto ? foto(a.foto) : null;
 const autor = a ? autores.find((x) => x.slug === a.autor)! : null;
 const cat = a ? categorias.find((x) => x.slug === a.categoria)! : null;
-const saude = !!a && /primeiros-socorros|desidrat|hipoterm|altitude|torcao|bolha|picada|cobra|saude|emergencia/.test(a.slug);
+const saude = !!a && 'saude' in (auditoria.artigos as Record<string, object>)[a.slug]!;
 const secoes = doc?.secoes.filter((s) => s.nivel === 2) ?? [];
 ---
 {c && (

@@ -6,7 +6,7 @@ situacao: publicado
 categoria: planejamento-seguranca
 autor: equipe-trekko
 publicado: '2026-06-05'
-atualizado: '2026-12-08'
+atualizado: '2026-12-28'
 resumo: 'Hipotermia, sistema de camadas e os melhores destinos de inverno no Brasil: guia completo para trilhar no frio com segurança e aproveitar o melhor da estação.'
 seo:
   titulo: 'Trilhas no inverno: como se preparar para o frio'
@@ -55,7 +55,7 @@ Os fatores que aumentam o risco:
 
 **Sintomas iniciais de hipotermia:** tremores intensos, dificuldade de coordenação motora fina (não consegue apertar um zíper), confusão leve, sensação de que o frio "está passando" (alerta grave — não está).
 
-**O que fazer:** troque imediatamente qualquer roupa molhada por roupa seca. Envolva a pessoa numa manta aluminizada. Ofereça líquido quente se disponível. Movimente-se para gerar calor. Em caso grave, evacue imediatamente.
+**O que fazer:** troque imediatamente qualquer roupa molhada por roupa seca. Envolva a pessoa numa manta aluminizada. Se a pessoa estiver acordada e engolindo bem, ofereça líquido quente sem álcool. Sonolência, confusão ou tremor que para são sinais graves: chame o resgate e mova a pessoa com delicadeza. Veja o passo a passo em [hipotermia em trilhas](/blog/hipotermia-trilha-prevencao-tratamento/).
 
 ## Sistema de camadas: a base do vestuário de inverno
 
@@ -69,9 +69,9 @@ O sistema de camadas é o fundamento do vestuário para trilhas frias — e func
 
 Para um guia detalhado sobre cada material e como combinar as camadas, leia nosso artigo sobre [sistema de camadas para trekking](/blog/sistema-camadas-roupa-trekking/).
 
-## Extremidades: onde o calor foge mais rápido
+## Extremidades: proteja mãos, pés e cabeça
 
-Mãos, pés e cabeça perdem calor desproporcionalmente em relação ao resto do corpo. Proteger as extremidades no inverno é tão importante quanto a camada do tronco.
+Mãos e pés esfriam primeiro, e a cabeça costuma ficar descoberta. Proteger as extremidades no inverno é tão importante quanto a camada do tronco.
 
 **Cabeça e pescoço:**
 
@@ -99,7 +99,7 @@ Mãos, pés e cabeça perdem calor desproporcionalmente em relação ao resto do
 
 **Mais calorias:** o organismo gasta mais energia para manter a temperatura corporal no frio. Leve um pouco mais de comida do que numa trilha de verão equivalente. Alimentos gordurosos (queijo, castanhas, chocolate) concentram mais energia em menos peso.
 
-**Hidratação:** no frio, a sensação de sede diminui — mas a necessidade de água não. Force-se a beber regularmente, mesmo sem sentir sede.
+**Hidratação:** no frio, a sensação de sede diminui — mas a necessidade de água não. Lembre de beber em goles pequenos ao longo do dia.
 
 ## Destinos de inverno no Sul e Sudeste
 
