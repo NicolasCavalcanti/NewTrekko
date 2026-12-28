@@ -9,14 +9,19 @@ Canal: formulário em `/remocao-ou-atualizacao-de-dados/` ou contato@trekko.com.
 
 ## Exclusão
 
-1. **Confirme a identidade** com o mínimo: o pedido chega do e-mail do registro ou a pessoa confirma o número. Não peça documento se isso bastar.
+1. **Confirme a identidade** com o mínimo: o pedido chega do e-mail do registro, traz nome e e-mail iguais aos do Cadastur ou a pessoa confirma o número. Não peça documento se isso bastar.
 2. **Registre na Central LGPD** (privada): `python3 ferramentas/cadastur/lgpd.py codigos --cert NÚMERO --email E-MAIL` gera os códigos. Só o código entra no registro, nunca o número ou o e-mail.
-3. **Atualize o segredo** `LGPD_REGISTRO` do GitHub com a exportação nova da Central.
-4. **Retire da base**: fluxo Cadastur com "Só retirar quem entrou no registro de exclusão". Aprove o pull request.
-5. **Apague o perfil** em Administração, Perfis de guia, Excluir, se houver.
-6. **Publique**.
-7. **Confira**: busca por nome e `/guia/?n=NÚMERO` não acham nada.
-8. **Responda à pessoa** e marque a mensagem como respondida.
+3. **Retire da base**, em um clone limpo da `main`, com o registro e a chave exportados da Central para fora do clone: `python3 ferramentas/cadastur/importar.py --so-supressao --gravar --registro ARQUIVO --chave ARQUIVO`. Ele para se forem mais de 5 pessoas de uma vez e confere que só elas saíram.
+4. **Abra o pull request** com o título "Atualiza a base de guias". O repositório é público: não diga quem saiu nem por quê. Só `dados/cadastur/` pode mudar.
+5. **Publique.** Antes, veja se a `main` tem outra mudança ainda fora do ar, porque ela iria junto.
+6. **Confira**: `lgpd.py conferir --site PASTA` em um clone novo da `gh-pages` não acha ninguém, e a busca por nome e `/guia/?n=NÚMERO` também não.
+7. **Atualize o segredo** `LGPD_REGISTRO` do GitHub com a exportação nova da Central. Sem isso, a próxima planilha do Cadastur pode trazer a pessoa de volta. Os fluxos mostram quantos códigos o segredo tem.
+8. **Apague o perfil** em Administração, Perfis de guia, Excluir, se houver.
+9. **Responda à pessoa** e marque a mensagem como respondida.
+
+Sem terminal: faça o passo 7 antes e rode o fluxo Cadastur com "Só retirar quem entrou no registro de exclusão" no lugar do passo 3.
+
+Pedido feito pelo formulário fica em Administração, Mensagens. Ele só chega à caixa de e-mail quando a chave do Resend estiver configurada, então olhe as duas listas.
 
 ## O que impede a volta
 
