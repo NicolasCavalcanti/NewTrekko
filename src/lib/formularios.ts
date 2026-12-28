@@ -1,5 +1,5 @@
 /** Formulários do site: uma definição só para o HTML, a validação no navegador e os testes. */
-import { UFS } from './formato';
+import { UFS } from './formato.ts';
 
 export interface Campo {
   nome: string; rotulo: string; tipo: 'text' | 'email' | 'tel' | 'url' | 'textarea' | 'select' | 'radio' | 'checkbox';
