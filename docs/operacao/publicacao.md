@@ -95,9 +95,9 @@ Não ensaiado: a restauração do banco de produção.
 | Sem escolha e com recusa no aviso de cookies | nenhuma chamada ao Analytics |
 | `/robots.txt` | a Cloudflare ainda entregava o antigo, guardado por 4 horas |
 
-Falta uma pessoa entrar com conta real, abrir `/reservas/` e `/administracao/` e mandar uma mensagem de contato.
+O login do administrador funcionou no mesmo dia. Falta mandar uma mensagem de contato e fazer uma reserva com conta comum.
 
-O envio de senha nova depende do Supabase: Authentication, URL Configuration, com `https://www.trekko.com.br` em Site URL e `https://www.trekko.com.br/**` em Redirect URLs. Em 28/12 o link levava para `localhost:3000`, também no site antigo.
+O link de senha nova depende do Supabase: Authentication, URL Configuration, com `https://www.trekko.com.br` em Site URL e `https://www.trekko.com.br/**` em Redirect URLs. Levava para `localhost:3000`, também no site antigo; corrigido e conferido em 28/12.
 
 ## Redirecionamentos
 

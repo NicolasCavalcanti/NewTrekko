@@ -51,6 +51,14 @@ await casos({
     await f.locator('button[type=submit]').click(); await g.waitForSelector('.formulario__aviso:not([hidden])'); const t = await f.textContent();
     ok('falha de rede não finge sucesso e guarda o texto', google(c, /formularios/).length === 1 && !/Recebemos/.test(t) && await f.locator('[name=mensagem]').inputValue() === 'Texto que não pode sumir', t.slice(-300)); await c.close();
   },
+  async 'formulário antes de o código chegar'() {
+    const c = await contexto(b), g = await c.newPage(), bt = g.locator('[data-formulario] button[type=submit]'), codigo = /\/formulario[^/]*\.js/; let chega; const espera = new Promise((r) => { chega = r; });
+    await g.route(codigo, async (r) => { await espera; await r.continue(); }); await g.goto(U + '/contato/'); await g.fill('[name=mensagem]', 'Texto'); await g.press('[name=email]', 'Enter'); await g.waitForTimeout(300);
+    ok('sem o código, nada vai para o endereço da página', await bt.isDisabled() && !g.url().includes('?'), g.url());
+    chega(); await g.waitForFunction(() => !document.querySelector('[data-formulario] button[type=submit]').disabled); ok('com o código, o botão liga e o texto continua', await g.inputValue('[name=mensagem]') === 'Texto');
+    await g.unroute(codigo); await g.route(codigo, (r) => r.abort()); await g.reload(); await g.waitForSelector('.formulario__aviso:not([hidden])');
+    ok('código que não carrega vira aviso com e-mail', /não carregou/.test(await g.textContent('.formulario__aviso')) && await bt.isDisabled()); await c.close();
+  },
   async 'conta sem conexão'() { const c = await contexto(b), g = await c.newPage(); await g.goto(U + '/perfil/?entrar=1'); await g.fill('#c-email', 'a@b.co'); await g.fill('#c-senha', 'qualquer1'); await g.click('#app button[type=submit]'); await g.waitForSelector('[role=alert]', { timeout: 15000 }); ok('login sem servidor explica a falha', /servidor|conexão/i.test(await g.textContent('[role=alert]'))); await c.close(); },
   async 'sem JavaScript'() {
     const c = await contexto(b, { javaScriptEnabled: false }), g = await c.newPage(); await g.goto(U + '/trilhas'); const n = await g.locator('#lista-trilhas > li').count();

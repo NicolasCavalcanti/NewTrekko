@@ -14,4 +14,11 @@ if (menu) {
   });
   document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target as Node)) menu.open = false; });
 }
-if (document.querySelector('[data-formulario]')) void import('./formulario').then((m) => m.iniciarFormularios());
+if (document.querySelector('[data-formulario]')) {
+  void import('./formulario').then((m) => m.iniciarFormularios()).catch(() => {
+    document.querySelectorAll<HTMLElement>('[data-formulario] .formulario__aviso').forEach((a) => {
+      a.className = 'formulario__aviso aviso aviso--erro'; a.hidden = false;
+      a.innerHTML = '<p>O formulário não carregou. Recarregue a página ou escreva para <a href="mailto:contato@trekko.com.br">contato@trekko.com.br</a>.</p>';
+    });
+  });
+}

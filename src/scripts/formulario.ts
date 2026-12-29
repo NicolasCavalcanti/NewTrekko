@@ -97,5 +97,7 @@ export function iniciarFormularios() {
       ok.hidden = false; f.hidden = true; ok.focus();
       evento('form_submit', { formulario: f.dataset.formulario! });
     });
+    // O botão vem desligado: antes deste ponto, enviar recarregaria a página com os dados no endereço
+    f.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled = false;
   });
 }

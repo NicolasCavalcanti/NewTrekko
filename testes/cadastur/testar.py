@@ -73,6 +73,13 @@ try:
     c, s = rodar(r, '--desfazer'); t('voltar a versão anterior não traz o excluído de volta', c == 0 and '00000000060' not in base(r) and json.load(open(r + '/manifesto.json'))['registros'] == len(base(r)), s)
     os.makedirs(r + '/dist/data/guias'); json.dump([['X', '60', 'Y', '2028-01-01', 1, 0, 0]], open(r + '/dist/data/guias/sp.json', 'w'))
     t('conferência acusa excluído em qualquer cópia', lgpd.achados_no_site(lgpd.Registro(RG, CH), r + '/dist') == {'data/guias/sp.json': 1})
+    rm = nova_raiz('max'); f0, b0 = foto(rm), base(rm); registro(*map(str, range(100, 110)))
+    c, s = rodar(rm, '--so-supressao', '--gravar'); t('muita gente de uma vez para e pede conferência', c == 1 and '10 registros de uma vez' in s and foto(rm) == f0, s)
+    c, s = rodar(rm, '--so-supressao', '--gravar', '--max', '10'); b1 = base(rm)
+    t('com o limite ampliado, sai só quem está no registro', c == 0 and '399 -> 389' in s and set(b0) - set(b1) == {f'{i:011d}' for i in range(100, 110)} and all(b0[x] == b1[x] for x in b1), s)
+    t('mostra quantos códigos há, sem dizer de quem', 'Registro de exclusão com 10 código(s).' in s and not any(f'{i:011d}' in s for i in range(100, 110)), s)
+    c, s = rodar(rm, '--so-supressao', '--gravar'); t('ninguém a retirar: não regrava', c == 3 and base(rm) == b1, s)
+    registro('00000000050', '1003', '60')
 
     # ── Barreiras ──
     def barra(nome, trecho, linhas=None, cab=CAB, args=(), arq='x3.xlsx', raiz=None):
