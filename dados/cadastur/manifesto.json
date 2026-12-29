@@ -4,8 +4,8 @@
  "fonte": "Cadastur, Ministério do Turismo (dados abertos)",
  "licenca": "ODbL",
  "ultimaImportacao": "2026-12-28",
- "publicadoEm": "2026-12-28",
- "registros": 61361,
+ "publicadoEm": "2026-12-29",
+ "registros": 61360,
  "porEstado": {
   "AC": 73,
   "AL": 2636,
@@ -25,7 +25,7 @@
   "PE": 1913,
   "PI": 272,
   "PR": 4359,
-  "RJ": 18556,
+  "RJ": 18555,
   "RN": 1872,
   "RO": 52,
   "RR": 125,
@@ -35,7 +35,7 @@
   "SP": 12772,
   "TO": 298
  },
- "sha256": "dcd628dd558d1567784182d33c579114f554ccf4735f1b63b3014a859c17e0e9",
+ "sha256": "881813984eb30d0a3b105773147aa9ab66abfad66c95bd9e610509b7f90967a8",
  "origem": {
   "url": "https://dados.turismo.gov.br/dataset/04c5fd1e-8816-42fb-b618-73287850829b/resource/097c1fb2-1ab6-40d7-9b39-e8d46d689ffd/download/guia-de-turismo.xlsx",
   "sha256": "5960e70aba4372e90bf43ebf57ead0bd5218e19c2ed2024e8b542c57c5cd7110",
