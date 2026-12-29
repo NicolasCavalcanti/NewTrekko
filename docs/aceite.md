@@ -6,7 +6,7 @@ Situação em 28/12/2026. **Atende**: provado em ambiente isolado. **Parcial**: 
 |---|---|---|---|
 | AC-01 | Todo endereço e função tem destino | Atende | [200 endereços](inventario/enderecos.csv), nenhum sem destino; [funções](inventario/funcional.md) |
 | AC-02 | Build reproduzível | Atende | clone limpo, `npm ci && npm run build`, saída idêntica à da pasta de trabalho |
-| AC-03 | Jornadas em celular e computador | Atende | 33 testes do site público, 23 de jornadas e 11 com banco local. Prévia aprovada pelo Produto em 28/12 |
+| AC-03 | Jornadas em celular e computador | Atende | 36 testes do site público, 23 de jornadas e 11 com banco local. Prévia aprovada pelo Produto em 28/12 |
 | AC-04 | Link direto, recarga e navegação iguais | Atende | HTML pronto no servidor em todo modelo; teste sem JavaScript |
 | AC-05 | Importação de lote real íntegra | Atende | [carga do 3T2026](https://github.com/NicolasCavalcanti/NewTrekko/pull/216): 47.304 linhas, 5.174 guias novos, nenhum perdido, todas as regras dentro do limite |
 | AC-06 | Repetir o lote não duplica nem destrói | Atende | segunda leitura do 3T2026 real não mudou nada; gravação repetida testada com dados inventados |

@@ -85,7 +85,7 @@ ${f.campos.map((c) => campoHtml(f.tipo, c)).join('\n')}
 <div class="isca" aria-hidden="true"><label>Não preencha <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
 <p class="formulario__nota">Usamos estes dados só para responder ao seu pedido. Veja a <a href="/privacidade/">política de privacidade</a>.</p>
 <div class="formulario__aviso" role="alert" hidden></div>
-<button class="botao" type="submit">${f.botao}</button>
+<button class="botao" type="submit" disabled>${f.botao}</button>
 <noscript><p>Este formulário precisa de JavaScript. Se preferir, escreva para <a href="mailto:contato@trekko.com.br">contato@trekko.com.br</a>.</p></noscript>
 </form>
 <div class="formulario__sucesso" role="status" tabindex="-1" hidden></div>`;
